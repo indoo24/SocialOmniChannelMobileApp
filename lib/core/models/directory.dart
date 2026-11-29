@@ -28,6 +28,7 @@ class Team {
     this.members = const [],
     this.leaders = const [],
     this.isSystemDefault = false,
+    this.incoming = const [],
   });
 
   final int id;
@@ -54,6 +55,14 @@ class Team {
   /// archived, and it owns the accounts no team is explicitly responsible
   /// for. Only an organization in the team-first rollout has one.
   final bool isSystemDefault;
+
+  /// Every account that routes to this team (`incoming`) — what its card
+  /// lists under "Incoming", as the web's does. The server reads it from the
+  /// same routing overview as `GET /routing/entry-teams/`, so each entry is
+  /// one of those rows; the web shows its `display_name` (or
+  /// `#channel_connection_id`) and whether it `is_live`. Kept in the server's
+  /// order. Empty when the response carries none.
+  final List<ConnectionRouting> incoming;
 
   factory Team.fromJson(Map<String, dynamic> json) {
     List<String> names(String key) => JsonSafe.asObjectList(json[key])
@@ -109,6 +118,7 @@ class Team {
       members: people('members'),
       leaders: people('leaders'),
       isSystemDefault: JsonSafe.asBool(json['is_system_default']),
+      incoming: JsonSafe.parseList(json['incoming'], ConnectionRouting.fromJson),
     );
   }
 }
@@ -1010,8 +1020,10 @@ enum EntryTeamSource {
 }
 
 /// One row of `GET /routing/entry-teams/` (`ConnectionRouting`): an account
-/// and the one team a message arriving on it is routed to. Every value is
-/// the server's — the same rows its router reads.
+/// and the teams a message arriving on it can be routed to ([teams]) — an
+/// account may feed several; each conversation still belongs to exactly one,
+/// the least-loaded staffed team in the set. Every value is the server's —
+/// the same rows its router reads.
 class ConnectionRouting {
   const ConnectionRouting({
     required this.channelConnectionId,
@@ -1027,6 +1039,8 @@ class ConnectionRouting {
     this.reason = '',
     this.routableEmployeeCount = 0,
     this.ruleIds = const [],
+    this.teams = const [],
+    this.routableByTeam = const {},
   });
 
   final int channelConnectionId;
@@ -1050,15 +1064,28 @@ class ConnectionRouting {
   final int routableEmployeeCount;
   final List<int> ruleIds;
 
+  /// Every team that receives this account's new conversations (`teams`):
+  /// the ones set here when [explicit], the channel rule's when inherited,
+  /// the system team standing in when not configured.
+  final List<EntryTeamRef> teams;
+
+  /// How many people can be given work, per team id (`routable_by_team`).
+  /// Only what the server sent: a team missing here is not known to be zero.
+  final Map<int, int> routableByTeam;
+
   EntryTeamSource get source => !configured
       ? EntryTeamSource.notConfigured
       : explicit
       ? EntryTeamSource.explicit
       : EntryTeamSource.inherited;
 
-  /// The team the picker shows as chosen: the explicit one, or none
-  /// ("inherit") — as the web's selector.
-  int? get explicitTeamId => explicit ? team?.id : null;
+  /// The receiving teams that can be named in `team_ids` — [teams] less the
+  /// system team, which the server stands in with but refuses to be named.
+  /// What a selection starts from, as on the web.
+  Set<int> get selectableTeamIds => {
+    for (final t in teams)
+      if (!t.isSystemDefault) t.id,
+  };
 
   factory ConnectionRouting.fromJson(Map<String, dynamic> json) =>
       ConnectionRouting(
@@ -1083,6 +1110,19 @@ class ConnectionRouting {
           for (final id in JsonSafe.asObjectList(json['rule_ids']))
             ?JsonSafe.asIntOrNull(id),
         ],
+        // A response from before accounts could feed several teams carries
+        // only `team`: that one team is then the whole set.
+        teams: json.containsKey('teams')
+            ? [
+                for (final item in JsonSafe.asObjectList(json['teams']))
+                  ?EntryTeamRef.fromJson(item),
+              ]
+            : [?EntryTeamRef.fromJson(json['team'])],
+        routableByTeam: {
+          for (final entry in JsonSafe.asMap(json['routable_by_team']).entries)
+            // Left out when the key is not a team id or the count no number.
+            ?int.tryParse(entry.key): ?JsonSafe.asIntOrNull(entry.value),
+        },
       );
 }
 

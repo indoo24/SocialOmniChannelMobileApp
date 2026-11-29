@@ -6317,14 +6317,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get entryTeamsBody =>
-      'إلى أين تُرسل الرسالة الواردة على كل حساب. حساب واحد، فريق واحد.';
+      'إلى أين تُرسل الرسالة الواردة على كل حساب. يمكن أن يغذّي الحساب أكثر من فريق، وتبقى كل محادثة لفريق واحد.';
 
   @override
   String get entryTeamsNewOnly =>
       'هذا يغيّر مكان دخول المحادثات الجديدة. المحادثات الموجودة تبقى مع فريقها.';
-
-  @override
-  String get entryTeamsEntryTeam => 'فريق الاستقبال';
 
   @override
   String get entryTeamsLive => 'نشط';
@@ -6361,16 +6358,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get entryTeamsExplicit => 'محدد هنا';
 
   @override
-  String get entryTeamsInherit => 'اتبع قاعدة القناة';
-
-  @override
   String get entryTeamsInheritHint =>
       'يتبع قاعدة القناة، أو فريق النظام إن لم تغطّه أي قاعدة.';
-
-  @override
-  String entryTeamsPickerTitle(String account) {
-    return 'فريق الاستقبال لـ $account';
-  }
 
   @override
   String get entryTeamsSaved => 'تم تحديث فريق الاستقبال';
@@ -6399,5 +6388,69 @@ class AppLocalizationsAr extends AppLocalizations {
       'ليست لديك صلاحية تغيير توجيه الرسائل الواردة.';
 
   @override
-  String get entryTeamsChangeTeam => 'تغيير فريق الاستقبال';
+  String get teamIncomingLabel => 'الوارد';
+
+  @override
+  String teamIncomingAccountSemantics(String channel, String account) {
+    return 'حساب $channel: $account';
+  }
+
+  @override
+  String teamIncomingMoreSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حساب آخر',
+      many: '$count حسابًا آخر',
+      few: '$count حسابات أخرى',
+      two: 'حسابان آخران',
+      one: 'حساب آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entryTeamsReceivingTeams => 'الفرق المستقبِلة';
+
+  @override
+  String entryTeamsTeamCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فريق',
+      many: '$count فريقًا',
+      few: '$count فرق',
+      two: 'فريقان',
+      one: 'فريق واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String entryTeamsPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيستقبل $count فريق المحادثات الجديدة',
+      many: 'سيستقبل $count فريقًا المحادثات الجديدة',
+      few: 'ستستقبل $count فرق المحادثات الجديدة',
+      two: 'سيستقبل فريقان المحادثات الجديدة',
+      one: 'سيستقبل فريق واحد المحادثات الجديدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entryTeamsInheritedCaption =>
+      'اختارتها قاعدة القناة. اختر فرقًا هنا لتحديد فرق هذا الحساب.';
+
+  @override
+  String entryTeamsInheritedChip(String team) {
+    return '$team — من قاعدة القناة';
+  }
+
+  @override
+  String entryTeamsSelectedChip(String team) {
+    return '$team — يستقبل المحادثات الجديدة';
+  }
 }

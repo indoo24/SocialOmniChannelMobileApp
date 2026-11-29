@@ -192,19 +192,23 @@ class DirectoryRepository {
     return JsonSafe.parseList(data, ConnectionRouting.fromJson);
   }
 
-  /// `PUT /routing/entry-teams/{connection_id}/` with `{team_id}` — makes
-  /// [teamId] the account's entry team, or with null clears the setting
-  /// made here so the account inherits again (`routing.manage`). Only where
-  /// *new* conversations enter changes; existing ones keep their team.
-  /// Returns the account's row as the server now has it.
-  Future<ConnectionRouting> setEntryTeam(
+  /// `PUT /routing/entry-teams/{connection_id}/` with `{team_ids}` — makes
+  /// [teamIds] the complete set of teams this account's new conversations
+  /// enter (`routing.manage`); each conversation still belongs to one of
+  /// them, the least-loaded staffed one. An empty list clears the setting
+  /// made here, so the account inherits its channel's rule again. The
+  /// system team cannot be named. Only where *new* conversations enter
+  /// changes; existing ones keep their team. Returns the account's row as
+  /// the server now has it.
+  Future<ConnectionRouting> setEntryTeams(
     int connectionId, {
-    required int? teamId,
+    required List<int> teamIds,
   }) async {
     final data = await _api.put<Map<String, dynamic>>(
       '/routing/entry-teams/$connectionId/',
-      // `team_id` is required and nullable: null is sent, never omitted.
-      body: {'team_id': teamId},
+      // Sorted, as the web sends it; `team_id` (the old single-team
+      // spelling) is never sent alongside — the server refuses both.
+      body: {'team_ids': [...teamIds]..sort()},
     );
     return ConnectionRouting.fromJson(data);
   }

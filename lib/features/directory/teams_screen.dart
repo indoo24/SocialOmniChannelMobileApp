@@ -32,6 +32,7 @@ import '../../core/widgets/shimmer.dart';
 import '../../core/widgets/states.dart';
 import '../../l10n/l10n_extensions.dart';
 import '../authentication/auth_controller.dart';
+import '../messages/conversation_header.dart' show ConversationChannelChip;
 import 'deactivate_team_dialog.dart';
 import 'entry_teams_screen.dart' show canManageEntryTeamsProvider;
 import 'directory_providers.dart';
@@ -351,6 +352,16 @@ class TeamCard extends ConsumerWidget {
               const SizedBox(height: Space.md),
               Text(l10n.ledByLabel(team.leaderNames.join(', ')), style: muted),
             ],
+            // The accounts that route to this team — where the web's card
+            // lists them, between the leaders and the members. Omitted, as
+            // there, when none do.
+            if (team.incoming.isNotEmpty) ...[
+              const SizedBox(height: Space.md),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: Space.sm),
+                child: TeamIncomingAccounts(accounts: team.incoming),
+              ),
+            ],
             if (team.members.isNotEmpty) ...[
               const SizedBox(height: Space.md),
               Padding(
@@ -359,6 +370,177 @@ class TeamCard extends ConsumerWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Incoming": the accounts that route to a team (`Team.incoming`), as the
+/// web's card lists them — in the server's order, at most [maxShown], then
+/// "+N"; each named by its `display_name` (or `#channel_connection_id`) and
+/// marked "Not live" when it is not.
+///
+/// Each is a compact chip, so several accounts take a line or two rather
+/// than one line each, and a long name ends in an ellipsis inside its own
+/// chip (the whole name is its tooltip). The channel is the chip's glyph,
+/// apart from the account's name — and only when the row names its
+/// provider; nothing is guessed from a name. Display only: nothing here
+/// changes a team or its routing.
+class TeamIncomingAccounts extends StatelessWidget {
+  const TeamIncomingAccounts({required this.accounts, super.key});
+
+  final List<ConnectionRouting> accounts;
+
+  /// The web's own limit.
+  static const maxShown = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = AppColors.of(context);
+    final l10n = context.l10n;
+    final shown = accounts.take(maxShown).toList();
+    final hidden = accounts.length - shown.length;
+    return Column(
+      key: const ValueKey('teamIncoming'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.inbox_outlined, size: 13, color: colors.mutedForeground),
+            const SizedBox(width: Space.xs),
+            Text(
+              l10n.teamIncomingLabel,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colors.mutedForeground,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.xs),
+        Wrap(
+          spacing: Space.xs,
+          runSpacing: Space.xs,
+          children: [
+            for (final account in shown) _IncomingAccountChip(account: account),
+            if (hidden > 0)
+              Semantics(
+                label: l10n.teamIncomingMoreSemantics(hidden),
+                excludeSemantics: true,
+                child: Container(
+                  key: const ValueKey('teamIncomingMore'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.sm,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: colors.border),
+                    borderRadius: BorderRadius.circular(Radii.pill),
+                  ),
+                  child: Text(
+                    '+$hidden',
+                    // "+2", not "2+", in Arabic too — as the members' count.
+                    textDirection: TextDirection.ltr,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colors.mutedForeground,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _IncomingAccountChip extends StatelessWidget {
+  const _IncomingAccountChip({required this.account});
+
+  final ConnectionRouting account;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = AppColors.of(context);
+    final l10n = context.l10n;
+    final id = account.channelConnectionId;
+    final name = account.displayName.trim().isEmpty
+        ? '#$id'
+        : account.displayName.trim();
+    final provider = account.provider.trim();
+    final channel = provider.isEmpty
+        ? null
+        : ConversationChannelChip.providerInfo(
+            context,
+            provider,
+            theme.brightness == Brightness.dark,
+          );
+    final live = account.isLive;
+    final notLive = l10n.entryTeamsNotLive;
+    final described = [
+      channel == null
+          ? name
+          : l10n.teamIncomingAccountSemantics(channel.$3, name),
+      if (!live) notLive,
+    ].join(' — ');
+
+    return Tooltip(
+      message: described,
+      child: Semantics(
+        label: described,
+        excludeSemantics: true,
+        child: Container(
+          key: ValueKey('teamIncoming_$id'),
+          padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 2),
+          decoration: BoxDecoration(
+            // A live account is a filled chip; one that is not, an outline.
+            color: live ? colors.muted : null,
+            border: live ? null : Border.all(color: colors.border),
+            borderRadius: BorderRadius.circular(Radii.pill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (channel != null) ...[
+                Icon(
+                  channel.$1,
+                  key: ValueKey('teamIncomingChannel_$id'),
+                  size: 12,
+                  color: live ? channel.$2 : colors.mutedForeground,
+                ),
+                const SizedBox(width: Space.xs),
+              ],
+              Flexible(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: name,
+                        style: TextStyle(
+                          color: live
+                              ? colors.foreground
+                              : colors.mutedForeground,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (!live)
+                        TextSpan(
+                          text: ' — $notLive',
+                          style: TextStyle(color: colors.mutedForeground),
+                        ),
+                    ],
+                  ),
+                  key: ValueKey('teamIncomingName_$id'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

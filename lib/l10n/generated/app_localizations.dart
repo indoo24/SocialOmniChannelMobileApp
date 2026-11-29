@@ -10689,7 +10689,7 @@ abstract class AppLocalizations {
   /// No description provided for @entryTeamsBody.
   ///
   /// In en, this message translates to:
-  /// **'Where a message arriving on each account is sent. One account, one team.'**
+  /// **'Where a message arriving on each account is sent. An account can feed several teams; each conversation still belongs to one.'**
   String get entryTeamsBody;
 
   /// No description provided for @entryTeamsNewOnly.
@@ -10697,12 +10697,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This changes where new conversations enter. Conversations that already exist keep their team.'**
   String get entryTeamsNewOnly;
-
-  /// No description provided for @entryTeamsEntryTeam.
-  ///
-  /// In en, this message translates to:
-  /// **'Entry team'**
-  String get entryTeamsEntryTeam;
 
   /// No description provided for @entryTeamsLive.
   ///
@@ -10746,23 +10740,11 @@ abstract class AppLocalizations {
   /// **'Set here'**
   String get entryTeamsExplicit;
 
-  /// No description provided for @entryTeamsInherit.
-  ///
-  /// In en, this message translates to:
-  /// **'Inherit from the channel'**
-  String get entryTeamsInherit;
-
   /// No description provided for @entryTeamsInheritHint.
   ///
   /// In en, this message translates to:
   /// **'Follows the channel\'s rule, or the system team when no rule covers it.'**
   String get entryTeamsInheritHint;
-
-  /// No description provided for @entryTeamsPickerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Entry team for {account}'**
-  String entryTeamsPickerTitle(String account);
 
   /// No description provided for @entryTeamsSaved.
   ///
@@ -10812,11 +10794,59 @@ abstract class AppLocalizations {
   /// **'You don\'t have permission to change incoming routing.'**
   String get entryTeamsForbidden;
 
-  /// No description provided for @entryTeamsChangeTeam.
+  /// No description provided for @teamIncomingLabel.
   ///
   /// In en, this message translates to:
-  /// **'Change entry team'**
-  String get entryTeamsChangeTeam;
+  /// **'Incoming'**
+  String get teamIncomingLabel;
+
+  /// No description provided for @teamIncomingAccountSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} account: {account}'**
+  String teamIncomingAccountSemantics(String channel, String account);
+
+  /// No description provided for @teamIncomingMoreSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more account} other{{count} more accounts}}'**
+  String teamIncomingMoreSemantics(int count);
+
+  /// No description provided for @entryTeamsReceivingTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving teams'**
+  String get entryTeamsReceivingTeams;
+
+  /// No description provided for @entryTeamsTeamCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 team} other{{count} teams}}'**
+  String entryTeamsTeamCount(int count);
+
+  /// No description provided for @entryTeamsPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 team will receive new conversations} other{{count} teams will receive new conversations}}'**
+  String entryTeamsPendingCount(int count);
+
+  /// No description provided for @entryTeamsInheritedCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen by the channel\'s rule. Pick teams here to set this account\'s own.'**
+  String get entryTeamsInheritedCaption;
+
+  /// No description provided for @entryTeamsInheritedChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{team} — from the channel rule'**
+  String entryTeamsInheritedChip(String team);
+
+  /// No description provided for @entryTeamsSelectedChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{team} — receives new conversations'**
+  String entryTeamsSelectedChip(String team);
 }
 
 class _AppLocalizationsDelegate

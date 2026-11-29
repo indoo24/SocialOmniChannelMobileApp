@@ -6266,14 +6266,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryTeamsBody =>
-      'Where a message arriving on each account is sent. One account, one team.';
+      'Where a message arriving on each account is sent. An account can feed several teams; each conversation still belongs to one.';
 
   @override
   String get entryTeamsNewOnly =>
       'This changes where new conversations enter. Conversations that already exist keep their team.';
-
-  @override
-  String get entryTeamsEntryTeam => 'Entry team';
 
   @override
   String get entryTeamsLive => 'Live';
@@ -6307,16 +6304,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get entryTeamsExplicit => 'Set here';
 
   @override
-  String get entryTeamsInherit => 'Inherit from the channel';
-
-  @override
   String get entryTeamsInheritHint =>
       'Follows the channel\'s rule, or the system team when no rule covers it.';
-
-  @override
-  String entryTeamsPickerTitle(String account) {
-    return 'Entry team for $account';
-  }
 
   @override
   String get entryTeamsSaved => 'Entry team updated';
@@ -6347,5 +6336,60 @@ class AppLocalizationsEn extends AppLocalizations {
       'You don\'t have permission to change incoming routing.';
 
   @override
-  String get entryTeamsChangeTeam => 'Change entry team';
+  String get teamIncomingLabel => 'Incoming';
+
+  @override
+  String teamIncomingAccountSemantics(String channel, String account) {
+    return '$channel account: $account';
+  }
+
+  @override
+  String teamIncomingMoreSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more accounts',
+      one: '1 more account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entryTeamsReceivingTeams => 'Receiving teams';
+
+  @override
+  String entryTeamsTeamCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count teams',
+      one: '1 team',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String entryTeamsPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count teams will receive new conversations',
+      one: '1 team will receive new conversations',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entryTeamsInheritedCaption =>
+      'Chosen by the channel\'s rule. Pick teams here to set this account\'s own.';
+
+  @override
+  String entryTeamsInheritedChip(String team) {
+    return '$team — from the channel rule';
+  }
+
+  @override
+  String entryTeamsSelectedChip(String team) {
+    return '$team — receives new conversations';
+  }
 }

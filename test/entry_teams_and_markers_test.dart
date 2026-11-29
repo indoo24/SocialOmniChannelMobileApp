@@ -15,6 +15,7 @@
 /// app assumed.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -117,18 +118,15 @@ class _Server implements HttpClientAdapter {
 
   // Incoming routing ---------------------------------------------------------
   List<Map<String, dynamic>> routing = [
-    _row(5, 'WHATSAPP', 'Scenario DM', team: 1, explicit: true, routable: 2),
-    _row(6, 'WHATSAPP', 'Support line', team: 2, live: false, routable: 1),
-    _row(
-      7,
-      'INSTAGRAM',
-      'scenario.eg',
-      team: 9,
-      fallback: true,
-      routable: 4,
-    ),
-    _row(8, 'WHATSAPP', 'Night account', team: 3, explicit: true, routable: 0),
+    _row(5, 'WHATSAPP', 'Scenario DM', teams: [1], explicit: true),
+    _row(6, 'WHATSAPP', 'Support line', teams: [2], live: false),
+    _row(7, 'INSTAGRAM', 'scenario.eg', teams: [9], fallback: true),
+    _row(8, 'WHATSAPP', 'Night account', teams: [3], explicit: true),
+    _row(10, 'FACEBOOK', 'IndooTech', teams: [1, 2], explicit: true),
   ];
+
+  /// Holds `PUT /routing/entry-teams/…` until completed.
+  Completer<void>? holdPut;
 
   /// Answers `GET /routing/entry-teams/` with this instead.
   ResponseBody Function()? routingFailure;
@@ -155,29 +153,33 @@ class _Server implements HttpClientAdapter {
       )
       .toList();
 
+  /// Who can be given work, per team — Night shift has nobody.
+  static const _routable = {1: 2, 2: 1, 3: 0, 4: 0, 9: 4};
+
   static Map<String, dynamic> _row(
     int id,
     String provider,
     String name, {
-    required int team,
+    required List<int> teams,
     bool explicit = false,
     bool fallback = false,
     bool live = true,
-    int routable = 1,
   }) => {
     'channel_connection_id': id,
     'provider': provider,
     'display_name': name,
     'status': 'CONNECTED',
     'is_live': live,
-    'team': _teamRef(team),
+    'team': teams.isEmpty ? null : _teamRef(teams.first),
+    'teams': [for (final t in teams) _teamRef(t)],
+    'routable_by_team': {for (final t in teams) '$t': _routable[t] ?? 0},
     'scope': explicit ? 'connection' : 'provider',
     'explicit': explicit,
     'fallback': fallback,
     'configured': !fallback,
     'reason': fallback ? 'no_rule' : '',
-    'routable_employee_count': routable,
-    'rule_ids': explicit ? [100 + id] : <int>[],
+    'routable_employee_count': teams.isEmpty ? 0 : _routable[teams.first] ?? 0,
+    'rule_ids': explicit ? [for (final t in teams) id * 100 + t] : <int>[],
   };
 
   static Map<String, dynamic> _teamRef(int id) {
@@ -265,40 +267,31 @@ class _Server implements HttpClientAdapter {
     }
     final put = RegExp(r'^/routing/entry-teams/(\d+)/$').firstMatch(path);
     if (put != null && method == 'PUT') {
+      if (holdPut case final gate?) await gate.future;
       if (putFailure case final fail?) return fail();
       final id = int.parse(put.group(1)!);
       final body = Map<String, dynamic>.from(o.data as Map);
+      // The server's own refusals.
+      if (body.containsKey('team_id') && body.containsKey('team_ids')) {
+        return _Server.error(400, 'Send team_ids or team_id, not both.');
+      }
+      final ids = (body['team_ids'] as List).cast<int>();
+      if (ids.contains(9)) {
+        return _Server.error(400, 'The system team cannot be named here.');
+      }
       final i = routing.indexWhere((r) => r['channel_connection_id'] == id);
       final row = routing[i];
-      final teamId = body['team_id'] as int?;
+      final provider = row['provider'] as String;
+      final name = row['display_name'] as String;
+      final live = row['is_live'] as bool;
       final Map<String, dynamic> next;
-      if (teamId != null) {
-        next = _row(
-          id,
-          row['provider'] as String,
-          row['display_name'] as String,
-          team: teamId,
-          explicit: true,
-          live: row['is_live'] as bool,
-        );
-      } else if (row['provider'] == 'WHATSAPP') {
+      if (ids.isNotEmpty) {
+        next = _row(id, provider, name, teams: ids, explicit: true, live: live);
+      } else if (provider == 'WHATSAPP') {
         // WhatsApp has a provider rule (Support) to inherit again.
-        next = _row(
-          id,
-          'WHATSAPP',
-          row['display_name'] as String,
-          team: 2,
-          live: row['is_live'] as bool,
-        );
+        next = _row(id, provider, name, teams: [2], live: live);
       } else {
-        next = _row(
-          id,
-          row['provider'] as String,
-          row['display_name'] as String,
-          team: 9,
-          fallback: true,
-          live: row['is_live'] as bool,
-        );
+        next = _row(id, provider, name, teams: [9], fallback: true, live: live);
       }
       routing = [...routing]..[i] = next;
       return _json(next);
@@ -457,12 +450,51 @@ Future<void> _openSheet(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _openPicker(WidgetTester tester, int id) async {
-  await tester.ensureVisible(_k('entryTeamField_$id'));
+Finder _chipOf(int account, int team) => _k('entryTeamChip_${account}_$team');
+
+FilterChip _chipWidget(WidgetTester tester, int account, int team) =>
+    tester.widget<FilterChip>(
+      find.descendant(
+        of: _chipOf(account, team),
+        matching: find.byType(FilterChip),
+      ),
+    );
+
+/// Which offered teams account [account] shows as chosen.
+Set<int> _chosen(WidgetTester tester, int account) => {
+  for (final team in [1, 2, 3, 4])
+    if (_chipOf(account, team).evaluate().isNotEmpty &&
+        _chipWidget(tester, account, team).selected)
+      team,
+};
+
+Future<void> _tapChip(WidgetTester tester, int account, int team) async {
+  await tester.ensureVisible(_chipOf(account, team));
   await tester.pumpAndSettle();
-  await tester.tap(_k('entryTeamField_$id'));
+  await tester.tap(_chipOf(account, team));
   await tester.pumpAndSettle();
 }
+
+Future<void> _saveRow(WidgetTester tester, int account) async {
+  await tester.ensureVisible(_k('entryTeamSave_$account'));
+  await tester.pumpAndSettle();
+  await tester.tap(_k('entryTeamSave_$account'));
+  await tester.pumpAndSettle();
+}
+
+String _sourceOf(WidgetTester tester, int account) => tester
+    .widget<Text>(
+      find.descendant(
+        of: _k('entryTeamSource_$account'),
+        matching: find.byType(Text),
+      ),
+    )
+    .data!;
+
+List<Object?> _puts(_Server server) => [
+  for (final r in server.requests)
+    if (r.method == 'PUT') r.data,
+];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -905,32 +937,60 @@ void main() {
   // =========================================================================
 
   group('Entry teams — contract', () {
-    test('the three states, read as the web reads them', () {
+    test('the three states, and every receiving team, as the web reads them',
+        () {
       final server = _Server();
       final rows = server.routing.map(ConnectionRouting.fromJson).toList();
       expect(rows[0].source, EntryTeamSource.explicit);
-      expect(rows[0].explicitTeamId, 1);
+      expect(rows[0].selectableTeamIds, {1});
       expect(rows[1].source, EntryTeamSource.inherited);
-      expect(rows[1].explicitTeamId, isNull);
+      expect(rows[1].selectableTeamIds, {2});
       expect(rows[2].source, EntryTeamSource.notConfigured);
-      // The system team standing in — kept as the server named it.
+      // The system team standing in — kept as the server named it, never
+      // part of what can be sent back.
       expect(rows[2].team?.isSystemDefault, isTrue);
       expect(rows[2].team?.name, 'Global');
+      expect(rows[2].selectableTeamIds, isEmpty);
+      // An account feeding two teams.
+      expect(rows[4].teams.map((t) => t.name), ['Sales', 'Support']);
+      expect(rows[4].routableByTeam, {1: 2, 2: 1});
+      expect(rows[3].routableByTeam, {3: 0});
     });
 
-    test('saving sends team_id — null to inherit, never omitted', () async {
+    test('an older response with only `team` is a set of one', () {
+      final old = {..._Server().routing.first}
+        ..remove('teams')
+        ..remove('routable_by_team');
+      final row = ConnectionRouting.fromJson(old);
+      expect(row.teams.map((t) => t.id), [1]);
+      expect(row.routableByTeam, isEmpty);
+    });
+
+    test('what counts as unchanged', () {
+      final rows = _Server().routing.map(ConnectionRouting.fromJson).toList();
+      expect(entryTeamsUnchanged(rows[0], {1}), isTrue);
+      expect(entryTeamsUnchanged(rows[0], {1, 2}), isFalse);
+      // Clearing what was set here is a change…
+      expect(entryTeamsUnchanged(rows[0], {}), isFalse);
+      // …but nothing chosen on an inherited or unset account is not.
+      expect(entryTeamsUnchanged(rows[1], {}), isTrue);
+      expect(entryTeamsUnchanged(rows[2], {}), isTrue);
+      expect(entryTeamsUnchanged(rows[2], {1}), isFalse);
+    });
+
+    test('saving sends the whole set as sorted team_ids; [] clears', () async {
       final server = _Server();
       final repository = DirectoryRepository(_client(server));
-      final saved = await repository.setEntryTeam(5, teamId: 2);
-      await repository.setEntryTeam(5, teamId: null);
+      final saved = await repository.setEntryTeams(5, teamIds: [3, 1, 2]);
+      final cleared = await repository.setEntryTeams(5, teamIds: []);
 
-      final puts = server.sent('PUT', '/routing/entry-teams/5/');
-      expect(puts.map((r) => r.data), [
-        {'team_id': 2},
-        {'team_id': null},
+      expect(_puts(server), [
+        {'team_ids': [1, 2, 3]},
+        {'team_ids': <int>[]},
       ]);
-      expect(saved.team?.name, 'Support');
+      expect(saved.teams.map((t) => t.name), ['Sales', 'Support', 'Night shift']);
       expect(saved.source, EntryTeamSource.explicit);
+      expect(cleared.source, EntryTeamSource.inherited);
     });
   });
 
@@ -1020,42 +1080,38 @@ void main() {
   group('Entry teams — screen', () {
     const home = EntryTeamsScreen();
 
-    testWidgets('every account, by channel, in the server\'s three states', (
+    testWidgets('every account, by channel, with its teams as chips', (
       tester,
     ) async {
       await _pump(tester, _Server(), home: home);
 
       expect(find.text('Incoming routing'), findsOneWidget);
       expect(_k('entryTeamsNewOnly'), findsOneWidget);
-      // Instagram before WhatsApp; live accounts first inside WhatsApp.
-      final ig = tester.getTopLeft(_k('entryTeamCard_7')).dy;
-      final dm = tester.getTopLeft(_k('entryTeamCard_5')).dy;
-      final night = tester.getTopLeft(_k('entryTeamCard_8')).dy;
-      final support = tester.getTopLeft(_k('entryTeamCard_6')).dy;
-      expect(ig < night && night < dm && dm < support, isTrue);
+      // Instagram, Messenger, WhatsApp; live accounts first inside WhatsApp.
+      double top(int id) => tester.getTopLeft(_k('entryTeamCard_$id')).dy;
+      expect(top(7) < top(10), isTrue);
+      expect(top(10) < top(8), isTrue);
+      expect(top(8) < top(5) && top(5) < top(6), isTrue);
 
-      String source(int id) => tester
-          .widget<Text>(
-            find.descendant(
-              of: _k('entryTeamSource_$id'),
-              matching: find.byType(Text),
-            ),
-          )
-          .data!;
-      expect(source(5), 'Set here');
-      expect(source(6), 'From the channel rule');
-      expect(source(7), 'Not configured');
+      expect(_sourceOf(tester, 5), 'Set here');
+      expect(_sourceOf(tester, 6), 'From the channel rule');
+      expect(_sourceOf(tester, 7), 'Not configured');
+      expect(_sourceOf(tester, 10), 'Set here · 2 teams');
 
-      String team(int id) => tester.widget<Text>(_k('entryTeamName_$id')).data!;
-      expect(team(5), 'Sales');
-      expect(team(6), 'Support');
-      expect(team(7), 'Global');
-      expect(find.text('System team — every eligible employee'), findsOneWidget);
-
-      expect(_k('entryTeamLive_6'), findsOneWidget);
-      expect(find.text('Not live'), findsOneWidget);
-      expect(_k('entryTeamRoutableNone_8'), findsOneWidget);
-      expect(_k('entryTeamRoutableNone_5'), findsNothing);
+      // Every active team is offered; not the system team, not an archived
+      // one.
+      for (final id in [5, 6, 7, 8, 10]) {
+        expect(_chipOf(id, 1), findsOneWidget);
+        expect(_chipOf(id, 2), findsOneWidget);
+        expect(_chipOf(id, 3), findsOneWidget);
+        expect(_chipOf(id, 9), findsNothing);
+        expect(_chipOf(id, 4), findsNothing);
+      }
+      expect(_chosen(tester, 5), {1});
+      expect(_chosen(tester, 10), {1, 2});
+      expect(_chosen(tester, 6), {2});
+      // Not configured: nothing chosen, and the stand-in is said.
+      expect(_chosen(tester, 7), isEmpty);
       expect(
         find.text(
           'Nothing routes this account. Its conversations go to Global '
@@ -1064,27 +1120,62 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('1 account is not configured'), findsOneWidget);
+
+      expect(_k('entryTeamLive_6'), findsOneWidget);
+      expect(find.text('Not live'), findsOneWidget);
+      expect(_k('entryTeamRoutableNone_8'), findsOneWidget);
+      expect(_k('entryTeamRoutableNone_5'), findsNothing);
+      // The team with nobody to give work to is flagged on its chip.
+      expect(
+        find.descendant(
+          of: _chipOf(8, 3),
+          matching: find.byIcon(Icons.warning_amber_rounded),
+        ),
+        findsOneWidget,
+      );
+      // Nothing to save until something changes.
+      expect(find.byKey(const ValueKey('entryTeamSave_5')), findsNothing);
     });
 
-    testWidgets('choosing a team saves it and shows the server\'s answer', (
+    testWidgets('inherited teams look inherited; chosen ones are ticked', (
+      tester,
+    ) async {
+      await _pump(tester, _Server(), home: home);
+      final inherited = _chipWidget(tester, 6, 2);
+      expect(inherited.selected, isTrue);
+      expect(inherited.showCheckmark, isFalse);
+      expect(_k('entryTeamInheritedCaption_6'), findsOneWidget);
+
+      final chosen = _chipWidget(tester, 5, 1);
+      expect(chosen.selected, isTrue);
+      expect(chosen.showCheckmark, isTrue);
+      expect(_k('entryTeamInheritedCaption_5'), findsNothing);
+    });
+
+    testWidgets('several teams for one account: chosen, then one save', (
       tester,
     ) async {
       final server = _Server();
       await _pump(tester, server, home: home);
 
-      await _openPicker(tester, 6);
-      expect(_k('entryTeamPicker'), findsOneWidget);
-      // Inherited: "Inherit" is the current choice. Inactive teams are not
-      // offered; the system team is, labelled.
-      expect(_k('entryTeamOption_4'), findsNothing);
-      expect(_k('entryTeamOption_9'), findsOneWidget);
+      await _tapChip(tester, 5, 2);
+      await _tapChip(tester, 5, 3);
+      expect(_chosen(tester, 5), {1, 2, 3});
+      // Nothing is sent while choosing.
+      expect(_puts(server), isEmpty);
+      expect(
+        tester.widget<Text>(_k('entryTeamPending_5')).data,
+        '3 teams will receive new conversations',
+      );
 
-      await tester.tap(_k('entryTeamOption_3'));
-      await tester.pumpAndSettle();
+      await _saveRow(tester, 5);
 
-      final put = server.sent('PUT', '/routing/entry-teams/6/').single;
-      expect(put.data, {'team_id': 3});
-      expect(tester.widget<Text>(_k('entryTeamName_6')).data, 'Night shift');
+      expect(_puts(server), [
+        {'team_ids': [1, 2, 3]},
+      ]);
+      expect(_sourceOf(tester, 5), 'Set here · 3 teams');
+      expect(_chosen(tester, 5), {1, 2, 3});
+      expect(_k('entryTeamSave_5'), findsNothing);
       expect(find.text('Entry team updated'), findsOneWidget);
       // The list is read again afterwards, as the web does.
       expect(server.sent('GET', '/routing/entry-teams/').length, 2);
@@ -1092,98 +1183,249 @@ void main() {
       expect(server.otherWrites, isEmpty);
     });
 
-    testWidgets('"Inherit from the channel" clears the setting made here', (
-      tester,
-    ) async {
+    testWidgets('taking a team off, and putting it back, leaves nothing to '
+        'save', (tester) async {
       final server = _Server();
       await _pump(tester, server, home: home);
 
-      await _openPicker(tester, 5);
-      await tester.tap(_k('entryTeamOption_inherit'));
-      await tester.pumpAndSettle();
-
-      final put = server.sent('PUT', '/routing/entry-teams/5/').single;
-      expect(put.data, {'team_id': null});
-      expect(tester.widget<Text>(_k('entryTeamName_5')).data, 'Support');
-    });
-
-    testWidgets('the same choice again sends nothing', (tester) async {
-      final server = _Server();
-      await _pump(tester, server, home: home);
-
-      await _openPicker(tester, 5); // explicit Sales
-      await tester.tap(_k('entryTeamOption_1'));
-      await tester.pumpAndSettle();
-      await _openPicker(tester, 7); // not configured
-      await tester.tap(_k('entryTeamOption_inherit'));
-      await tester.pumpAndSettle();
-
-      expect(server.sent('PUT', '/routing/entry-teams/'), isEmpty);
-      expect(server.requests.where((r) => r.method == 'PUT'), isEmpty);
-    });
-
-    testWidgets('a not-configured account is never given a team by the app', (
-      tester,
-    ) async {
-      final server = _Server();
-      await _pump(tester, server, home: home);
-      // Opened, refreshed, picker opened and dismissed: still only reads.
-      await tester.fling(_k('entryTeamsList'), const Offset(0, 400), 1000);
-      await tester.pumpAndSettle();
-      await _openPicker(tester, 7);
-      await tester.tapAt(const Offset(10, 10));
-      await tester.pumpAndSettle();
-
-      expect(server.requests.where((r) => r.method != 'GET'), isEmpty);
+      await _tapChip(tester, 10, 2);
+      expect(_chosen(tester, 10), {1});
       expect(
-        tester
-            .widget<Text>(
-              find.descendant(
-                of: _k('entryTeamSource_7'),
-                matching: find.byType(Text),
-              ),
-            )
-            .data,
-        'Not configured',
+        tester.widget<Text>(_k('entryTeamPending_10')).data,
+        '1 team will receive new conversations',
       );
+      await _tapChip(tester, 10, 2);
+      expect(_chosen(tester, 10), {1, 2});
+      expect(_k('entryTeamSave_10'), findsNothing);
+      expect(_puts(server), isEmpty);
     });
 
-    testWidgets('a refused save is said, and the row stays as it was', (
+    testWidgets('removing a team saves the smaller set', (tester) async {
+      final server = _Server();
+      await _pump(tester, server, home: home);
+      await _tapChip(tester, 10, 1);
+      await _saveRow(tester, 10);
+      expect(_puts(server), [
+        {'team_ids': [2]},
+      ]);
+      expect(_sourceOf(tester, 10), 'Set here');
+    });
+
+    testWidgets('clearing what was set here follows the channel rule again', (
       tester,
     ) async {
+      final server = _Server();
+      await _pump(tester, server, home: home);
+
+      await _tapChip(tester, 5, 1);
+      expect(_chosen(tester, 5), isEmpty);
+      expect(
+        tester.widget<Text>(_k('entryTeamPending_5')).data,
+        "Follows the channel's rule, or the system team when no rule "
+        'covers it.',
+      );
+      await _saveRow(tester, 5);
+
+      expect(_puts(server), [
+        {'team_ids': <int>[]},
+      ]);
+      expect(_sourceOf(tester, 5), 'From the channel rule');
+      expect(_chosen(tester, 5), {2});
+      expect(_k('entryTeamInheritedCaption_5'), findsOneWidget);
+    });
+
+    testWidgets('an inherited account: its rule\'s team cannot be taken off '
+        'here, and adding one sets the account\'s own', (tester) async {
+      final server = _Server();
+      await _pump(tester, server, home: home);
+
+      await _tapChip(tester, 6, 2);
+      expect(_chosen(tester, 6), {2});
+      expect(_k('entryTeamSave_6'), findsNothing);
+      expect(
+        find.text(
+          "Chosen by the channel's rule. Pick teams here to set this "
+          "account's own.",
+        ),
+        findsWidgets,
+      );
+
+      await _tapChip(tester, 6, 1);
+      expect(_chosen(tester, 6), {1, 2});
+      await _saveRow(tester, 6);
+      expect(_puts(server), [
+        {'team_ids': [1, 2]},
+      ]);
+      expect(_sourceOf(tester, 6), 'Set here · 2 teams');
+    });
+
+    testWidgets('a not-configured account: the chosen teams, never the '
+        'system team', (tester) async {
+      final server = _Server();
+      await _pump(tester, server, home: home);
+      await _tapChip(tester, 7, 3);
+      await _saveRow(tester, 7);
+      expect(_puts(server), [
+        {'team_ids': [3]},
+      ]);
+      expect(_sourceOf(tester, 7), 'Set here');
+      expect(find.text('1 account is not configured'), findsNothing);
+    });
+
+    testWidgets('Cancel puts the saved teams back and sends nothing', (
+      tester,
+    ) async {
+      final server = _Server();
+      await _pump(tester, server, home: home);
+      await _tapChip(tester, 5, 2);
+      await tester.tap(_k('entryTeamCancel_5'));
+      await tester.pumpAndSettle();
+      expect(_chosen(tester, 5), {1});
+      expect(_k('entryTeamSave_5'), findsNothing);
+      expect(_puts(server), isEmpty);
+    });
+
+    testWidgets('a refused save keeps what was chosen, and can be tried again',
+        (tester) async {
       final server = _Server()
         ..putFailure = () =>
             _Server.error(400, 'Night shift cannot receive work.');
       await _pump(tester, server, home: home);
 
-      await _openPicker(tester, 5);
-      await tester.tap(_k('entryTeamOption_3'));
-      await tester.pumpAndSettle();
+      await _tapChip(tester, 5, 3);
+      await _saveRow(tester, 5);
 
       expect(find.text('Could not change the entry team.'), findsOneWidget);
-      expect(find.text('Night shift cannot receive work.'), findsOneWidget);
-      expect(tester.widget<Text>(_k('entryTeamName_5')).data, 'Sales');
+      expect(_k('entryTeamError_5'), findsOneWidget);
+      expect(_chosen(tester, 5), {1, 3});
+      expect(_k('entryTeamSave_5'), findsOneWidget);
+      expect(_sourceOf(tester, 5), 'Set here');
+
+      server.putFailure = null;
+      await _saveRow(tester, 5);
+      expect(_puts(server).length, 2);
+      expect(_k('entryTeamError_5'), findsNothing);
+      expect(_sourceOf(tester, 5), 'Set here · 2 teams');
+    });
+
+    testWidgets('one save at a time: Save and the chips wait for the answer', (
+      tester,
+    ) async {
+      final server = _Server()..holdPut = Completer<void>();
+      await _pump(tester, server, home: home);
+      await _tapChip(tester, 5, 2);
+
+      await tester.ensureVisible(_k('entryTeamSave_5'));
+      await tester.pumpAndSettle();
+      await tester.tap(_k('entryTeamSave_5'));
+      await tester.pump();
+      expect(_k('entryTeamSaving'), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(_k('entryTeamSave_5')).onPressed,
+        isNull,
+      );
+      expect(_chipWidget(tester, 5, 3).onSelected, isNull);
+      await tester.tap(_k('entryTeamSave_5'), warnIfMissed: false);
+      await tester.pump();
+
+      server.holdPut!.complete();
+      await tester.pumpAndSettle();
+      expect(_puts(server).length, 1);
+      expect(_chosen(tester, 5), {1, 2});
     });
 
     testWidgets('a 403 on save says so', (tester) async {
       final server = _Server()
         ..putFailure = () => _Server.error(403, 'Forbidden.');
       await _pump(tester, server, home: home);
-      await _openPicker(tester, 5);
-      await tester.tap(_k('entryTeamOption_3'));
-      await tester.pumpAndSettle();
+      await _tapChip(tester, 5, 3);
+      await _saveRow(tester, 5);
       expect(
         find.text("You don't have permission to change incoming routing."),
-        findsOneWidget,
+        findsWidgets,
       );
     });
 
-    testWidgets('no active teams: only "Inherit" to choose', (tester) async {
-      final server = _Server()..teams = [_team(4, 'Old team', active: false)];
+    testWidgets('no active teams to offer — but a team an account still feeds '
+        'stays visible, and can be taken off', (tester) async {
+      final server = _Server()
+        ..teams = [
+          _team(4, 'Old team', active: false),
+          _team(9, 'Global', system: true),
+        ]
+        ..routing = [
+          Map<String, dynamic>.from(
+            _Server()
+                .routing
+                .firstWhere((r) => r['channel_connection_id'] == 7),
+          ),
+          {
+            ..._Server().routing.first,
+            'channel_connection_id': 12,
+            'display_name': 'Archived feed',
+            'teams': [
+              {
+                'id': 4,
+                'name': 'Old team',
+                'is_active': false,
+                'is_system_default': false,
+              },
+            ],
+          },
+        ];
       await _pump(tester, server, home: home);
-      await _openPicker(tester, 5);
-      expect(_k('entryTeamPickerNoTeams'), findsOneWidget);
-      expect(_k('entryTeamOption_inherit'), findsOneWidget);
+
+      expect(_k('entryTeamNoTeams_7'), findsOneWidget);
+      expect(find.text('Old team · Inactive'), findsOneWidget);
+      expect(_chipWidget(tester, 12, 4).selected, isTrue);
+
+      await _tapChip(tester, 12, 4);
+      await _saveRow(tester, 12);
+      expect(_puts(server), [
+        {'team_ids': <int>[]},
+      ]);
+    });
+
+    for (final width in [320.0, 430.0]) {
+      testWidgets('chips wrap on a ${width.toInt()}pt phone, long names and '
+          'all', (tester) async {
+        final server = _Server()
+          ..teams = [
+            ..._teams,
+            _team(
+              20,
+              'Customer care — Cairo, Alexandria and Delta returns desk',
+            ),
+            _team(21, 'Wholesale'),
+          ];
+        await _pump(tester, server, home: home, size: Size(width, 2400));
+        expect(tester.takeException(), isNull);
+
+        final card = tester.getRect(_k('entryTeamCard_5'));
+        final rows = <double>{};
+        for (final team in [1, 2, 3, 20, 21]) {
+          final chip = tester.getRect(_chipOf(5, team));
+          expect(chip.left, greaterThanOrEqualTo(card.left));
+          expect(chip.right, lessThanOrEqualTo(card.right));
+          rows.add(chip.top);
+        }
+        // More than one line rather than a horizontal scroll.
+        expect(rows.length, greaterThan(1));
+        expect(find.byType(Scrollable).evaluate().length, 1);
+      });
+    }
+
+    testWidgets('a not-configured account is never given a team by the app', (
+      tester,
+    ) async {
+      final server = _Server();
+      await _pump(tester, server, home: home);
+      // Opened and refreshed: still only reads.
+      await tester.fling(_k('entryTeamsList'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+      expect(server.requests.where((r) => r.method != 'GET'), isEmpty);
+      expect(_sourceOf(tester, 7), 'Not configured');
+      expect(_chosen(tester, 7), isEmpty);
     });
 
     testWidgets('no accounts', (tester) async {
@@ -1244,15 +1486,27 @@ void main() {
       expect(find.text('توجيه الرسائل الواردة'), findsOneWidget);
       expect(find.text('غير مُعدّ'), findsOneWidget);
       expect(find.text('محدد هنا'), findsWidgets);
+      expect(_sourceOf(tester, 10), 'محدد هنا · فريقان');
       expect(find.text('من قاعدة القناة'), findsOneWidget);
+      expect(find.text('الفرق المستقبِلة'), findsWidgets);
       expect(
         Directionality.of(tester.element(_k('entryTeamCard_5'))),
         TextDirection.rtl,
       );
-      // The card's start edge is on the right.
+      // The card's start edge, and the first chip, are on the right.
       final card = tester.getRect(_k('entryTeamCard_5'));
       final name = tester.getRect(find.text('Scenario DM'));
       expect(card.right - name.right, lessThan(name.left - card.left));
+      final first = tester.getRect(_chipOf(5, 1));
+      final second = tester.getRect(_chipOf(5, 2));
+      expect(first.top, second.top);
+      expect(first.left, greaterThan(second.left));
+
+      await _tapChip(tester, 5, 2);
+      expect(
+        tester.widget<Text>(_k('entryTeamPending_5')).data,
+        'سيستقبل فريقان المحادثات الجديدة',
+      );
     });
   });
 }

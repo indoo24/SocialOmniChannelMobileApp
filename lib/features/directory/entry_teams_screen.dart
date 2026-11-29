@@ -1,6 +1,6 @@
-/// Incoming routing — which team receives the conversations that start on
-/// each connected account (its *entry team*), after the web's panel on the
-/// Teams page.
+/// Incoming routing — which teams receive the conversations that start on
+/// each connected account (its *receiving teams*), after the web's panel on
+/// the Teams page.
 ///
 /// Offered only where the web offers it: the organization is in the
 /// team-first rollout (`/auth/me/`'s `team_first_assignment_enabled`) and
@@ -9,13 +9,21 @@
 /// Everything shown is the server's (`GET /routing/entry-teams/`), in its
 /// three states — set here, inherited from the channel's rule, not
 /// configured — and nothing is ever filled in for an account the server
-/// reports as not configured. Choosing a team saves it at once
-/// (`PUT /routing/entry-teams/{connection_id}/`), as the web's selector
-/// does; "Inherit from the channel" sends `team_id: null`. Only where *new*
-/// conversations enter changes — existing ones keep their team — and the
-/// screen says so.
+/// reports as not configured.
+///
+/// An account may feed several teams (each conversation still belongs to
+/// one, the least-loaded staffed team of the set), so the teams are chips
+/// that toggle, as on the web. The web saves on every tap; here the taps
+/// build the account's new set and one Save sends it —
+/// `PUT /routing/entry-teams/{connection_id}/` with `{team_ids}` — so a
+/// phone's stray tap changes nothing, choosing three teams is one request,
+/// an unchanged set sends none, and a refused save keeps what was chosen.
+/// An empty set clears the setting made here: the account follows its
+/// channel's rule again. Only where *new* conversations enter changes —
+/// existing ones keep their team — and the screen says so.
 library;
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -58,14 +66,18 @@ class EntryTeamsController extends AsyncNotifier<List<ConnectionRouting>> {
   Future<List<ConnectionRouting>> build() =>
       ref.watch(directoryRepositoryProvider).entryTeams();
 
-  /// Saves [teamId] (null: inherit) as account [connectionId]'s entry team,
-  /// shows the row the server answers with, then reads the whole list again
-  /// — as the web does — along with the teams and their channel rules, which
-  /// the save can change (a rule naming the account elsewhere is retired).
-  Future<ConnectionRouting> setTeam(int connectionId, int? teamId) async {
+  /// Saves [teamIds] as the complete set of teams account [connectionId]
+  /// feeds (empty: follow the channel's rule again), shows the row the
+  /// server answers with, then reads the whole list again — as the web does
+  /// — along with the teams and their channel rules, which the save can
+  /// change.
+  Future<ConnectionRouting> setTeams(
+    int connectionId,
+    List<int> teamIds,
+  ) async {
     final saved = await ref
         .read(directoryRepositoryProvider)
-        .setEntryTeam(connectionId, teamId: teamId);
+        .setEntryTeams(connectionId, teamIds: teamIds);
     if (!ref.mounted) return saved;
     final generation = ++_generation;
     final rows = state.value;
@@ -113,6 +125,13 @@ List<(String, List<ConnectionRouting>)> groupEntryTeams(
   return [for (final p in providers) (p, byProvider[p]!)];
 }
 
+/// Whether [selection] would leave account [row] routed as it is now: the
+/// same teams, or — on an account that has no setting of its own — nothing
+/// chosen, which is just "keep following the channel's rule".
+bool entryTeamsUnchanged(ConnectionRouting row, Set<int> selection) =>
+    setEquals(selection, row.selectableTeamIds) ||
+    (!row.explicit && selection.isEmpty);
+
 class EntryTeamsScreen extends ConsumerStatefulWidget {
   const EntryTeamsScreen({super.key});
 
@@ -121,23 +140,73 @@ class EntryTeamsScreen extends ConsumerStatefulWidget {
 }
 
 class _EntryTeamsScreenState extends ConsumerState<EntryTeamsScreen> {
-  /// Accounts whose save is out; their picker waits until it answers.
+  /// Per account, the set of teams being chosen and not saved yet. Kept
+  /// through a refused save, so nothing chosen is lost.
+  final _drafts = <int, Set<int>>{};
+
+  /// Accounts whose save is out; their chips and Save wait for the answer.
   final _saving = <int>{};
 
-  Future<void> _choose(ConnectionRouting row) async {
-    final choice = await showEntryTeamPicker(context, row: row);
-    if (choice == null || !mounted) return;
-    // The same choice again sends nothing.
-    if (choice.teamId == row.explicitTeamId) return;
+  /// Per account, why its last save was refused.
+  final _errors = <int, String>{};
+
+  Set<int> _selectionOf(ConnectionRouting row) =>
+      _drafts[row.channelConnectionId] ?? row.selectableTeamIds;
+
+  bool _dirty(ConnectionRouting row) {
+    final draft = _drafts[row.channelConnectionId];
+    return draft != null && !entryTeamsUnchanged(row, draft);
+  }
+
+  void _toggle(ConnectionRouting row, int teamId) {
+    final id = row.channelConnectionId;
+    if (_saving.contains(id)) return;
+    final inheritedOnly =
+        !row.explicit && !_dirty(row) && row.selectableTeamIds.contains(teamId);
+    final next = {..._selectionOf(row)};
+    if (!next.remove(teamId)) next.add(teamId);
+    setState(() {
+      _errors.remove(id);
+      if (entryTeamsUnchanged(row, next)) {
+        _drafts.remove(id);
+      } else {
+        _drafts[id] = next;
+      }
+    });
+    // Taking away the only team the channel's rule gives would still leave
+    // the account on that rule: say so rather than seem to do nothing.
+    if (inheritedOnly && !_drafts.containsKey(id)) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.entryTeamsInheritedCaption)),
+        );
+    }
+  }
+
+  void _cancel(ConnectionRouting row) => setState(() {
+    _drafts.remove(row.channelConnectionId);
+    _errors.remove(row.channelConnectionId);
+  });
+
+  Future<void> _save(ConnectionRouting row) async {
+    final id = row.channelConnectionId;
+    final draft = _drafts[id];
+    // Nothing changed, or this account's save is already out: no request.
+    if (draft == null || !_dirty(row) || _saving.contains(id)) return;
 
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final errorColor = Theme.of(context).colorScheme.error;
-    setState(() => _saving.add(row.channelConnectionId));
+    setState(() {
+      _saving.add(id);
+      _errors.remove(id);
+    });
     try {
       await ref
           .read(entryTeamsProvider.notifier)
-          .setTeam(row.channelConnectionId, choice.teamId);
+          .setTeams(id, draft.toList());
+      if (mounted) setState(() => _drafts.remove(id));
       messenger.showSnackBar(
         SnackBar(
           content: _TwoLines(
@@ -149,21 +218,22 @@ class _EntryTeamsScreenState extends ConsumerState<EntryTeamsScreen> {
     } on SessionExpiredException {
       // On its way back to sign-in already.
     } on RequestCancelledException {
-      // Abandoned on purpose.
+      // Abandoned on purpose; the choice is still there to save.
     } on ApiException catch (error) {
+      final reason = error.isForbidden
+          ? l10n.entryTeamsForbidden
+          : error.message.trim().isNotEmpty
+          ? error.message
+          : l10n.genericErrorFallbackMessage;
+      if (mounted) setState(() => _errors[id] = reason);
       messenger.showSnackBar(
         SnackBar(
           backgroundColor: errorColor,
-          content: _TwoLines(
-            title: error.isForbidden
-                ? l10n.entryTeamsForbidden
-                : l10n.entryTeamsSaveFailed,
-            body: error.isForbidden ? '' : error.message,
-          ),
+          content: _TwoLines(title: l10n.entryTeamsSaveFailed, body: reason),
         ),
       );
     } finally {
-      if (mounted) setState(() => _saving.remove(row.channelConnectionId));
+      if (mounted) setState(() => _saving.remove(id));
     }
   }
 
@@ -182,8 +252,11 @@ class _EntryTeamsScreenState extends ConsumerState<EntryTeamsScreen> {
     }
 
     final async = ref.watch(entryTeamsProvider);
+    final teams = ref.watch(teamsProvider);
     Future<void> refresh() async {
-      ref.invalidate(entryTeamsProvider);
+      ref
+        ..invalidate(entryTeamsProvider)
+        ..invalidate(teamsProvider);
       await ref.read(entryTeamsProvider.future);
     }
 
@@ -212,8 +285,19 @@ class _EntryTeamsScreenState extends ConsumerState<EntryTeamsScreen> {
           ),
           data: (rows) => _EntryTeamsList(
             rows: rows,
-            saving: _saving,
-            onChoose: _choose,
+            teams: teams,
+            cardFor: (row) => _AccountCard(
+              row: row,
+              teams: teams,
+              selection: _selectionOf(row),
+              dirty: _dirty(row),
+              saving: _saving.contains(row.channelConnectionId),
+              error: _errors[row.channelConnectionId],
+              onToggle: (teamId) => _toggle(row, teamId),
+              onSave: () => _save(row),
+              onCancel: () => _cancel(row),
+              onRetryTeams: () => ref.invalidate(teamsProvider),
+            ),
           ),
         ),
       ),
@@ -224,13 +308,13 @@ class _EntryTeamsScreenState extends ConsumerState<EntryTeamsScreen> {
 class _EntryTeamsList extends StatelessWidget {
   const _EntryTeamsList({
     required this.rows,
-    required this.saving,
-    required this.onChoose,
+    required this.teams,
+    required this.cardFor,
   });
 
   final List<ConnectionRouting> rows;
-  final Set<int> saving;
-  final void Function(ConnectionRouting row) onChoose;
+  final AsyncValue<List<Team>> teams;
+  final Widget Function(ConnectionRouting row) cardFor;
 
   @override
   Widget build(BuildContext context) {
@@ -302,7 +386,11 @@ class _EntryTeamsList extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.warning_amber_rounded, size: 16, color: colors.warning),
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 16,
+                  color: colors.warning,
+                ),
                 const SizedBox(width: Space.sm),
                 Expanded(
                   child: Text(
@@ -328,16 +416,12 @@ class _EntryTeamsList extends StatelessWidget {
           ),
         for (final (provider, accounts) in groups) ...[
           const SizedBox(height: Space.lg),
-          _ProviderHeader(provider: provider),
+          _ProviderHeader(provider: provider, count: accounts.length),
           const SizedBox(height: Space.sm),
           for (final row in accounts)
             Padding(
               padding: const EdgeInsets.only(bottom: Space.sm),
-              child: _AccountCard(
-                row: row,
-                saving: saving.contains(row.channelConnectionId),
-                onChoose: () => onChoose(row),
-              ),
+              child: cardFor(row),
             ),
         ],
       ],
@@ -346,13 +430,15 @@ class _EntryTeamsList extends StatelessWidget {
 }
 
 class _ProviderHeader extends StatelessWidget {
-  const _ProviderHeader({required this.provider});
+  const _ProviderHeader({required this.provider, required this.count});
 
   final String provider;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = AppColors.of(context);
     final (icon, color, label) = ConversationChannelChip.providerInfo(
       context,
       provider,
@@ -361,13 +447,23 @@ class _ProviderHeader extends StatelessWidget {
     return Semantics(
       header: true,
       child: Row(
+        key: ValueKey('entryTeamsChannel_$provider'),
         children: [
           Icon(icon, size: 16, color: color),
           const SizedBox(width: Space.xs + 2),
+          Flexible(
+            child: Text(
+              label,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: Space.xs + 2),
           Text(
-            label,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
+            '$count',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colors.mutedForeground,
             ),
           ),
         ],
@@ -376,18 +472,33 @@ class _ProviderHeader extends StatelessWidget {
   }
 }
 
-/// One account: its name and whether it is live, where its entry team comes
-/// from, the team itself (tap to change), and what needs attention.
+/// One account: its channel, name and whether it is live; where its teams
+/// come from; the teams as chips to toggle; what needs attention; and, once
+/// the chosen teams differ from what is saved, Save and Cancel.
 class _AccountCard extends StatelessWidget {
   const _AccountCard({
     required this.row,
+    required this.teams,
+    required this.selection,
+    required this.dirty,
     required this.saving,
-    required this.onChoose,
+    required this.error,
+    required this.onToggle,
+    required this.onSave,
+    required this.onCancel,
+    required this.onRetryTeams,
   });
 
   final ConnectionRouting row;
+  final AsyncValue<List<Team>> teams;
+  final Set<int> selection;
+  final bool dirty;
   final bool saving;
-  final VoidCallback onChoose;
+  final String? error;
+  final void Function(int teamId) onToggle;
+  final VoidCallback onSave;
+  final VoidCallback onCancel;
+  final VoidCallback onRetryTeams;
 
   @override
   Widget build(BuildContext context) {
@@ -396,8 +507,13 @@ class _AccountCard extends StatelessWidget {
     final l10n = context.l10n;
     final id = row.channelConnectionId;
     final name = row.displayName.trim().isEmpty ? '#$id' : row.displayName;
-    final team = row.team;
     final warningInk = Color.lerp(colors.warning, colors.foreground, 0.55)!;
+    final (channelIcon, channelColor, channelLabel) =
+        ConversationChannelChip.providerInfo(
+          context,
+          row.provider,
+          theme.brightness == Brightness.dark,
+        );
 
     final (sourceIcon, sourceLabel, sourceColor) = switch (row.source) {
       EntryTeamSource.explicit => (
@@ -416,12 +532,12 @@ class _AccountCard extends StatelessWidget {
         colors.warning,
       ),
     };
-
-    final teamName = team == null
-        ? l10n.conversationHeaderNoTeam
-        : team.name.trim().isEmpty
-        ? '#${team.id}'
-        : team.name;
+    final sourceText = row.configured && row.teams.length > 1
+        ? '$sourceLabel · ${l10n.entryTeamsTeamCount(row.teams.length)}'
+        : sourceLabel;
+    // The chips show the channel rule's teams, not this account's own.
+    final showsInherited = row.source == EntryTeamSource.inherited && !dirty;
+    final standIn = row.team;
 
     return Material(
       key: ValueKey('entryTeamCard_$id'),
@@ -429,7 +545,9 @@ class _AccountCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.lg),
         side: BorderSide(
-          color: row.source == EntryTeamSource.notConfigured
+          color: dirty
+              ? colors.primary.withValues(alpha: 0.6)
+              : row.source == EntryTeamSource.notConfigured
               ? colors.warning.withValues(alpha: 0.55)
               : colors.border,
         ),
@@ -450,9 +568,15 @@ class _AccountCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
+                    Tooltip(
+                      message: channelLabel,
+                      child: Icon(channelIcon, size: 16, color: channelColor),
+                    ),
+                    const SizedBox(width: Space.sm),
                     Expanded(
                       child: Text(
                         name,
+                        key: ValueKey('entryTeamAccount_$id'),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleSmall?.copyWith(
@@ -480,7 +604,7 @@ class _AccountCard extends StatelessWidget {
                     const SizedBox(width: Space.xs),
                     Flexible(
                       child: Text(
-                        sourceLabel,
+                        sourceText,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: row.source == EntryTeamSource.notConfigured
                               ? warningInk
@@ -491,96 +615,35 @@ class _AccountCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: Space.sm),
-                // The team new conversations on this account enter. Tapping
-                // it is the only way to change it.
-                Semantics(
-                  button: true,
-                  enabled: !saving,
-                  label: '${l10n.entryTeamsEntryTeam}: $teamName',
-                  hint: l10n.entryTeamsChangeTeam,
-                  excludeSemantics: true,
-                  child: Material(
-                    color: colors.muted,
-                    borderRadius: BorderRadius.circular(Radii.md),
-                    child: InkWell(
-                      key: ValueKey('entryTeamField_$id'),
-                      borderRadius: BorderRadius.circular(Radii.md),
-                      onTap: saving ? null : onChoose,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: Sizes.touchTarget + 4,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Space.md,
-                            vertical: Space.sm,
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                team?.isSystemDefault == true
-                                    ? Icons.verified_outlined
-                                    : Icons.groups_2_outlined,
-                                size: 18,
-                                color: colors.mutedForeground,
-                              ),
-                              const SizedBox(width: Space.sm),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.entryTeamsEntryTeam,
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(
-                                            color: colors.mutedForeground,
-                                          ),
-                                    ),
-                                    Text(
-                                      teamName,
-                                      key: ValueKey('entryTeamName_$id'),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                    ),
-                                    if (team?.isSystemDefault == true)
-                                      Text(
-                                        l10n.entryTeamsSystemTeamNote,
-                                        style: theme.textTheme.labelSmall
-                                            ?.copyWith(
-                                              color: colors.mutedForeground,
-                                            ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: Space.sm),
-                              saving
-                                  ? const SizedBox(
-                                      key: ValueKey('entryTeamSaving'),
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Icon(
-                                      Icons.unfold_more_rounded,
-                                      size: 20,
-                                      color: colors.mutedForeground,
-                                    ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                const SizedBox(height: Space.md),
+                Text(
+                  l10n.entryTeamsReceivingTeams,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colors.mutedForeground,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                if (team != null && row.routableEmployeeCount == 0) ...[
+                const SizedBox(height: Space.xs),
+                _TeamChips(
+                  row: row,
+                  teams: teams,
+                  selection: selection,
+                  inherited: showsInherited,
+                  enabled: !saving,
+                  onToggle: onToggle,
+                  onRetry: onRetryTeams,
+                ),
+                if (showsInherited) ...[
+                  const SizedBox(height: Space.xs),
+                  Text(
+                    l10n.entryTeamsInheritedCaption,
+                    key: ValueKey('entryTeamInheritedCaption_$id'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.mutedForeground,
+                    ),
+                  ),
+                ],
+                if (standIn != null && row.routableEmployeeCount == 0) ...[
                   const SizedBox(height: Space.sm),
                   _Attention(
                     key: ValueKey('entryTeamRoutableNone_$id'),
@@ -594,18 +657,268 @@ class _AccountCard extends StatelessWidget {
                   _Attention(
                     key: ValueKey('entryTeamNotConfiguredHint_$id'),
                     text: l10n.entryTeamsNotConfiguredHint(
-                      team == null ? l10n.entryTeamsNotConfigured : teamName,
+                      standIn == null
+                          ? l10n.entryTeamsNotConfigured
+                          : standIn.name.trim().isEmpty
+                          ? '#${standIn.id}'
+                          : standIn.name,
                     ),
                     ink: warningInk,
                     icon: Icons.info_outline_rounded,
                   ),
                 ],
+                if (error != null) ...[
+                  const SizedBox(height: Space.sm),
+                  _Attention(
+                    key: ValueKey('entryTeamError_$id'),
+                    text: '${l10n.entryTeamsSaveFailed} $error',
+                    ink: theme.colorScheme.error,
+                    icon: Icons.error_outline_rounded,
+                  ),
+                ],
               ],
             ),
           ),
+          if (dirty) ...[
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                Space.md,
+                Space.xs,
+                Space.sm,
+                Space.xs,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      selection.isEmpty
+                          ? l10n.entryTeamsInheritHint
+                          : l10n.entryTeamsPendingCount(selection.length),
+                      key: ValueKey('entryTeamPending_$id'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.foreground,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: Space.xs),
+                  TextButton(
+                    key: ValueKey('entryTeamCancel_$id'),
+                    onPressed: saving ? null : onCancel,
+                    child: Text(l10n.cancel),
+                  ),
+                  const SizedBox(width: Space.xs),
+                  FilledButton(
+                    key: ValueKey('entryTeamSave_$id'),
+                    onPressed: saving ? null : onSave,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(72, 40),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.md,
+                      ),
+                    ),
+                    child: saving
+                        ? const SizedBox(
+                            key: ValueKey('entryTeamSaving'),
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(l10n.saveAction),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (saving) const LinearProgressIndicator(minHeight: 2),
         ],
       ),
+    );
+  }
+}
+
+/// The teams an account can feed, as chips that wrap onto as many lines as
+/// they need: every active team but the system one (which stands in on its
+/// own and cannot be named), then any team the account still routes to that
+/// is no longer offered — an archived one — so it can be seen and taken off.
+class _TeamChips extends StatelessWidget {
+  const _TeamChips({
+    required this.row,
+    required this.teams,
+    required this.selection,
+    required this.inherited,
+    required this.enabled,
+    required this.onToggle,
+    required this.onRetry,
+  });
+
+  final ConnectionRouting row;
+  final AsyncValue<List<Team>> teams;
+  final Set<int> selection;
+
+  /// The selected chips are the channel rule's, not this account's own.
+  final bool inherited;
+  final bool enabled;
+  final void Function(int teamId) onToggle;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final id = row.channelConnectionId;
+    return teams.when(
+      skipLoadingOnRefresh: true,
+      skipLoadingOnReload: true,
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: Space.sm),
+        child: LinearProgressIndicator(minHeight: 2),
+      ),
+      error: (_, _) => Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.teamAssignLoadFailed,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ),
+          TextButton(onPressed: onRetry, child: Text(l10n.retryButton)),
+        ],
+      ),
+      data: (all) {
+        final offered = [
+          for (final t in all)
+            if (t.isActive && !t.isSystemDefault)
+              (id: t.id, name: t.name, active: true),
+        ];
+        final offeredIds = {for (final t in offered) t.id};
+        final extra = [
+          for (final t in row.teams)
+            if (!t.isSystemDefault && !offeredIds.contains(t.id))
+              (id: t.id, name: t.name, active: t.isActive),
+        ];
+        final options = [...offered, ...extra];
+        if (options.isEmpty) {
+          return Text(
+            l10n.teamAssignNoTeams,
+            key: ValueKey('entryTeamNoTeams_$id'),
+            style: theme.textTheme.bodySmall,
+          );
+        }
+        return Wrap(
+          key: ValueKey('entryTeamChips_$id'),
+          spacing: Space.xs + 2,
+          runSpacing: 0,
+          children: [
+            for (final team in options)
+              _TeamChip(
+                key: ValueKey('entryTeamChip_${id}_${team.id}'),
+                name: team.name.trim().isEmpty ? '#${team.id}' : team.name,
+                active: team.active,
+                selected: selection.contains(team.id),
+                inherited:
+                    inherited && row.selectableTeamIds.contains(team.id),
+                // Known to have nobody to give work to — only what the
+                // server counted for a team the account feeds now.
+                nobodyRoutable:
+                    row.selectableTeamIds.contains(team.id) &&
+                    row.routableByTeam[team.id] == 0,
+                onTap: enabled ? () => onToggle(team.id) : null,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _TeamChip extends StatelessWidget {
+  const _TeamChip({
+    required this.name,
+    required this.active,
+    required this.selected,
+    required this.inherited,
+    required this.nobodyRoutable,
+    required this.onTap,
+    super.key,
+  });
+
+  final String name;
+  final bool active;
+  final bool selected;
+  final bool inherited;
+  final bool nobodyRoutable;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = AppColors.of(context);
+    final l10n = context.l10n;
+    final accent = colors.primary;
+    final label = active ? name : '$name · ${l10n.inactiveBadge}';
+    final ink = selected ? accent : colors.mutedForeground;
+    final tooltip = [
+      if (selected)
+        inherited
+            ? l10n.entryTeamsInheritedChip(name)
+            : l10n.entryTeamsSelectedChip(name),
+      if (selected && nobodyRoutable) l10n.entryTeamsRoutableNone,
+    ].join(' · ');
+
+    return FilterChip(
+      selected: selected,
+      onSelected: onTap == null ? null : (_) => onTap!(),
+      tooltip: tooltip.isEmpty ? null : tooltip,
+      // A tick on what is chosen here; the channel-rule glyph on what the
+      // rule chose.
+      showCheckmark: selected && !inherited,
+      checkmarkColor: accent,
+      avatar: selected && inherited
+          ? Icon(Icons.call_split_rounded, size: 15, color: accent)
+          : null,
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (selected && nobodyRoutable) ...[
+            const SizedBox(width: Space.xs),
+            Icon(
+              Icons.warning_amber_rounded,
+              size: 14,
+              color: colors.warning,
+            ),
+          ],
+        ],
+      ),
+      labelStyle: theme.textTheme.labelMedium?.copyWith(
+        color: ink,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      ),
+      backgroundColor: colors.surface,
+      selectedColor: accent.withValues(alpha: inherited ? 0.05 : 0.12),
+      disabledColor: selected
+          ? accent.withValues(alpha: 0.08)
+          : colors.muted.withValues(alpha: 0.5),
+      side: BorderSide(
+        color: selected
+            ? accent.withValues(alpha: inherited ? 0.4 : 1)
+            : colors.border,
+      ),
+      shape: const StadiumBorder(),
+      visualDensity: VisualDensity.compact,
     );
   }
 }
@@ -705,145 +1018,4 @@ class _TwoLines extends StatelessWidget {
       if (body.trim().isNotEmpty) Text(body),
     ],
   );
-}
-
-/// What the picker chose: a team, or null to inherit from the channel.
-typedef EntryTeamChoice = ({int? teamId});
-
-/// The entry-team picker for [row]: "Inherit from the channel", then every
-/// active team (the system team labelled as such). The current choice is
-/// ticked. Resolves to the choice, or null when dismissed.
-Future<EntryTeamChoice?> showEntryTeamPicker(
-  BuildContext context, {
-  required ConnectionRouting row,
-}) {
-  return showModalBottomSheet<EntryTeamChoice>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    useSafeArea: true,
-    builder: (sheetContext) => _EntryTeamPicker(row: row),
-  );
-}
-
-class _EntryTeamPicker extends ConsumerWidget {
-  const _EntryTeamPicker({required this.row});
-
-  final ConnectionRouting row;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
-    final l10n = context.l10n;
-    final teams = ref.watch(teamsProvider);
-    final selected = row.explicitTeamId;
-    final account = row.displayName.trim().isEmpty
-        ? '#${row.channelConnectionId}'
-        : row.displayName;
-
-    Widget tick(bool on) => on
-        ? Icon(Icons.check_rounded, color: colors.primary)
-        : const SizedBox(width: 24);
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.8,
-      ),
-      child: ListView(
-        key: const ValueKey('entryTeamPicker'),
-        shrinkWrap: true,
-        padding: const EdgeInsets.only(bottom: Space.xl),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.lg,
-              0,
-              Space.lg,
-              Space.xs,
-            ),
-            child: Text(
-              l10n.entryTeamsPickerTitle(account),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-            child: Text(
-              l10n.entryTeamsNewOnly,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.mutedForeground,
-              ),
-            ),
-          ),
-          const SizedBox(height: Space.sm),
-          ListTile(
-            key: const ValueKey('entryTeamOption_inherit'),
-            leading: Icon(Icons.call_split_rounded, color: colors.mutedForeground),
-            title: Text(l10n.entryTeamsInherit),
-            subtitle: Text(l10n.entryTeamsInheritHint),
-            trailing: tick(selected == null),
-            selected: selected == null,
-            onTap: () => Navigator.of(context).pop((teamId: null)),
-          ),
-          const Divider(height: 1),
-          ...teams.when(
-            loading: () => const [
-              Padding(
-                padding: EdgeInsets.all(Space.lg),
-                child: LoadingState(),
-              ),
-            ],
-            error: (_, _) => [
-              Padding(
-                padding: const EdgeInsets.all(Space.lg),
-                child: Text(
-                  l10n.teamAssignLoadFailed,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.error,
-                  ),
-                ),
-              ),
-            ],
-            data: (all) {
-              final active = all.where((t) => t.isActive).toList();
-              if (active.isEmpty) {
-                return [
-                  Padding(
-                    key: const ValueKey('entryTeamPickerNoTeams'),
-                    padding: const EdgeInsets.all(Space.lg),
-                    child: Text(
-                      l10n.teamAssignNoTeams,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ),
-                ];
-              }
-              return [
-                for (final team in active)
-                  ListTile(
-                    key: ValueKey('entryTeamOption_${team.id}'),
-                    leading: Icon(
-                      team.isSystemDefault
-                          ? Icons.verified_outlined
-                          : Icons.groups_2_outlined,
-                      color: colors.mutedForeground,
-                    ),
-                    title: Text(team.name),
-                    subtitle: team.isSystemDefault
-                        ? Text(l10n.entryTeamsSystemTeamNote)
-                        : null,
-                    trailing: tick(selected == team.id),
-                    selected: selected == team.id,
-                    onTap: () => Navigator.of(context).pop((teamId: team.id)),
-                  ),
-              ];
-            },
-          ),
-        ],
-      ),
-    );
-  }
 }
