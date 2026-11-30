@@ -10847,6 +10847,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{team} — receives new conversations'**
   String entryTeamsSelectedChip(String team);
+
+  /// No description provided for @customStatesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom states'**
+  String get customStatesSection;
+
+  /// No description provided for @customStateCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom state'**
+  String get customStateCreateAction;
+
+  /// No description provided for @customStateCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation state'**
+  String get customStateCreateTitle;
+
+  /// No description provided for @customStateCreateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A word your team uses for this kind of conversation.'**
+  String get customStateCreateBody;
+
+  /// No description provided for @customStateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get customStateName;
+
+  /// No description provided for @customStateNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the state a name.'**
+  String get customStateNameRequired;
+
+  /// No description provided for @customStateBaseStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Behaves as'**
+  String get customStateBaseStatus;
+
+  /// No description provided for @customStateBaseStatusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in status this state stands for. It decides what the system does — SLAs, inbox counts, routing — and cannot be changed afterwards.'**
+  String get customStateBaseStatusHint;
+
+  /// No description provided for @customStateColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get customStateColor;
+
+  /// No description provided for @customStateColorOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour {color}'**
+  String customStateColorOption(String color);
+
+  /// No description provided for @customStatePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get customStatePreview;
+
+  /// No description provided for @customStatePreviewPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your state'**
+  String get customStatePreviewPlaceholder;
+
+  /// No description provided for @customStateCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and apply'**
+  String get customStateCreate;
+
+  /// No description provided for @customStateCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating…'**
+  String get customStateCreating;
+
+  /// No description provided for @customStateCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The state could not be created.'**
+  String get customStateCreateFailed;
+
+  /// No description provided for @customStateManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get customStateManage;
+
+  /// No description provided for @customStateManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation states'**
+  String get customStateManageTitle;
+
+  /// No description provided for @customStateManageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own words for where a conversation stands. Each one sits over a built-in status, which is what the rest of the system keeps reading.'**
+  String get customStateManageBody;
+
+  /// No description provided for @customStatesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom states yet.'**
+  String get customStatesEmpty;
+
+  /// No description provided for @customStateEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit state'**
+  String get customStateEditTitle;
+
+  /// No description provided for @customStateEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get customStateEditAction;
+
+  /// No description provided for @customStateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get customStateSaved;
+
+  /// No description provided for @customStateUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That change could not be saved.'**
+  String get customStateUpdateFailed;
+
+  /// No description provided for @customStateArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get customStateArchive;
+
+  /// No description provided for @customStateArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive “{label}”?'**
+  String customStateArchiveTitle(String label);
+
+  /// No description provided for @customStateArchiveExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Archiving keeps the state on the conversations already in it and stops it being offered for new ones.'**
+  String get customStateArchiveExplained;
+
+  /// No description provided for @customStateArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'State archived.'**
+  String get customStateArchived;
+
+  /// No description provided for @customStateInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Not in use} =1{1 conversation} other{{count} conversations}}'**
+  String customStateInUse(int count);
+
+  /// No description provided for @customStatesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the custom states.'**
+  String get customStatesLoadFailed;
+
+  /// No description provided for @customStateForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to manage conversation states.'**
+  String get customStateForbidden;
 }
 
 class _AppLocalizationsDelegate

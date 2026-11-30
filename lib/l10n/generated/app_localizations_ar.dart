@@ -6453,4 +6453,114 @@ class AppLocalizationsAr extends AppLocalizations {
   String entryTeamsSelectedChip(String team) {
     return '$team — يستقبل المحادثات الجديدة';
   }
+
+  @override
+  String get customStatesSection => 'حالات مخصصة';
+
+  @override
+  String get customStateCreateAction => 'إنشاء حالة مخصصة';
+
+  @override
+  String get customStateCreateTitle => 'حالة محادثة جديدة';
+
+  @override
+  String get customStateCreateBody =>
+      'الكلمة التي يستخدمها فريقك لهذا النوع من المحادثات.';
+
+  @override
+  String get customStateName => 'الاسم';
+
+  @override
+  String get customStateNameRequired => 'اكتب اسمًا للحالة.';
+
+  @override
+  String get customStateBaseStatus => 'تعمل كـ';
+
+  @override
+  String get customStateBaseStatusHint =>
+      'الحالة الأساسية التي تمثلها هذه الحالة. هي ما يحدد سلوك النظام — أوقات الاستجابة وعدادات صندوق الوارد والتوزيع — ولا يمكن تغييرها لاحقًا.';
+
+  @override
+  String get customStateColor => 'اللون';
+
+  @override
+  String customStateColorOption(String color) {
+    return 'اللون $color';
+  }
+
+  @override
+  String get customStatePreview => 'معاينة';
+
+  @override
+  String get customStatePreviewPlaceholder => 'حالتك';
+
+  @override
+  String get customStateCreate => 'إنشاء وتطبيق';
+
+  @override
+  String get customStateCreating => 'جارٍ الإنشاء…';
+
+  @override
+  String get customStateCreateFailed => 'تعذّر إنشاء الحالة.';
+
+  @override
+  String get customStateManage => 'إدارة';
+
+  @override
+  String get customStateManageTitle => 'حالات المحادثات';
+
+  @override
+  String get customStateManageBody =>
+      'كلماتك الخاصة لوصف موضع المحادثة. كل حالة تقع فوق حالة أساسية، وهي ما يستمر باقي النظام في قراءته.';
+
+  @override
+  String get customStatesEmpty => 'لا توجد حالات مخصصة بعد.';
+
+  @override
+  String get customStateEditTitle => 'تعديل الحالة';
+
+  @override
+  String get customStateEditAction => 'تعديل';
+
+  @override
+  String get customStateSaved => 'تم الحفظ.';
+
+  @override
+  String get customStateUpdateFailed => 'تعذّر حفظ هذا التغيير.';
+
+  @override
+  String get customStateArchive => 'أرشفة';
+
+  @override
+  String customStateArchiveTitle(String label) {
+    return 'أرشفة «$label»؟';
+  }
+
+  @override
+  String get customStateArchiveExplained =>
+      'الأرشفة تُبقي الحالة على المحادثات الموجودة فيها بالفعل، وتمنع اختيارها لمحادثات جديدة.';
+
+  @override
+  String get customStateArchived => 'تمت أرشفة الحالة.';
+
+  @override
+  String customStateInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محادثة',
+      many: '$count محادثة',
+      few: '$count محادثات',
+      two: 'محادثتان',
+      one: 'محادثة واحدة',
+      zero: 'غير مستخدمة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customStatesLoadFailed => 'تعذّر تحميل الحالات المخصصة.';
+
+  @override
+  String get customStateForbidden => 'ليست لديك صلاحية إدارة حالات المحادثات.';
 }

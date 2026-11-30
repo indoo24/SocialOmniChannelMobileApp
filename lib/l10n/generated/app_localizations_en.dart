@@ -6392,4 +6392,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String entryTeamsSelectedChip(String team) {
     return '$team — receives new conversations';
   }
+
+  @override
+  String get customStatesSection => 'Custom states';
+
+  @override
+  String get customStateCreateAction => 'Create custom state';
+
+  @override
+  String get customStateCreateTitle => 'New conversation state';
+
+  @override
+  String get customStateCreateBody =>
+      'A word your team uses for this kind of conversation.';
+
+  @override
+  String get customStateName => 'Name';
+
+  @override
+  String get customStateNameRequired => 'Give the state a name.';
+
+  @override
+  String get customStateBaseStatus => 'Behaves as';
+
+  @override
+  String get customStateBaseStatusHint =>
+      'The built-in status this state stands for. It decides what the system does — SLAs, inbox counts, routing — and cannot be changed afterwards.';
+
+  @override
+  String get customStateColor => 'Colour';
+
+  @override
+  String customStateColorOption(String color) {
+    return 'Colour $color';
+  }
+
+  @override
+  String get customStatePreview => 'Preview';
+
+  @override
+  String get customStatePreviewPlaceholder => 'Your state';
+
+  @override
+  String get customStateCreate => 'Create and apply';
+
+  @override
+  String get customStateCreating => 'Creating…';
+
+  @override
+  String get customStateCreateFailed => 'The state could not be created.';
+
+  @override
+  String get customStateManage => 'Manage';
+
+  @override
+  String get customStateManageTitle => 'Conversation states';
+
+  @override
+  String get customStateManageBody =>
+      'Your own words for where a conversation stands. Each one sits over a built-in status, which is what the rest of the system keeps reading.';
+
+  @override
+  String get customStatesEmpty => 'No custom states yet.';
+
+  @override
+  String get customStateEditTitle => 'Edit state';
+
+  @override
+  String get customStateEditAction => 'Edit';
+
+  @override
+  String get customStateSaved => 'Saved.';
+
+  @override
+  String get customStateUpdateFailed => 'That change could not be saved.';
+
+  @override
+  String get customStateArchive => 'Archive';
+
+  @override
+  String customStateArchiveTitle(String label) {
+    return 'Archive “$label”?';
+  }
+
+  @override
+  String get customStateArchiveExplained =>
+      'Archiving keeps the state on the conversations already in it and stops it being offered for new ones.';
+
+  @override
+  String get customStateArchived => 'State archived.';
+
+  @override
+  String customStateInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conversations',
+      one: '1 conversation',
+      zero: 'Not in use',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customStatesLoadFailed => 'Couldn\'t load the custom states.';
+
+  @override
+  String get customStateForbidden =>
+      'You don\'t have permission to manage conversation states.';
 }

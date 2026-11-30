@@ -31,6 +31,7 @@ import 'conversation_review.dart'
 import 'conversation_history_sheet.dart';
 import 'conversation_markers.dart';
 import 'conversation_sold_button.dart' show confirmSale;
+import 'custom_states.dart';
 import 'conversion_sheet.dart';
 import 'customer_intelligence_section.dart';
 import 'intelligence_providers.dart';
@@ -822,7 +823,11 @@ class _ActionsSheetState extends ConsumerState<_ActionsSheet> {
                         key: Key('status_chip_$status'),
                         label: ConversationBadges.status(context, status).$1,
                         tone: _statusTone(status),
-                        selected: conversation?.status == status,
+                        // In one of the organization's own states, the
+                        // built-in one under it is not what is chosen.
+                        selected:
+                            conversation?.status == status &&
+                            conversation?.customState == null,
                         enabled: !_busy,
                         onSelected: () => _run(
                           () => repository.changeStatus(
@@ -834,6 +839,37 @@ class _ActionsSheetState extends ConsumerState<_ActionsSheet> {
                       ),
                   ],
                 ),
+                // The organization's own states, chosen the same way —
+                // `custom_state_id` instead of `status` — and, with
+                // `team.manage`, created, renamed or archived here.
+                if (conversation != null)
+                  CustomStatesGroup(
+                    conversation: conversation,
+                    enabled: !_busy,
+                    onSelect: (state) => _run(
+                      () => repository.setCustomState(
+                        widget.conversationId,
+                        state.id,
+                      ),
+                      context.l10n.statusUpdatedMessage,
+                    ),
+                    // "Create and apply", as on the web.
+                    onCreated: (state) => _run(
+                      () => repository.setCustomState(
+                        widget.conversationId,
+                        state.id,
+                      ),
+                      context.l10n.statusUpdatedMessage,
+                    ),
+                    onManaged: () {
+                      ref.invalidate(
+                        conversationControllerProvider(widget.conversationId),
+                      );
+                      ref
+                          .read(inboxControllerProvider.notifier)
+                          .refreshQuietly();
+                    },
+                  ),
               ],
 
               if (canChangePriority) ...[
@@ -1151,7 +1187,11 @@ class _CustomerDetailsView extends ConsumerWidget {
         // Key-Value rows table
         KeyValueRow(
           label: context.l10n.statusSection,
-          value: ConversationBadges.status(context, conversation.status).$1,
+          value: ConversationBadges.statusOf(
+            context,
+            conversation.status,
+            customLabel: conversation.customState?.label,
+          ).$1,
         ),
         KeyValueRow(
           label: context.l10n.prioritySection,

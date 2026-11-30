@@ -120,6 +120,20 @@ class ConversationBadges {
         _ => (value, BadgeTone.neutral),
       };
 
+  /// A conversation's status as people read it: the organization's own state
+  /// ([customLabel], a conversation's `custom_state.label`) when it is in
+  /// one, the built-in status otherwise. The tone is always the built-in
+  /// status's, which is what the state stands for.
+  static (String, BadgeTone) statusOf(
+    BuildContext context,
+    String value, {
+    String? customLabel,
+  }) {
+    final (label, tone) = status(context, value);
+    final custom = customLabel?.trim() ?? '';
+    return (custom.isEmpty ? label : custom, tone);
+  }
+
   static (String, BadgeTone) priority(BuildContext context, String value) =>
       switch (value) {
         'URGENT' => (context.l10n.priorityUrgent, BadgeTone.danger),

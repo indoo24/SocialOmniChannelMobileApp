@@ -708,9 +708,10 @@ class ConversationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (statusLabel, statusTone) = ConversationBadges.status(
+    final (statusLabel, statusTone) = ConversationBadges.statusOf(
       context,
       conversation.status,
+      customLabel: conversation.customState?.label,
     );
     final (priorityLabel, priorityTone) = ConversationBadges.priority(
       context,

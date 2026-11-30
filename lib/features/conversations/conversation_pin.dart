@@ -24,8 +24,18 @@ import 'inbox_controller.dart';
 
 /// The conversations with a pin or unpin request on its way.
 class PinningController extends Notifier<Set<int>> {
+  /// What each request on its way asked for — kept in step with [state],
+  /// which changes as each one starts and ends.
+  final _requested = <int, bool>{};
+
   @override
   Set<int> build() => const {};
+
+  /// The pin state a request on its way for [conversationId] asked for, or
+  /// null when none is. What the header's icon shows meanwhile: the icon
+  /// alone turns at once; the conversation itself (and the inbox) change
+  /// only when the server confirms.
+  bool? requestedPin(int conversationId) => _requested[conversationId];
 
   /// Pins or unpins [conversationId] and, once the server has confirmed,
   /// shows the confirmed state in the inbox and the open conversation.
@@ -36,6 +46,7 @@ class PinningController extends Notifier<Set<int>> {
   /// screen has changed then.
   Future<bool?> setPinned(int conversationId, {required bool pinned}) async {
     if (state.contains(conversationId)) return null;
+    _requested[conversationId] = pinned;
     state = {...state, conversationId};
     try {
       final confirmed = await ref
@@ -63,6 +74,9 @@ class PinningController extends Notifier<Set<int>> {
       }
       rethrow;
     } finally {
+      // Confirmed: the conversation now says so itself. Failed: the icon
+      // goes back to what the conversation still says.
+      _requested.remove(conversationId);
       if (ref.mounted) state = {...state}..remove(conversationId);
     }
   }
@@ -243,11 +257,16 @@ Future<void> showConversationQuickActions(
 /// Pin / unpin in the conversation header — the same [toggleConversationPin]
 /// the inbox row and the conversation sheet use, not a second pin.
 ///
-/// Filled and tinted while pinned, an outline otherwise; a spinner while a
-/// request is on its way, which also takes no second tap ([PinningController]
-/// sends nothing for a conversation already in flight). The state shown is
-/// the conversation the controller holds — the server's confirmed answer —
-/// so a refresh or a realtime update can never leave it stale.
+/// Only the icon says the state: a filled pin while pinned, an outline
+/// otherwise — no background, ripple, hover or highlight around it, and no
+/// spinner. A tap turns the icon at once to what it asked for
+/// ([PinningController.requestedPin]) while the request is on its way; the
+/// server's answer then decides. Confirmed, it stays; refused, the icon goes
+/// back and the usual message says why. A tap while one is on its way does
+/// nothing ([PinningController] sends nothing for a conversation already in
+/// flight), without the icon looking disabled. Otherwise the state shown is
+/// the conversation the controller holds, so a refresh or a realtime update
+/// can never leave it stale.
 class ConversationPinButton extends ConsumerWidget {
   const ConversationPinButton({
     required this.conversation,
@@ -264,8 +283,14 @@ class ConversationPinButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = AppColors.of(context);
-    final pinned = conversation.isPinned;
-    final busy = ref.watch(pinningProvider).contains(conversation.id);
+    final id = conversation.id;
+    final inFlight = ref.watch(pinningProvider).contains(id);
+    // While a request is on its way, what it asked for; otherwise what the
+    // conversation says.
+    final pinned = inFlight
+        ? ref.read(pinningProvider.notifier).requestedPin(id) ??
+              conversation.isPinned
+        : conversation.isPinned;
     final (label, icon) = pinActionLabel(context.l10n, pinned);
     // One node: the button, announced as on/off.
     return MergeSemantics(
@@ -277,31 +302,34 @@ class ConversationPinButton extends ConsumerWidget {
           isSelected: pinned,
           padding: EdgeInsets.zero,
           constraints: BoxConstraints.tightFor(width: extent, height: extent),
-          style: IconButton.styleFrom(
-            backgroundColor: pinned
-                ? colors.primary.withValues(alpha: 0.12)
-                : Colors.transparent,
+          // Nothing around the icon: no background, and no hover, focus,
+          // press or splash overlay. Only this button — the header's other
+          // actions keep their own.
+          style: const ButtonStyle(
+            backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+            overlayColor: WidgetStatePropertyAll(Colors.transparent),
+            splashFactory: NoSplash.splashFactory,
           ),
-          onPressed: busy
-              ? null
-              : () => toggleConversationPin(
-                  context,
-                  conversationId: conversation.id,
-                  currentlyPinned: pinned,
-                ),
-          icon: busy
-              ? const SizedBox.square(
-                  key: Key('conversation_header_pin_busy'),
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Icon(
-                  icon,
-                  size: Sizes.iconMd + 2,
-                  color: pinned
-                      ? colors.primary
-                      : theme.colorScheme.onSurfaceVariant,
-                ),
+          splashColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          // Always tappable-looking; a second tap while one is on its way is
+          // simply not sent.
+          onPressed: () {
+            if (inFlight) return;
+            toggleConversationPin(
+              context,
+              conversationId: id,
+              currentlyPinned: pinned,
+            );
+          },
+          icon: Icon(
+            icon,
+            key: const Key('conversation_header_pin_icon'),
+            size: Sizes.iconMd + 2,
+            color: pinned ? colors.primary : theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
     );

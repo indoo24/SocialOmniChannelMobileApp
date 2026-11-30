@@ -334,7 +334,11 @@ class ConversationController extends AsyncNotifier<ConversationState> {
     if (current != null) {
       state = AsyncData(
         current.copyWith(
-          conversation: current.conversation.copyWith(status: status),
+          // A built-in status ends any custom state the conversation was in.
+          conversation: current.conversation.copyWith(
+            status: status,
+            clearCustomState: true,
+          ),
         ),
       );
     }

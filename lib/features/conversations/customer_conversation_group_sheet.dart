@@ -187,9 +187,10 @@ class _ConversationOptionCard extends StatelessWidget {
               : phone)
         : (channelName.isNotEmpty ? channelName : '#${conversation.id}');
 
-    final (statusLabel, statusTone) = ConversationBadges.status(
+    final (statusLabel, statusTone) = ConversationBadges.statusOf(
       context,
       conversation.status,
+      customLabel: conversation.customState?.label,
     );
     final (priorityLabel, priorityTone) = ConversationBadges.priority(
       context,

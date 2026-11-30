@@ -5,6 +5,7 @@ import '../utils/json_safe.dart';
 
 import 'conversation_attribution.dart';
 import 'conversation_marker.dart';
+import 'conversation_state.dart';
 import 'conversation_review.dart';
 import 'employee.dart';
 import 'message.dart';
@@ -193,6 +194,7 @@ class Conversation {
     this.aiState,
     this.markers = const [],
     this.primaryMarker,
+    this.customState,
   });
 
   final int id;
@@ -288,6 +290,11 @@ class Conversation {
   /// when no marker is configured for this conversation's team.
   final PrimaryMarker? primaryMarker;
 
+  /// The organization's own state the conversation is in (`custom_state`),
+  /// or null when it is in a plain built-in status. Its [status] is then the
+  /// state's base status.
+  final ConversationCustomState? customState;
+
   factory Conversation.fromJson(Map<String, dynamic> json) => Conversation(
     id: JsonSafe.asInt(json['id'], fallback: -1),
     customer: CustomerBrief.fromJson(JsonSafe.asMap(json['customer'])),
@@ -355,6 +362,7 @@ class Conversation {
     aiState: AiConversationState.fromJson(json['ai_state']),
     markers: parseMarkers(json['markers']),
     primaryMarker: PrimaryMarker.fromJson(json['primary_marker']),
+    customState: ConversationCustomState.fromJsonOrNull(json['custom_state']),
   );
 
   /// True when the platform's own limits refuse another message right now.
@@ -411,6 +419,7 @@ class Conversation {
     bool? isPinned,
     ConversationReview? review,
     bool clearReview = false,
+    bool clearCustomState = false,
   }) => Conversation(
     id: id,
     customer: customer,
@@ -460,6 +469,8 @@ class Conversation {
     // Only a detail read changes these; a patch keeps what was loaded.
     markers: markers,
     primaryMarker: primaryMarker,
+    // A built-in status set here ends any custom state.
+    customState: clearCustomState ? null : customState,
   );
 }
 

@@ -84,7 +84,11 @@ class _Details extends StatelessWidget {
           rows: [
             (
               context.l10n.statusSection,
-              ConversationBadges.status(context, conversation.status).$1,
+              ConversationBadges.statusOf(
+                context,
+                conversation.status,
+                customLabel: conversation.customState?.label,
+              ).$1,
             ),
             (
               context.l10n.prioritySection,

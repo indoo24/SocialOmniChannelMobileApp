@@ -236,7 +236,7 @@ void main() {
       expect(tester.widget<IconButton>(_pin).isSelected, isFalse);
     });
 
-    testWidgets('a pinned conversation: a filled, tinted pin, "Unpin '
+    testWidgets('a pinned conversation: a filled pin, "Unpin '
         'conversation"', (tester) async {
       await _pump(tester, _Server(pinned: true));
       expect(_pinFilled(tester), isTrue);
@@ -248,21 +248,30 @@ void main() {
       );
     });
 
-    testWidgets('toggling waits for the server, takes one tap at a time, '
-        'and shows what it confirmed', (tester) async {
+    testWidgets('pinning: the icon fills at once — no spinner — and extra '
+        'taps send nothing', (tester) async {
       final server = _Server()..pinGate = Completer<void>();
       await _pump(tester, server);
 
       await tester.tap(_pin);
       await tester.pump();
+      // The answer has not come, and the icon already says pinned.
+      expect(_pinFilled(tester), isTrue);
+      expect(find.byTooltip('Unpin conversation'), findsOneWidget);
       expect(
-        find.byKey(const Key('conversation_header_pin_busy')),
-        findsOneWidget,
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsNothing,
       );
-      expect(tester.widget<IconButton>(_pin).onPressed, isNull);
-      await tester.tap(_pin, warnIfMissed: false);
-      await tester.tap(_pin, warnIfMissed: false);
+      // Not shown as disabled, but a second tap is not sent.
+      expect(tester.widget<IconButton>(_pin).onPressed, isNotNull);
+      await tester.tap(_pin);
+      await tester.tap(_pin);
       await tester.pump();
+      // Still what the first tap asked for.
+      expect(_pinFilled(tester), isTrue);
 
       server.pinGate!.complete();
       server.pinGate = null;
@@ -270,11 +279,128 @@ void main() {
       expect(server.pinRequests, ['POST /conversations/42/pin/']);
       expect(_pinFilled(tester), isTrue);
       expect(find.text('Conversation pinned'), findsOneWidget);
+    });
+
+    testWidgets('unpinning: the icon empties at once, and stays so once '
+        'confirmed', (tester) async {
+      final server = _Server(pinned: true)..pinGate = Completer<void>();
+      await _pump(tester, server);
+      expect(_pinFilled(tester), isTrue);
+
+      await tester.tap(_pin);
+      await tester.pump();
+      expect(_pinFilled(tester), isFalse);
+      expect(find.byTooltip('Pin conversation'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+
+      server.pinGate!.complete();
+      await tester.pumpAndSettle();
+      expect(server.pinRequests, ['DELETE /conversations/42/pin/']);
+      expect(_pinFilled(tester), isFalse);
+      expect(find.text('Conversation unpinned'), findsOneWidget);
+    });
+
+    testWidgets('a refused pin turns the icon back, and says why', (
+      tester,
+    ) async {
+      final server = _Server()
+        ..pinGate = Completer<void>()
+        ..pinFailure = 500;
+      await _pump(tester, server);
+
+      await tester.tap(_pin);
+      await tester.pump();
+      expect(_pinFilled(tester), isTrue);
+
+      server.pinGate!.complete();
+      await tester.pumpAndSettle();
+      expect(_pinFilled(tester), isFalse);
+      expect(find.byTooltip('Pin conversation'), findsOneWidget);
+      expect(find.text("Couldn't update the pin. Please try again."), findsOne);
+    });
+
+    testWidgets('a refused unpin turns the icon back to filled', (
+      tester,
+    ) async {
+      final server = _Server(pinned: true)
+        ..pinGate = Completer<void>()
+        ..pinFailure = 403;
+      await _pump(tester, server);
+
+      await tester.tap(_pin);
+      await tester.pump();
+      expect(_pinFilled(tester), isFalse);
+
+      server.pinGate!.complete();
+      await tester.pumpAndSettle();
+      expect(_pinFilled(tester), isTrue);
+      expect(
+        find.text("You don't have permission to pin conversations."),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('pinned or not, nothing is drawn around the icon: no '
+        'background, hover, focus, press or splash', (tester) async {
+      for (final pinned in [false, true]) {
+        await _pump(tester, _Server(pinned: pinned));
+        final button = tester.widget<IconButton>(_pin);
+        final style = button.style!;
+        const states = [
+          <WidgetState>{},
+          {WidgetState.selected},
+          {WidgetState.hovered},
+          {WidgetState.focused},
+          {WidgetState.pressed},
+          {WidgetState.selected, WidgetState.pressed},
+        ];
+        for (final state in states) {
+          expect(style.backgroundColor!.resolve(state), Colors.transparent);
+          expect(style.overlayColor!.resolve(state), Colors.transparent);
+        }
+        expect(style.splashFactory, NoSplash.splashFactory);
+
+        // What is actually built: the button's own ink draws nothing.
+        final ink = tester.widget<InkWell>(
+          find.descendant(of: _pin, matching: find.byType(InkWell)),
+        );
+        expect(ink.splashFactory, NoSplash.splashFactory);
+        for (final state in states) {
+          final overlay = ink.overlayColor?.resolve(state);
+          expect(overlay == null || overlay.a == 0, isTrue);
+        }
+        final material = tester.widget<Material>(
+          find
+              .descendant(of: _pin, matching: find.byType(Material))
+              .first,
+        );
+        expect(material.color == null || material.color!.a == 0, isTrue);
+      }
+    });
+
+    testWidgets('the header\'s other actions keep their own feedback', (
+      tester,
+    ) async {
+      await _pump(tester, _Server());
+      final more = tester.widget<IconButton>(
+        find.byKey(const Key('conversation_header_more_button')),
+      );
+      expect(more.style, isNull);
+    });
+
+    testWidgets('pinning changes the icon without reading the conversation '
+        'again', (tester) async {
+      final server = _Server();
+      await _pump(tester, server);
+      int detailReads() => server.requests
+          .where((r) => r.method == 'GET' && r.path == '/conversations/42/')
+          .length;
+      final before = detailReads();
 
       await tester.tap(_pin);
       await tester.pumpAndSettle();
-      expect(server.pinRequests.last, 'DELETE /conversations/42/pin/');
-      expect(_pinFilled(tester), isFalse);
+      expect(_pinFilled(tester), isTrue);
+      expect(detailReads(), before);
     });
 
     testWidgets('a failure says so, offers to try again, and leaves the pin '

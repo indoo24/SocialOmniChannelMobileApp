@@ -11,6 +11,7 @@ library;
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/conversation.dart';
+import '../../core/models/conversation_state.dart';
 import '../../core/models/customer_detail.dart';
 import '../../core/models/customer_fields.dart';
 import '../../core/models/directory.dart';
@@ -464,6 +465,50 @@ class DirectoryRepository {
   Future<List<ConversationCategory>> categories() async {
     final data = await _api.get<dynamic>('/categories/');
     return JsonSafe.parseList(data, ConversationCategory.fromJson);
+  }
+
+  /// `GET /conversation-states/` — the organization's own conversation
+  /// states. Any active employee may read them; archived ones are left out,
+  /// as the server does by default.
+  Future<List<ConversationCustomState>> conversationStates() async {
+    final data = await _api.get<dynamic>('/conversation-states/');
+    return JsonSafe.parseList(data, ConversationCustomState.fromJson);
+  }
+
+  /// `POST /conversation-states/` — a new state: its [label] (80 characters
+  /// at most), its `#rrggbb` [color] and the built-in status it stands for,
+  /// which cannot be changed later. Organization configuration: the web
+  /// offers it with `team.manage`, and the server decides.
+  Future<ConversationCustomState> createConversationState({
+    required String label,
+    required String color,
+    required String baseStatus,
+  }) async {
+    final data = await _api.post<Map<String, dynamic>>(
+      '/conversation-states/',
+      body: {'label': label, 'color': color, 'base_status': baseStatus},
+    );
+    return ConversationCustomState.fromJson(data);
+  }
+
+  /// `PATCH /conversation-states/{id}/` — renames or recolours a state.
+  /// Only [label] and [color]: its base status is fixed once it exists.
+  Future<ConversationCustomState> updateConversationState(
+    int id, {
+    required String label,
+    required String color,
+  }) async {
+    final data = await _api.patch<Map<String, dynamic>>(
+      '/conversation-states/$id/',
+      body: {'label': label, 'color': color},
+    );
+    return ConversationCustomState.fromJson(data);
+  }
+
+  /// `DELETE /conversation-states/{id}/` — archives the state. Conversations
+  /// already in it keep it, and their history; it is no longer offered.
+  Future<void> archiveConversationState(int id) async {
+    await _api.delete<dynamic>('/conversation-states/$id/');
   }
 
   /// One period for the whole response — the Team workload funnel included

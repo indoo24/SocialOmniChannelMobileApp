@@ -760,6 +760,22 @@ class ConversationRepository {
         body: {'status': status},
       );
 
+  /// `POST /conversations/{id}/status/` with `custom_state_id` — puts the
+  /// conversation in one of the organization's own states (needs
+  /// `conversation.change_status`), which sets the state's built-in status
+  /// with it. Only the state is sent: the server takes one or the other.
+  /// Returns the conversation as the server now holds it.
+  Future<Conversation> setCustomState(
+    int conversationId,
+    int customStateId,
+  ) async {
+    final data = await _api.post<Map<String, dynamic>>(
+      '/conversations/$conversationId/status/',
+      body: {'custom_state_id': customStateId},
+    );
+    return Conversation.fromJson(data);
+  }
+
   Future<void> changePriority(int conversationId, String priority) =>
       _api.post<dynamic>(
         '/conversations/$conversationId/priority/',
