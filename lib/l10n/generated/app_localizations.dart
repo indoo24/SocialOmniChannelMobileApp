@@ -11117,6 +11117,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No contact details yet.'**
   String get customerNoContactDetails;
+
+  /// No description provided for @moreTabTeamMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Team markers'**
+  String get moreTabTeamMarkers;
+
+  /// No description provided for @statesLifecycleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These change the conversation\'s actual status — whether it is open, waiting or finished.'**
+  String get statesLifecycleNote;
+
+  /// No description provided for @statesSystemSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in states'**
+  String get statesSystemSection;
+
+  /// No description provided for @statesCustomSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your states'**
+  String get statesCustomSection;
+
+  /// No description provided for @statesAddState.
+  ///
+  /// In en, this message translates to:
+  /// **'Add state'**
+  String get statesAddState;
+
+  /// No description provided for @statesShowArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Show archived'**
+  String get statesShowArchived;
+
+  /// No description provided for @statesHideArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide archived'**
+  String get statesHideArchived;
+
+  /// No description provided for @statesHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get statesHide;
+
+  /// No description provided for @statesShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get statesShow;
+
+  /// No description provided for @statesHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get statesHidden;
+
+  /// No description provided for @statesRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get statesRename;
+
+  /// No description provided for @statesRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename “{name}”'**
+  String statesRenameTitle(String name);
+
+  /// No description provided for @statesDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Default: {name}'**
+  String statesDefaultName(String name);
+
+  /// No description provided for @statesRestoreDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default name'**
+  String get statesRestoreDefaultName;
+
+  /// No description provided for @statesSystemExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Hiding a built-in state removes it from the status menus. It keeps working everywhere else — conversations already in it keep it, automations still use it, and reports still count it. One way to finish a conversation and one way to reopen one must stay visible.'**
+  String get statesSystemExplained;
+
+  /// No description provided for @statesRenameExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Renaming a built-in state changes only the word your team reads. The conversation keeps the same underlying status, so SLAs, routing, filters and reports are unaffected, and other organizations keep their own names.'**
+  String get statesRenameExplained;
+
+  /// No description provided for @statesRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get statesRestore;
+
+  /// No description provided for @statesArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get statesArchived;
+
+  /// No description provided for @statesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom states yet. Create one from a conversation\'s status menu, or here.'**
+  String get statesEmpty;
+
+  /// No description provided for @statesCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get statesCreate;
+
+  /// No description provided for @statesResolveSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Who may resolve'**
+  String get statesResolveSection;
+
+  /// No description provided for @statesResolveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'By default anyone who can change a status may finish a conversation. Choose teams to allow it only for conversations those teams own — it is always the owning team, never the team of whoever is working on it.'**
+  String get statesResolveBody;
+
+  /// No description provided for @statesResolveNoRestriction.
+  ///
+  /// In en, this message translates to:
+  /// **'No restriction'**
+  String get statesResolveNoRestriction;
+
+  /// No description provided for @statesResolveNoRestrictionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every team may finish a conversation, subject to the usual role permissions.'**
+  String get statesResolveNoRestrictionBody;
+
+  /// No description provided for @statesResolveRestrictedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only conversations owned by the selected teams can be resolved or closed. Reopening is never restricted, and conversations with no owning team are unaffected.'**
+  String get statesResolveRestrictedBody;
+
+  /// No description provided for @statesResolveGlobalTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Global'**
+  String get statesResolveGlobalTeam;
+
+  /// No description provided for @statesResolveArchivedTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get statesResolveArchivedTeam;
+
+  /// No description provided for @statesResolveClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove restriction'**
+  String get statesResolveClear;
+
+  /// No description provided for @markersShowArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Show archived'**
+  String get markersShowArchived;
+
+  /// No description provided for @markersHideArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide archived'**
+  String get markersHideArchived;
+
+  /// No description provided for @markersArchivedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived markers stay on the conversations wearing them and stay in the history. They are not offered for new conversations, and the name is free to use again.'**
+  String get markersArchivedNote;
+
+  /// No description provided for @markersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No markers yet.'**
+  String get markersEmpty;
+
+  /// No description provided for @markersEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one to let a team classify the conversations it works on.'**
+  String get markersEmptyHint;
+
+  /// No description provided for @markersPrimaryBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Main button'**
+  String get markersPrimaryBadge;
+
+  /// No description provided for @markersInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 conversation} other{{count} conversations}}'**
+  String markersInUse(int count);
+
+  /// No description provided for @markersInUseNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used yet'**
+  String get markersInUseNone;
+
+  /// No description provided for @markersCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New marker'**
+  String get markersCreateTitle;
+
+  /// No description provided for @markersCreateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A word one of your teams uses to classify a conversation.'**
+  String get markersCreateBody;
+
+  /// No description provided for @markersEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit marker'**
+  String get markersEditTitle;
+
+  /// No description provided for @markersNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale completed'**
+  String get markersNamePlaceholder;
+
+  /// No description provided for @markersNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the marker a name.'**
+  String get markersNameRequired;
+
+  /// No description provided for @markersScopeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Who uses it'**
+  String get markersScopeLabel;
+
+  /// No description provided for @markersScopeTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'One team'**
+  String get markersScopeTeam;
+
+  /// No description provided for @markersTeamRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a team.'**
+  String get markersTeamRequired;
+
+  /// No description provided for @markersTeamPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a team'**
+  String get markersTeamPlaceholder;
+
+  /// No description provided for @markersPrimaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as the main conversation button for this team'**
+  String get markersPrimaryLabel;
+
+  /// No description provided for @markersPrimaryLabelGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as the default conversation button'**
+  String get markersPrimaryLabelGlobal;
+
+  /// No description provided for @markersPrimaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One per team. Choosing a new one replaces the current main button for that team.'**
+  String get markersPrimaryHint;
+
+  /// No description provided for @markersCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker added.'**
+  String get markersCreated;
+
+  /// No description provided for @markersUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker saved.'**
+  String get markersUpdated;
+
+  /// No description provided for @markersArchivedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker archived.'**
+  String get markersArchivedToast;
+
+  /// No description provided for @markersRestoredToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker restored.'**
+  String get markersRestoredToast;
+
+  /// No description provided for @markersNoTeamsForScope.
+  ///
+  /// In en, this message translates to:
+  /// **'No active teams yet.'**
+  String get markersNoTeamsForScope;
 }
 
 class _AppLocalizationsDelegate

@@ -39,6 +39,9 @@ class ConversationMarker {
     this.appliedById,
     this.appliedByName = '',
     this.appliedAt,
+    this.isPrimary = false,
+    this.assignmentCount = 0,
+    this.displayOrder = 0,
   });
 
   /// The marker definition's id — what `POST …/markers/` takes as
@@ -57,6 +60,16 @@ class ConversationMarker {
   final int? appliedById;
   final String appliedByName;
   final DateTime? appliedAt;
+
+  /// The definition list (`/conversation-markers/`) only: whether this is
+  /// its team's main conversation button (`is_primary`) — or, for an
+  /// organization's own marker, the default one.
+  final bool isPrimary;
+
+  /// The definition list only: how many conversations wear it — 0 when
+  /// nobody does.
+  final int assignmentCount;
+  final int displayOrder;
 
   bool get isTeamScoped => scope == markerScopeTeam;
 
@@ -78,6 +91,9 @@ class ConversationMarker {
         appliedById: JsonSafe.asIntOrNull(json['applied_by_id']),
         appliedByName: JsonSafe.asString(json['applied_by_name']),
         appliedAt: _parseDate(json['applied_at']),
+        isPrimary: JsonSafe.asBool(json['is_primary']),
+        assignmentCount: JsonSafe.asInt(json['assignment_count']),
+        displayOrder: JsonSafe.asInt(json['display_order']),
       );
 }
 

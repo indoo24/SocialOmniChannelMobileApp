@@ -16,6 +16,8 @@
 /// state keep it.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -278,23 +280,29 @@ class CustomStateChip extends StatelessWidget {
 /// recolour a state (its base status stays as it is). Resolves to the state
 /// the server answered with, or null when cancelled. The list is read again
 /// before it resolves.
+///
+/// [createLabel] names the create button where nothing is applied after it
+/// (Settings); by default it is "Create and apply", for a conversation.
 Future<ConversationCustomState?> showCustomStateForm(
   BuildContext context, {
   ConversationCustomState? editing,
+  String? createLabel,
 }) {
   return showModalBottomSheet<ConversationCustomState>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,
-    builder: (_) => _CustomStateForm(editing: editing),
+    builder: (_) =>
+        _CustomStateForm(editing: editing, createLabel: createLabel),
   );
 }
 
 class _CustomStateForm extends ConsumerStatefulWidget {
-  const _CustomStateForm({this.editing});
+  const _CustomStateForm({this.editing, this.createLabel});
 
   final ConversationCustomState? editing;
+  final String? createLabel;
 
   @override
   ConsumerState<_CustomStateForm> createState() => _CustomStateFormState();
@@ -482,20 +490,13 @@ class _CustomStateFormState extends ConsumerState<_CustomStateForm> {
             const SizedBox(height: Space.lg),
             Text(l10n.customStateColor, style: theme.textTheme.labelLarge),
             const SizedBox(height: Space.sm),
-            Wrap(
-              spacing: Space.sm,
-              runSpacing: Space.sm,
-              children: [
-                for (final hex in _palette)
-                  _Swatch(
-                    key: ValueKey('customStateColor_$hex'),
-                    hex: hex,
-                    selected: hex == _color,
-                    onTap: _submitting
-                        ? null
-                        : () => setState(() => _color = hex),
-                  ),
-              ],
+            ColorSwatchPicker(
+              colors: _palette,
+              selected: _color,
+              keyPrefix: 'customStateColor_',
+              onSelected: _submitting
+                  ? null
+                  : (hex) => setState(() => _color = hex),
             ),
             const SizedBox(height: Space.lg),
             Container(
@@ -599,7 +600,7 @@ class _CustomStateFormState extends ConsumerState<_CustomStateForm> {
                         : Text(
                             _editing
                                 ? l10n.saveAction
-                                : l10n.customStateCreate,
+                                : widget.createLabel ?? l10n.customStateCreate,
                           ),
                   ),
                 ),
@@ -610,6 +611,54 @@ class _CustomStateFormState extends ConsumerState<_CustomStateForm> {
       ),
     );
   }
+}
+
+/// A form's colour choices, laid out evenly: all on one row when they fit,
+/// otherwise in rows of equal length — never one swatch left alone on a row
+/// of its own. Each swatch is keyed `<keyPrefix><hex>`.
+class ColorSwatchPicker extends StatelessWidget {
+  const ColorSwatchPicker({
+    required this.colors,
+    required this.selected,
+    required this.keyPrefix,
+    required this.onSelected,
+    super.key,
+  });
+
+  final List<String> colors;
+  final String selected;
+  final String keyPrefix;
+
+  /// Null while the form is busy.
+  final ValueChanged<String>? onSelected;
+
+  /// The narrowest a swatch's tap target gets before the row is split.
+  static const double _minTile = 40;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final count = math.max(1, colors.length);
+      final fit = math.max(1, (constraints.maxWidth / _minTile).floor());
+      final rows = (count / fit).ceil();
+      final perRow = (count / rows).ceil();
+      final tile = (constraints.maxWidth / perRow).floorToDouble();
+      return Wrap(
+        children: [
+          for (final hex in colors)
+            SizedBox(
+              width: tile,
+              child: _Swatch(
+                key: ValueKey('$keyPrefix$hex'),
+                hex: hex,
+                selected: hex == selected,
+                onTap: onSelected == null ? null : () => onSelected!(hex),
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }
 
 class _Swatch extends StatelessWidget {

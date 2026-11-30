@@ -1,123 +1,185 @@
-/// The "More settings" tab in SettingsScreen — groups Customer Fields,
-/// Saved Replies, and Data Export into a unified view.
+/// The "More settings" tab in SettingsScreen — its own sections behind a
+/// row of sub-tabs, the way the AI section is laid out: Customer fields,
+/// Saved replies, Conversation states, Team markers and Export data, each
+/// offered only to whoever may use it, each opened on its own.
+///
+/// Who sees what:
+///  * Customer fields — `customer.view` (managing them, `customer_field.manage`).
+///  * Saved replies — `conversation.reply`.
+///  * Conversation states — `team.manage`, the web's rule for its page.
+///  * Team markers — `team.manage`, while the organization uses conversation
+///    markers (`conversation_markers_enabled`), as on the web.
+///  * Export data — `crm.export`.
+///
+/// Its tab bar moves between sections by tapping only: this whole tab is a
+/// page of Settings' swipeable tabs, and a second swipe target inside it
+/// would make the outer one unreachable from here. A section is built the
+/// first time it opens and then kept, so switching back does not lose what
+/// it loaded or what was typed into it.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/models/customer_fields.dart';
 import '../../core/models/employee.dart';
 import '../../core/providers.dart';
-import '../../core/theme/app_palette.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/utils/csv_export.dart';
 import '../../l10n/l10n_extensions.dart';
 import '../authentication/auth_controller.dart';
 import '../customer_fields/customer_fields_settings_screen.dart';
-import '../directory/directory_providers.dart';
-import '../saved_replies/saved_replies_providers.dart';
 import '../saved_replies/saved_replies_settings_screen.dart';
-import '../saved_replies/saved_reply.dart';
+import 'conversation_states_settings.dart';
+import 'team_markers_settings.dart';
+
+/// One section of the More tab.
+enum MoreSection {
+  customerFields,
+  savedReplies,
+  conversationStates,
+  teamMarkers,
+  exportData,
+}
+
+/// The sections [employee] may use, in the order they are shown.
+List<MoreSection> moreSectionsFor(Employee? employee) {
+  if (employee == null) return const [];
+  return [
+    if (employee.can(Perm.customerView)) MoreSection.customerFields,
+    if (employee.can(Perm.conversationReply)) MoreSection.savedReplies,
+    if (employee.can(Perm.teamManage)) MoreSection.conversationStates,
+    if (employee.can(Perm.teamManage) && employee.conversationMarkersEnabled)
+      MoreSection.teamMarkers,
+    if (employee.can(Perm.crmExport)) MoreSection.exportData,
+  ];
+}
 
 class MoreSettingsTab extends ConsumerWidget {
   const MoreSettingsTab({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final canSeeCustomerFields = ref.watch(canProvider(Perm.customerView));
-    final canSeeSavedReplies = ref.watch(canProvider(Perm.conversationReply));
-    final canExport = ref.watch(canProvider(Perm.crmExport));
-
-    return RefreshIndicator(
-      onRefresh: () async {
-        ref.invalidate(customerFieldDefinitionsProvider);
-        ref.invalidate(manageableSavedRepliesProvider);
-        ref.invalidate(savedReplyCategoriesProvider);
-        await Future.wait([
-          if (canSeeCustomerFields)
-            ref
-                .read(customerFieldDefinitionsProvider.future)
-                .catchError((_) => <CustomerFieldDefinition>[]),
-          if (canSeeSavedReplies)
-            ref
-                .read(manageableSavedRepliesProvider.future)
-                .catchError((_) => <SavedReply>[]),
-          if (canSeeSavedReplies)
-            ref
-                .read(savedReplyCategoriesProvider.future)
-                .catchError((_) => <SavedReplyCategory>[]),
-        ]);
-      },
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        // Horizontal padding moves onto each section's own surface below, so
-        // the card edges sit where this padding used to and the content keeps
-        // exactly the width it had before — the inner field/reply cards are
-        // unchanged and must not get narrower on a 320px phone.
-        padding: const EdgeInsets.symmetric(vertical: Space.lg),
-        children: [
-          // Each section gets its own surface rather than a shared column
-          // split by a 1px Divider: Customer fields and Saved replies are
-          // unrelated settings that happen to share a tab, and read as one
-          // long list when the only thing between them is a hairline.
-          if (canSeeCustomerFields) ...[
-            const _SettingsSection(
-              key: Key('more-section-customer-fields'),
-              child: CustomerFieldsSettingsTab(scrollable: false),
-            ),
-            if (canSeeSavedReplies || canExport)
-              const SizedBox(height: Space.xl),
-          ],
-          if (canSeeSavedReplies) ...[
-            const _SettingsSection(
-              key: Key('more-section-saved-replies'),
-              child: SavedRepliesSettingsTab(scrollable: false),
-            ),
-            if (canExport) const SizedBox(height: Space.xl),
-          ],
-          if (canExport)
-            const _SettingsSection(
-              key: Key('more-section-export-data'),
-              child: _ExportDataSection(),
-            ),
-        ],
-      ),
+    final sections = moreSectionsFor(ref.watch(currentEmployeeProvider));
+    if (sections.isEmpty) return const SizedBox.shrink();
+    // Keyed by what is offered, so a change of permissions starts the tab
+    // bar again rather than pointing at a section that is gone.
+    return _MoreSections(
+      key: ValueKey(sections.map((s) => s.name).join(',')),
+      sections: sections,
     );
   }
 }
 
-/// One self-contained block on the More tab.
-///
-/// The card surface plus the gap between instances is what makes Customer
-/// fields, Saved replies and Export data read as separate settings rather
-/// than one long scroll. The section's own heading and controls come from
-/// [child] — this only supplies the surface, so nothing inside is
-/// restyled or duplicated.
-class _SettingsSection extends StatelessWidget {
-  const _SettingsSection({required this.child, super.key});
+class _MoreSections extends StatefulWidget {
+  const _MoreSections({required this.sections, super.key});
 
-  final Widget child;
+  final List<MoreSection> sections;
+
+  @override
+  State<_MoreSections> createState() => _MoreSectionsState();
+}
+
+class _MoreSectionsState extends State<_MoreSections>
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+  late final TabController _tabs = TabController(
+    length: widget.sections.length,
+    vsync: this,
+  )..addListener(_onTab);
+
+  /// Sections built so far; each is built the first time it opens, then kept.
+  late final _visited = <MoreSection>{widget.sections.first};
+
+  /// Swiping to another Settings tab should not lose any of that either.
+  @override
+  bool get wantKeepAlive => true;
+
+  void _onTab() {
+    _visited.add(widget.sections[_tabs.index]);
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _tabs
+      ..removeListener(_onTab)
+      ..dispose();
+    super.dispose();
+  }
+
+  static String _id(MoreSection section) => switch (section) {
+    MoreSection.customerFields => 'customer-fields',
+    MoreSection.savedReplies => 'saved-replies',
+    MoreSection.conversationStates => 'conversation-states',
+    MoreSection.teamMarkers => 'team-markers',
+    MoreSection.exportData => 'export-data',
+  };
+
+  String _label(BuildContext context, MoreSection section) {
+    final l10n = context.l10n;
+    return switch (section) {
+      MoreSection.customerFields => l10n.customerFieldsTabTitle,
+      MoreSection.savedReplies => l10n.savedRepliesTitle,
+      MoreSection.conversationStates => l10n.customStateManageTitle,
+      MoreSection.teamMarkers => l10n.moreTabTeamMarkers,
+      MoreSection.exportData => l10n.exportDataSectionTitle,
+    };
+  }
+
+  Widget _build(MoreSection section) => KeyedSubtree(
+    key: Key('more-section-${_id(section)}'),
+    child: switch (section) {
+      MoreSection.customerFields => const CustomerFieldsSettingsTab(),
+      MoreSection.savedReplies => const SavedRepliesSettingsTab(),
+      MoreSection.conversationStates => const ConversationStatesSettings(),
+      MoreSection.teamMarkers => const TeamMarkersSettings(),
+      MoreSection.exportData => ListView(
+        padding: const EdgeInsets.all(Space.lg),
+        children: const [_ExportDataSection()],
+      ),
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      // The card sits where the list's own horizontal padding used to, and
-      // pads its content by the same amount vertically. Horizontal padding is
-      // deliberately smaller than Space.lg: on a 320px screen the inner
-      // customer-field and saved-reply cards are already at their minimum,
-      // and taking another 32px off the content width overflows them.
-      margin: const EdgeInsets.symmetric(horizontal: Space.sm),
-      padding: const EdgeInsets.symmetric(
-        horizontal: Space.sm,
-        vertical: Space.lg,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.of(context).surface,
-        borderRadius: BorderRadius.circular(Radii.lg),
-        border: Border.all(color: AppColors.of(context).border),
-      ),
-      child: child,
+    super.build(context);
+    final sections = widget.sections;
+    // One section: nothing to choose between.
+    if (sections.length == 1) return _build(sections.single);
+
+    final current = sections[_tabs.index];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TabBar(
+          key: const Key('more-section-tabs'),
+          controller: _tabs,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          tabs: [
+            for (final section in sections)
+              Tab(
+                key: Key('more-tab-${_id(section)}'),
+                text: _label(context, section),
+              ),
+          ],
+        ),
+        Expanded(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              for (final section in sections)
+                if (_visited.contains(section))
+                  Offstage(
+                    offstage: section != current,
+                    child: TickerMode(
+                      enabled: section == current,
+                      child: _build(section),
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

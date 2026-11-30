@@ -86,3 +86,112 @@ class ConversationCustomState {
     return ConversationCustomState.fromJson(map);
   }
 }
+
+/// One built-in status (`GET /conversation-states/system/`,
+/// `SystemStateVisibility`): whether this organization offers it in its
+/// status menus, and what it calls it.
+class SystemStateVisibility {
+  const SystemStateVisibility({
+    required this.status,
+    required this.label,
+    this.customLabel = '',
+    this.defaultLabel = '',
+    this.isVisible = true,
+    this.isTerminal = false,
+  });
+
+  /// `NEW`, `OPEN`, … — the built-in status itself, which never changes.
+  final String status;
+
+  /// What the organization reads: its own name when it gave one.
+  final String label;
+
+  /// The organization's own name, or empty for the default.
+  final String customLabel;
+  final String defaultLabel;
+
+  /// Offered in the status menus. A hidden status keeps working everywhere
+  /// else: conversations already in it keep it.
+  final bool isVisible;
+
+  /// Whether it finishes a conversation (`RESOLVED`, `CLOSED`).
+  final bool isTerminal;
+
+  factory SystemStateVisibility.fromJson(Map<String, dynamic> json) =>
+      SystemStateVisibility(
+        status: JsonSafe.asString(json['status']),
+        label: JsonSafe.asString(json['label']),
+        customLabel: JsonSafe.asString(json['custom_label']),
+        defaultLabel: JsonSafe.asString(json['default_label']),
+        isVisible: json['is_visible'] == null
+            ? true
+            : JsonSafe.asBool(json['is_visible']),
+        isTerminal: JsonSafe.asBool(json['is_terminal']),
+      );
+}
+
+/// One team in the "who may resolve" policy (`ResolveTeamOption`).
+class ResolveTeamOption {
+  const ResolveTeamOption({
+    required this.id,
+    required this.name,
+    this.isActive = true,
+    this.isSystemDefault = false,
+    this.isAllowed = false,
+  });
+
+  final int id;
+  final String name;
+  final bool isActive;
+  final bool isSystemDefault;
+  final bool isAllowed;
+
+  factory ResolveTeamOption.fromJson(Map<String, dynamic> json) =>
+      ResolveTeamOption(
+        id: JsonSafe.asInt(json['id'], fallback: -1),
+        name: JsonSafe.asString(json['name']),
+        isActive: json['is_active'] == null
+            ? true
+            : JsonSafe.asBool(json['is_active']),
+        isSystemDefault: JsonSafe.asBool(json['is_system_default']),
+        isAllowed: JsonSafe.asBool(json['is_allowed']),
+      );
+}
+
+/// Which owning teams may finish a conversation
+/// (`GET /conversation-states/resolve-policy/`, `ResolvePolicy`). Not
+/// [restricted], with no [allowedTeamIds], is the default: the ordinary role
+/// permission decides, for every team.
+class ResolvePolicy {
+  const ResolvePolicy({
+    this.restricted = false,
+    this.allowedTeamIds = const {},
+    this.teams = const [],
+  });
+
+  final bool restricted;
+  final Set<int> allowedTeamIds;
+  final List<ResolveTeamOption> teams;
+
+  factory ResolvePolicy.fromJson(Object? json) {
+    final map = json is Map ? JsonSafe.asMap(json) : const <String, dynamic>{};
+    return ResolvePolicy(
+      restricted: JsonSafe.asBool(map['restricted']),
+      allowedTeamIds: {
+        for (final id in JsonSafe.asObjectList(map['allowed_team_ids']))
+          ?JsonSafe.asIntOrNull(id),
+      },
+      teams: JsonSafe.parseList(map['teams'], ResolveTeamOption.fromJson),
+    );
+  }
+}
+
+/// How many conversations are in each of the organization's own states now
+/// (`GET /conversation-states/distribution/`'s `custom`), by state id.
+Map<int, int> customStateCounts(Object? json) {
+  final map = json is Map ? JsonSafe.asMap(json) : const <String, dynamic>{};
+  return {
+    for (final row in JsonSafe.asMapList(map['custom']))
+      ?JsonSafe.asIntOrNull(row['id']): JsonSafe.asInt(row['count']),
+  };
+}

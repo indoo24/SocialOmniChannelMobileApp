@@ -6545,4 +6545,188 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customerNoContactDetails => 'No contact details yet.';
+
+  @override
+  String get moreTabTeamMarkers => 'Team markers';
+
+  @override
+  String get statesLifecycleNote =>
+      'These change the conversation\'s actual status — whether it is open, waiting or finished.';
+
+  @override
+  String get statesSystemSection => 'Built-in states';
+
+  @override
+  String get statesCustomSection => 'Your states';
+
+  @override
+  String get statesAddState => 'Add state';
+
+  @override
+  String get statesShowArchived => 'Show archived';
+
+  @override
+  String get statesHideArchived => 'Hide archived';
+
+  @override
+  String get statesHide => 'Hide';
+
+  @override
+  String get statesShow => 'Show';
+
+  @override
+  String get statesHidden => 'Hidden';
+
+  @override
+  String get statesRename => 'Rename';
+
+  @override
+  String statesRenameTitle(String name) {
+    return 'Rename “$name”';
+  }
+
+  @override
+  String statesDefaultName(String name) {
+    return 'Default: $name';
+  }
+
+  @override
+  String get statesRestoreDefaultName => 'Restore default name';
+
+  @override
+  String get statesSystemExplained =>
+      'Hiding a built-in state removes it from the status menus. It keeps working everywhere else — conversations already in it keep it, automations still use it, and reports still count it. One way to finish a conversation and one way to reopen one must stay visible.';
+
+  @override
+  String get statesRenameExplained =>
+      'Renaming a built-in state changes only the word your team reads. The conversation keeps the same underlying status, so SLAs, routing, filters and reports are unaffected, and other organizations keep their own names.';
+
+  @override
+  String get statesRestore => 'Restore';
+
+  @override
+  String get statesArchived => 'Archived';
+
+  @override
+  String get statesEmpty =>
+      'No custom states yet. Create one from a conversation\'s status menu, or here.';
+
+  @override
+  String get statesCreate => 'Create';
+
+  @override
+  String get statesResolveSection => 'Who may resolve';
+
+  @override
+  String get statesResolveBody =>
+      'By default anyone who can change a status may finish a conversation. Choose teams to allow it only for conversations those teams own — it is always the owning team, never the team of whoever is working on it.';
+
+  @override
+  String get statesResolveNoRestriction => 'No restriction';
+
+  @override
+  String get statesResolveNoRestrictionBody =>
+      'Every team may finish a conversation, subject to the usual role permissions.';
+
+  @override
+  String get statesResolveRestrictedBody =>
+      'Only conversations owned by the selected teams can be resolved or closed. Reopening is never restricted, and conversations with no owning team are unaffected.';
+
+  @override
+  String get statesResolveGlobalTeam => 'Global';
+
+  @override
+  String get statesResolveArchivedTeam => 'Archived';
+
+  @override
+  String get statesResolveClear => 'Remove restriction';
+
+  @override
+  String get markersShowArchived => 'Show archived';
+
+  @override
+  String get markersHideArchived => 'Hide archived';
+
+  @override
+  String get markersArchivedNote =>
+      'Archived markers stay on the conversations wearing them and stay in the history. They are not offered for new conversations, and the name is free to use again.';
+
+  @override
+  String get markersEmpty => 'No markers yet.';
+
+  @override
+  String get markersEmptyHint =>
+      'Add one to let a team classify the conversations it works on.';
+
+  @override
+  String get markersPrimaryBadge => 'Main button';
+
+  @override
+  String markersInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conversations',
+      one: '1 conversation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markersInUseNone => 'Not used yet';
+
+  @override
+  String get markersCreateTitle => 'New marker';
+
+  @override
+  String get markersCreateBody =>
+      'A word one of your teams uses to classify a conversation.';
+
+  @override
+  String get markersEditTitle => 'Edit marker';
+
+  @override
+  String get markersNamePlaceholder => 'Sale completed';
+
+  @override
+  String get markersNameRequired => 'Give the marker a name.';
+
+  @override
+  String get markersScopeLabel => 'Who uses it';
+
+  @override
+  String get markersScopeTeam => 'One team';
+
+  @override
+  String get markersTeamRequired => 'Choose a team.';
+
+  @override
+  String get markersTeamPlaceholder => 'Select a team';
+
+  @override
+  String get markersPrimaryLabel =>
+      'Show as the main conversation button for this team';
+
+  @override
+  String get markersPrimaryLabelGlobal =>
+      'Use as the default conversation button';
+
+  @override
+  String get markersPrimaryHint =>
+      'One per team. Choosing a new one replaces the current main button for that team.';
+
+  @override
+  String get markersCreated => 'Marker added.';
+
+  @override
+  String get markersUpdated => 'Marker saved.';
+
+  @override
+  String get markersArchivedToast => 'Marker archived.';
+
+  @override
+  String get markersRestoredToast => 'Marker restored.';
+
+  @override
+  String get markersNoTeamsForScope => 'No active teams yet.';
 }

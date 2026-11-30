@@ -6608,4 +6608,187 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customerNoContactDetails => 'لا توجد بيانات تواصل بعد.';
+
+  @override
+  String get moreTabTeamMarkers => 'علامات الفرق';
+
+  @override
+  String get statesLifecycleNote =>
+      'تغير هذه حالة المحادثة الفعلية — مفتوحة أم في الانتظار أم منتهية.';
+
+  @override
+  String get statesSystemSection => 'الحالات الأساسية';
+
+  @override
+  String get statesCustomSection => 'حالاتك';
+
+  @override
+  String get statesAddState => 'إضافة حالة';
+
+  @override
+  String get statesShowArchived => 'عرض المؤرشفة';
+
+  @override
+  String get statesHideArchived => 'إخفاء المؤرشفة';
+
+  @override
+  String get statesHide => 'إخفاء';
+
+  @override
+  String get statesShow => 'إظهار';
+
+  @override
+  String get statesHidden => 'مخفية';
+
+  @override
+  String get statesRename => 'إعادة تسمية';
+
+  @override
+  String statesRenameTitle(String name) {
+    return 'إعادة تسمية «$name»';
+  }
+
+  @override
+  String statesDefaultName(String name) {
+    return 'الافتراضي: $name';
+  }
+
+  @override
+  String get statesRestoreDefaultName => 'استعادة الاسم الافتراضي';
+
+  @override
+  String get statesSystemExplained =>
+      'إخفاء الحالة الأساسية يزيلها من قوائم اختيار الحالة فقط، وتبقى عاملة في كل ما عدا ذلك: المحادثات الموجودة فيها تحتفظ بها، والأتمتة تستخدمها، والتقارير تحسبها. يجب أن تبقى طريقة واحدة لإنهاء المحادثة وأخرى لإعادة فتحها ظاهرتين.';
+
+  @override
+  String get statesRenameExplained =>
+      'إعادة تسمية الحالة الأساسية تغيّر الكلمة التي يقرأها فريقك فقط. تبقى المحادثة على الحالة الأساسية نفسها، فلا تتأثر أوقات الاستجابة ولا التوزيع ولا التصفية ولا التقارير، وتبقى لكل مؤسسة أخرى أسماؤها.';
+
+  @override
+  String get statesRestore => 'استعادة';
+
+  @override
+  String get statesArchived => 'مؤرشفة';
+
+  @override
+  String get statesEmpty =>
+      'لا توجد حالات مخصصة بعد. أنشئ واحدة من قائمة حالة المحادثة أو من هنا.';
+
+  @override
+  String get statesCreate => 'إنشاء';
+
+  @override
+  String get statesResolveSection => 'من يمكنه الإنهاء';
+
+  @override
+  String get statesResolveBody =>
+      'افتراضيًا يمكن لكل من يغير الحالة أن ينهي المحادثة. اختر فرقًا لتقييد ذلك بالمحادثات التي تملكها هذه الفرق — والمعيار دائمًا الفريق المالك لا فريق من يعمل عليها.';
+
+  @override
+  String get statesResolveNoRestriction => 'بلا قيد';
+
+  @override
+  String get statesResolveNoRestrictionBody =>
+      'يمكن لكل الفرق إنهاء المحادثات وفق أذونات الأدوار المعتادة.';
+
+  @override
+  String get statesResolveRestrictedBody =>
+      'لا يمكن إنهاء أو إغلاق إلا المحادثات التي تملكها الفرق المحددة. إعادة الفتح غير مقيدة أبدًا، والمحادثات بلا فريق مالك غير متأثرة.';
+
+  @override
+  String get statesResolveGlobalTeam => 'العام';
+
+  @override
+  String get statesResolveArchivedTeam => 'مؤرشف';
+
+  @override
+  String get statesResolveClear => 'إلغاء القيد';
+
+  @override
+  String get markersShowArchived => 'عرض المؤرشفة';
+
+  @override
+  String get markersHideArchived => 'إخفاء المؤرشفة';
+
+  @override
+  String get markersArchivedNote =>
+      'العلامات المؤرشفة تبقى على المحادثات التي تحملها وتبقى في السجل. لا تُعرض للمحادثات الجديدة، والاسم يعود متاحًا للاستخدام.';
+
+  @override
+  String get markersEmpty => 'لا توجد علامات بعد.';
+
+  @override
+  String get markersEmptyHint => 'أضف واحدة لتتمكن الفرق من تصنيف المحادثات.';
+
+  @override
+  String get markersPrimaryBadge => 'الزر الرئيسي';
+
+  @override
+  String markersInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محادثة',
+      many: '$count محادثة',
+      few: '$count محادثات',
+      two: 'محادثتان',
+      one: 'محادثة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markersInUseNone => 'لم تُستخدم بعد';
+
+  @override
+  String get markersCreateTitle => 'علامة جديدة';
+
+  @override
+  String get markersCreateBody => 'كلمة يستخدمها أحد فرقك لتصنيف المحادثات.';
+
+  @override
+  String get markersEditTitle => 'تعديل العلامة';
+
+  @override
+  String get markersNamePlaceholder => 'تم البيع';
+
+  @override
+  String get markersNameRequired => 'اكتب اسم العلامة.';
+
+  @override
+  String get markersScopeLabel => 'من يستخدمها';
+
+  @override
+  String get markersScopeTeam => 'فريق واحد';
+
+  @override
+  String get markersTeamRequired => 'اختر فريقًا.';
+
+  @override
+  String get markersTeamPlaceholder => 'اختر فريقًا';
+
+  @override
+  String get markersPrimaryLabel => 'اعرضها كزر المحادثة الرئيسي لهذا الفريق';
+
+  @override
+  String get markersPrimaryLabelGlobal => 'استخدمها كزر المحادثة الافتراضي';
+
+  @override
+  String get markersPrimaryHint =>
+      'واحدة لكل فريق. اختيار أخرى يستبدل الزر الرئيسي الحالي لهذا الفريق.';
+
+  @override
+  String get markersCreated => 'تمت إضافة العلامة.';
+
+  @override
+  String get markersUpdated => 'تم حفظ العلامة.';
+
+  @override
+  String get markersArchivedToast => 'تمت أرشفة العلامة.';
+
+  @override
+  String get markersRestoredToast => 'تمت استعادة العلامة.';
+
+  @override
+  String get markersNoTeamsForScope => 'لا توجد فرق نشطة بعد.';
 }

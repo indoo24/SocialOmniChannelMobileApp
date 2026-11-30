@@ -170,6 +170,15 @@ final _fullAdmin = _employeeWithPermissions({
   Perm.customerView,
 });
 
+/// Opens a sub-tab of the More settings tab.
+Future<void> openMoreSection(WidgetTester tester, String id) async {
+  // On a narrow phone the sub-tab bar scrolls, as Settings' own does.
+  await tester.ensureVisible(find.byKey(Key('more-tab-$id')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(Key('more-tab-$id')));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -333,7 +342,8 @@ void main() {
 
   group('More Settings Tab — Content & Sections', () {
     testWidgets(
-      'Displays Customer fields, Saved replies, and Export data sections',
+      'Customer fields, Saved replies and Export data are sub-tabs, each '
+      'opening its own section',
       (tester) async {
         tester.view.physicalSize = const Size(800, 1600);
         tester.view.devicePixelRatio = 1.0;
@@ -353,20 +363,34 @@ void main() {
         await tester.tap(find.text('More'));
         await tester.pumpAndSettle();
 
-        // Section A: Customer fields
+        expect(find.byKey(const Key('more-section-tabs')), findsOneWidget);
+        expect(find.byKey(const Key('more-tab-customer-fields')), findsOne);
+        expect(find.byKey(const Key('more-tab-saved-replies')), findsOne);
+        expect(find.byKey(const Key('more-tab-export-data')), findsOne);
+        // Conversation states and team markers are `team.manage`.
+        expect(find.byKey(const Key('more-tab-conversation-states')), findsNothing);
+        expect(find.byKey(const Key('more-tab-team-markers')), findsNothing);
+
+        // Section A: Customer fields — on its own.
         expect(find.text('Customer fields'), findsWidgets);
         expect(find.text('VIP Status'), findsOneWidget);
         expect(find.text('Account Balance'), findsOneWidget);
         expect(find.widgetWithText(FilledButton, 'Add field'), findsOneWidget);
+        expect(find.text('Greeting'), findsNothing);
+        expect(find.text('Export data'), findsOneWidget); // the tab only
 
         // Section B: Saved replies
+        await openMoreSection(tester, 'saved-replies');
+        expect(find.text('VIP Status'), findsNothing);
         expect(find.text('Saved replies'), findsWidgets);
         expect(find.text('Greeting'), findsOneWidget);
         expect(find.text('Pricing'), findsOneWidget);
         expect(find.byKey(const Key('add-saved-reply')), findsOneWidget);
 
         // Section C: Export data
-        expect(find.text('Export data'), findsOneWidget);
+        await openMoreSection(tester, 'export-data');
+        expect(find.text('Greeting'), findsNothing);
+        expect(find.text('Export data'), findsWidgets);
         expect(
           find.text('Export your application data as CSV files.'),
           findsOneWidget,
@@ -383,7 +407,8 @@ void main() {
     );
 
     testWidgets(
-      'Customer fields and Saved replies are separate section containers',
+      'Customer fields and Saved replies are separate sections, one shown '
+      'at a time',
       (tester) async {
         tester.view.physicalSize = const Size(800, 1600);
         tester.view.devicePixelRatio = 1.0;
@@ -409,18 +434,9 @@ void main() {
           const Key('more-section-saved-replies'),
         );
 
-        // Each is its own container, not one shared block.
+        // The first section opens; the other is not shown beside it.
         expect(customerFields, findsOneWidget);
-        expect(savedReplies, findsOneWidget);
-
-        // Neither contains the other — that would make them one section
-        // again, however they are styled.
-        expect(
-          find.descendant(of: customerFields, matching: savedReplies),
-          findsNothing,
-        );
-
-        // Each section owns its own heading and primary action.
+        expect(savedReplies, findsNothing);
         expect(
           find.descendant(
             of: customerFields,
@@ -428,6 +444,10 @@ void main() {
           ),
           findsOneWidget,
         );
+
+        await openMoreSection(tester, 'saved-replies');
+        expect(customerFields, findsNothing);
+        expect(savedReplies, findsOneWidget);
         expect(
           find.descendant(
             of: savedReplies,
@@ -435,25 +455,12 @@ void main() {
           ),
           findsOneWidget,
         );
-
-        // And they are visually apart rather than flush against each other.
-        final gap =
-            tester.getTopLeft(savedReplies).dy -
-            tester.getBottomLeft(customerFields).dy;
-        expect(gap, greaterThan(8.0));
       },
     );
 
-    testWidgets('each section is drawn on its own bordered surface', (
+    testWidgets('a section opened again is as it was — not read again', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(800, 1600);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
       final adapter = defaultAdapter();
       final client = ApiClient.create(cookieJar: CookieJar());
       client.raw.httpClientAdapter = adapter;
@@ -463,23 +470,17 @@ void main() {
 
       await tester.tap(find.text('More'));
       await tester.pumpAndSettle();
+      int reads(String path) =>
+          adapter.received.where((r) => r.path == path).length;
+      expect(reads('/customer-fields/'), 1);
+      // Saved replies is not read until it is opened.
+      final repliesBefore = reads('/saved-replies/');
 
-      // The separation has to be a real surface — a border and a fill — not
-      // just whitespace, which is what a bare Divider amounted to.
-      for (final key in const [
-        Key('more-section-customer-fields'),
-        Key('more-section-saved-replies'),
-      ]) {
-        final container = tester.widget<Container>(
-          find
-              .descendant(of: find.byKey(key), matching: find.byType(Container))
-              .first,
-        );
-        final decoration = container.decoration as BoxDecoration;
-        expect(decoration.border, isNotNull, reason: '$key needs a border');
-        expect(decoration.color, isNotNull, reason: '$key needs a fill');
-        expect(decoration.borderRadius, isNotNull);
-      }
+      await openMoreSection(tester, 'saved-replies');
+      expect(reads('/saved-replies/'), greaterThan(repliesBefore));
+      await openMoreSection(tester, 'customer-fields');
+      expect(reads('/customer-fields/'), 1);
+      expect(find.text('VIP Status'), findsOneWidget);
     });
 
     testWidgets('Tapping Add field opens the Customer field dialog', (
@@ -523,6 +524,7 @@ void main() {
 
       await tester.tap(find.text('More'));
       await tester.pumpAndSettle();
+      await openMoreSection(tester, 'saved-replies');
 
       await tester.tap(find.byKey(const Key('add-saved-reply')));
       await tester.pumpAndSettle();
@@ -554,6 +556,7 @@ void main() {
 
       await tester.tap(find.text('More'));
       await tester.pumpAndSettle();
+      await openMoreSection(tester, 'export-data');
 
       // Tap Export conversations CSV under runAsync for real IO
       await tester.runAsync(() async {
@@ -592,6 +595,7 @@ void main() {
 
       await tester.tap(find.text('More'));
       await tester.pumpAndSettle();
+      await openMoreSection(tester, 'export-data');
 
       await tester.runAsync(() async {
         await tester.tap(find.byKey(const Key('export-customers-csv-button')));
@@ -630,6 +634,7 @@ void main() {
 
       await tester.tap(find.text('More'));
       await tester.pumpAndSettle();
+      await openMoreSection(tester, 'export-data');
 
       await tester.tap(
         find.byKey(const Key('export-conversations-csv-button')),
@@ -669,6 +674,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Export section is omitted when user lacks crm.export
+      expect(find.byKey(const Key('more-tab-export-data')), findsNothing);
       expect(find.text('Export data'), findsNothing);
       expect(find.text('Export conversations CSV'), findsNothing);
       expect(find.text('Export customers CSV'), findsNothing);
@@ -751,23 +757,26 @@ void main() {
       await tester.tap(moreSettingsTab);
       await tester.pumpAndSettle();
 
-      // Arabic section titles
+      // Arabic sub-tab titles
       expect(find.text('حقول العملاء'), findsWidgets);
       expect(find.text('الردود المحفوظة'), findsWidgets);
       expect(find.text('تصدير البيانات'), findsOneWidget);
 
       for (final probe in [
         (
+          id: 'customer-fields',
           section: const Key('more-section-customer-fields'),
           button: const Key('add-customer-field'),
           title: 'حقول العملاء',
         ),
         (
+          id: 'saved-replies',
           section: const Key('more-section-saved-replies'),
           button: const Key('add-saved-reply'),
           title: 'الردود المحفوظة',
         ),
       ]) {
+        await openMoreSection(tester, probe.id);
         final section = find.byKey(probe.section);
         final button = find.descendant(
           of: section,
@@ -856,16 +865,19 @@ void main() {
 
         for (final probe in [
           (
+            id: 'customer-fields',
             section: const Key('more-section-customer-fields'),
             button: const Key('add-customer-field'),
             title: 'Customer fields',
           ),
           (
+            id: 'saved-replies',
             section: const Key('more-section-saved-replies'),
             button: const Key('add-saved-reply'),
             title: 'Saved replies',
           ),
         ]) {
+          await openMoreSection(tester, probe.id);
           final section = find.byKey(probe.section);
           final button = find.descendant(
             of: section,
@@ -945,20 +957,18 @@ void main() {
       await tester.tap(find.text('More'));
       await tester.pumpAndSettle();
 
-      final list = find.descendant(
-        of: find.byType(MoreSettingsTab),
-        matching: find.byType(Scrollable),
-      );
-
       // No overflow, and the buttons never stretch to the full width even
       // when they have to wrap under the description.
       expect(tester.takeException(), isNull);
-      for (final key in [
-        const Key('add-customer-field'),
-        const Key('add-saved-reply'),
+      for (final (id, key) in [
+        ('customer-fields', const Key('add-customer-field')),
+        ('saved-replies', const Key('add-saved-reply')),
       ]) {
-        // The saved-replies action sits below the fold on a 320px screen, so
-        // scroll it into the viewport before measuring it.
+        await openMoreSection(tester, id);
+        final list = find.descendant(
+          of: find.byKey(Key('more-section-$id')),
+          matching: find.byType(Scrollable),
+        );
         await tester.scrollUntilVisible(
           find.byKey(key),
           200,

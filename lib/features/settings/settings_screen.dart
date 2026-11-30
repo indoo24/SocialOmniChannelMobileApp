@@ -79,8 +79,13 @@ class SettingsScreen extends ConsumerWidget {
     final canSeeCustomerFields = employee.can(Perm.customerView);
     final canSeeSavedReplies = employee.can(Perm.conversationReply);
     final canExport = employee.can(Perm.crmExport);
+    // Conversation states and team markers are `team.manage`.
+    final canManageStates = employee.can(Perm.teamManage);
     final canSeeMoreSettings =
-        canSeeCustomerFields || canSeeSavedReplies || canExport;
+        canSeeCustomerFields ||
+        canSeeSavedReplies ||
+        canExport ||
+        canManageStates;
     // `ai_knowledge.manage` and an organization inside the AI pilot — the
     // web's rule for its AI & Knowledge tab.
     final canSeeAiKnowledge = ref.watch(canManageAiKnowledgeProvider);
