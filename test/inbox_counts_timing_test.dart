@@ -16,6 +16,7 @@ import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:scenario_mobile/core/session/session_reset.dart';
 import 'package:scenario_mobile/core/api/api_client.dart';
 import 'package:scenario_mobile/core/models/employee.dart';
 import 'package:scenario_mobile/core/providers.dart';
@@ -371,6 +372,9 @@ void main() {
       await _wait(1500);
       expect(shownInboxCounts(watch.state), isNotNull);
 
+      // As the app does it: the session ends (`clearSessionScopedState`,
+      // which invalidates the counts) and the next employee signs in.
+      clearSessionScopedState(c.read(_refProvider));
       c
           .read(_whoProvider.notifier)
           .signIn(

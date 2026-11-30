@@ -176,7 +176,8 @@ void main() {
   });
 
   group('CustomersScreen rows', () {
-    testWidgets('show the WhatsApp number under the name, — when none', (
+    testWidgets('show the WhatsApp number under the name, nothing when '
+        'none', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -200,7 +201,8 @@ void main() {
       expect(find.text('Safaa Osman'), findsOneWidget);
       expect(find.text('No Number'), findsOneWidget);
       expect(find.textContaining('+201069171483'), findsOneWidget);
-      expect(find.text('—'), findsOneWidget);
+      // No contact line rather than a dash.
+      expect(find.text('—'), findsNothing);
       // Badges are untouched.
       expect(find.text('WhatsApp'), findsOneWidget);
     });

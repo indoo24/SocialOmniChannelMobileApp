@@ -6500,4 +6500,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get customStateForbidden =>
       'You don\'t have permission to manage conversation states.';
+
+  @override
+  String get customersSearchHint => 'Search customers by name or phone';
+
+  @override
+  String get customersSearchClear => 'Clear search';
+
+  @override
+  String get lifecycleUnknown => 'Unknown';
+
+  @override
+  String get lifecycleNewCustomer => 'New customer';
+
+  @override
+  String get lifecycleProspect => 'Prospect';
+
+  @override
+  String get lifecycleExistingCustomer => 'Existing customer';
+
+  @override
+  String get lifecycleRepeatBuyer => 'Repeat buyer';
+
+  @override
+  String get customerQuickCopy => 'Copy number';
+
+  @override
+  String get customerQuickEdit => 'Edit';
+
+  @override
+  String get customerSectionBasic => 'Basic information';
+
+  @override
+  String get customerSectionChannels => 'Channels';
+
+  @override
+  String get customerSectionInsights => 'Customer insights';
+
+  @override
+  String get customerSectionPurchases => 'Purchases & orders';
+
+  @override
+  String get customerSectionConversations => 'Conversations';
+
+  @override
+  String get customerNoContactDetails => 'No contact details yet.';
 }

@@ -1894,5 +1894,20 @@
   "customStateArchived": "تمت أرشفة الحالة.",
   "customStateInUse": "{count, plural, =0{غير مستخدمة} =1{محادثة واحدة} =2{محادثتان} few{{count} محادثات} many{{count} محادثة} other{{count} محادثة}}",
   "customStatesLoadFailed": "تعذّر تحميل الحالات المخصصة.",
-  "customStateForbidden": "ليست لديك صلاحية إدارة حالات المحادثات."
+  "customStateForbidden": "ليست لديك صلاحية إدارة حالات المحادثات.",
+  "customersSearchHint": "ابحث عن عميل بالاسم أو رقم الهاتف",
+  "customersSearchClear": "مسح البحث",
+  "lifecycleUnknown": "غير معروف",
+  "lifecycleNewCustomer": "عميل جديد",
+  "lifecycleProspect": "عميل محتمل",
+  "lifecycleExistingCustomer": "عميل حالي",
+  "lifecycleRepeatBuyer": "مشترٍ متكرر",
+  "customerQuickCopy": "نسخ الرقم",
+  "customerQuickEdit": "تعديل",
+  "customerSectionBasic": "المعلومات الأساسية",
+  "customerSectionChannels": "القنوات",
+  "customerSectionInsights": "رؤى العميل",
+  "customerSectionPurchases": "المشتريات والطلبات",
+  "customerSectionConversations": "المحادثات",
+  "customerNoContactDetails": "لا توجد بيانات تواصل بعد."
 }

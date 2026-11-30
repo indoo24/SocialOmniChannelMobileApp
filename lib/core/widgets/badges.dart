@@ -134,6 +134,25 @@ class ConversationBadges {
     return (custom.isEmpty ? label : custom, tone);
   }
 
+  /// A customer's lifecycle stage (`CustomerLifecycleEnum`), in the app's
+  /// language — or null when it is `UNKNOWN` or empty: there is then
+  /// nothing to say, and a chip reading "Unknown" on every row would only
+  /// be noise. A value added later is shown as the server spells it.
+  static (String, BadgeTone)? lifecycle(BuildContext context, String value) {
+    final key = value.trim().toUpperCase();
+    return switch (key) {
+      '' || 'UNKNOWN' => null,
+      'NEW_CUSTOMER' => (context.l10n.lifecycleNewCustomer, BadgeTone.info),
+      'PROSPECT' => (context.l10n.lifecycleProspect, BadgeTone.warning),
+      'EXISTING_CUSTOMER' => (
+        context.l10n.lifecycleExistingCustomer,
+        BadgeTone.success,
+      ),
+      'REPEAT_BUYER' => (context.l10n.lifecycleRepeatBuyer, BadgeTone.success),
+      _ => (humanizeEnum(value), BadgeTone.neutral),
+    };
+  }
+
   static (String, BadgeTone) priority(BuildContext context, String value) =>
       switch (value) {
         'URGENT' => (context.l10n.priorityUrgent, BadgeTone.danger),

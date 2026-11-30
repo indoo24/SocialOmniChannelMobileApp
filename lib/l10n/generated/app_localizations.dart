@@ -11027,6 +11027,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You don\'t have permission to manage conversation states.'**
   String get customStateForbidden;
+
+  /// No description provided for @customersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search customers by name or phone'**
+  String get customersSearchHint;
+
+  /// No description provided for @customersSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get customersSearchClear;
+
+  /// No description provided for @lifecycleUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get lifecycleUnknown;
+
+  /// No description provided for @lifecycleNewCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get lifecycleNewCustomer;
+
+  /// No description provided for @lifecycleProspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Prospect'**
+  String get lifecycleProspect;
+
+  /// No description provided for @lifecycleExistingCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing customer'**
+  String get lifecycleExistingCustomer;
+
+  /// No description provided for @lifecycleRepeatBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat buyer'**
+  String get lifecycleRepeatBuyer;
+
+  /// No description provided for @customerQuickCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy number'**
+  String get customerQuickCopy;
+
+  /// No description provided for @customerQuickEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get customerQuickEdit;
+
+  /// No description provided for @customerSectionBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic information'**
+  String get customerSectionBasic;
+
+  /// No description provided for @customerSectionChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Channels'**
+  String get customerSectionChannels;
+
+  /// No description provided for @customerSectionInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer insights'**
+  String get customerSectionInsights;
+
+  /// No description provided for @customerSectionPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases & orders'**
+  String get customerSectionPurchases;
+
+  /// No description provided for @customerSectionConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations'**
+  String get customerSectionConversations;
+
+  /// No description provided for @customerNoContactDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'No contact details yet.'**
+  String get customerNoContactDetails;
 }
 
 class _AppLocalizationsDelegate

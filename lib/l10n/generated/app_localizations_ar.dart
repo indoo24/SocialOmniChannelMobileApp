@@ -6563,4 +6563,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customStateForbidden => 'ليست لديك صلاحية إدارة حالات المحادثات.';
+
+  @override
+  String get customersSearchHint => 'ابحث عن عميل بالاسم أو رقم الهاتف';
+
+  @override
+  String get customersSearchClear => 'مسح البحث';
+
+  @override
+  String get lifecycleUnknown => 'غير معروف';
+
+  @override
+  String get lifecycleNewCustomer => 'عميل جديد';
+
+  @override
+  String get lifecycleProspect => 'عميل محتمل';
+
+  @override
+  String get lifecycleExistingCustomer => 'عميل حالي';
+
+  @override
+  String get lifecycleRepeatBuyer => 'مشترٍ متكرر';
+
+  @override
+  String get customerQuickCopy => 'نسخ الرقم';
+
+  @override
+  String get customerQuickEdit => 'تعديل';
+
+  @override
+  String get customerSectionBasic => 'المعلومات الأساسية';
+
+  @override
+  String get customerSectionChannels => 'القنوات';
+
+  @override
+  String get customerSectionInsights => 'رؤى العميل';
+
+  @override
+  String get customerSectionPurchases => 'المشتريات والطلبات';
+
+  @override
+  String get customerSectionConversations => 'المحادثات';
+
+  @override
+  String get customerNoContactDetails => 'لا توجد بيانات تواصل بعد.';
 }

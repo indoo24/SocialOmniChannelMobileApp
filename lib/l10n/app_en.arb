@@ -3222,5 +3222,20 @@
   "customStateInUse": "{count, plural, =0{Not in use} =1{1 conversation} other{{count} conversations}}",
   "@customStateInUse": {"placeholders": {"count": {"type": "int"}}},
   "customStatesLoadFailed": "Couldn't load the custom states.",
-  "customStateForbidden": "You don't have permission to manage conversation states."
+  "customStateForbidden": "You don't have permission to manage conversation states.",
+  "customersSearchHint": "Search customers by name or phone",
+  "customersSearchClear": "Clear search",
+  "lifecycleUnknown": "Unknown",
+  "lifecycleNewCustomer": "New customer",
+  "lifecycleProspect": "Prospect",
+  "lifecycleExistingCustomer": "Existing customer",
+  "lifecycleRepeatBuyer": "Repeat buyer",
+  "customerQuickCopy": "Copy number",
+  "customerQuickEdit": "Edit",
+  "customerSectionBasic": "Basic information",
+  "customerSectionChannels": "Channels",
+  "customerSectionInsights": "Customer insights",
+  "customerSectionPurchases": "Purchases & orders",
+  "customerSectionConversations": "Conversations",
+  "customerNoContactDetails": "No contact details yet."
 }
