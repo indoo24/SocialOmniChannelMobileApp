@@ -37,13 +37,34 @@ class SecureStore {
 
   Future<String?> readLastEmail() => _storage.read(key: _keyLastEmail);
 
-  /// Stable per-installation identifier for device registration.
+  /// Stable per-installation identifier: the `device_identifier` the device
+  /// is registered under for push, and the install id every API request
+  /// carries (`X-Client-Install`, the web's "Device ID").
   ///
   /// Generated locally rather than read from the hardware: both platforms
   /// restrict hardware ids, and they change across reinstalls anyway, so a
-  /// self-issued UUID kept in the keychain is both more permissible and more
-  /// stable than the "real" thing.
+  /// self-issued random id kept in the keychain is both more permissible and
+  /// more stable than the "real" thing. No IMEI, serial number, MAC address or
+  /// advertising id is ever read.
+  ///
+  /// Read or made once per process. On a fresh install several callers ask
+  /// at once — the first requests and the push registration — and each, on
+  /// finding nothing stored, would otherwise make an id of its own: the last
+  /// write would win and the others would go on using ids that are no longer
+  /// this device's. A failed read is not kept, so the next call tries again.
   Future<String> deviceId() async {
+    final pending = _deviceId ??= _readOrCreateDeviceId();
+    try {
+      return await pending;
+    } catch (_) {
+      if (identical(_deviceId, pending)) _deviceId = null;
+      rethrow;
+    }
+  }
+
+  Future<String>? _deviceId;
+
+  Future<String> _readOrCreateDeviceId() async {
     final existing = await _storage.read(key: _keyDeviceId);
     if (existing != null && existing.isNotEmpty) return existing;
 
@@ -97,7 +118,11 @@ class SecureStore {
     await _storage.delete(key: _keyLastEmail);
   }
 
-  Future<void> wipe() => _storage.deleteAll();
+  /// Everything, the device id included: the next [deviceId] is a new one.
+  Future<void> wipe() async {
+    await _storage.deleteAll();
+    _deviceId = null;
+  }
 
   /// 128 bits from the platform CSPRNG, hex-encoded.
   ///
