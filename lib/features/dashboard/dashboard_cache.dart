@@ -13,6 +13,7 @@
 ///
 ///   DashboardCache   /dashboard/            (summary, date-filtered)
 ///                    /dashboard/performance/ (report, date-filtered)
+///                    /dashboard/team-workflow/ (report, date-filtered)
 ///   AnalyticsCache   /dashboard/channels/    (volume, no date parameters)
 ///
 /// Both are plain in-memory [QueryCache]s — no persistence, no TTL, matching
@@ -24,6 +25,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/cache/query_cache.dart';
 import '../../core/models/directory.dart';
 import '../../core/models/performance.dart';
+import '../../core/models/team_workflow.dart';
 import 'dashboard_date_filter_state.dart';
 
 /// The cache key for `/dashboard/` under [filter].
@@ -51,6 +53,16 @@ QueryKey dashboardPerformanceKey(DashboardDateFilterState filter) {
   });
 }
 
+/// The cache key for `/dashboard/team-workflow/` under [filter] — the same
+/// date parameters again, under a name of its own.
+QueryKey dashboardTeamWorkflowKey(DashboardDateFilterState filter) {
+  return QueryKey.of('dashboard.team_workflow', {
+    'preset': filter.preset?.apiValue,
+    'from': filter.fromApiString,
+    'to': filter.toApiString,
+  });
+}
+
 /// The cache key for `/dashboard/channels/`, which takes no parameters.
 QueryKey channelVolumeKey() => QueryKey.of('dashboard.channels');
 
@@ -60,6 +72,8 @@ class DashboardCache {
   final QueryCache<DashboardSummary> summary = QueryCache<DashboardSummary>();
   final QueryCache<PerformanceReport> performance =
       QueryCache<PerformanceReport>();
+  final QueryCache<TeamWorkflowReport> teamWorkflow =
+      QueryCache<TeamWorkflowReport>();
 
   /// Drops the entries for [filter] so the next read refetches.
   ///
@@ -69,6 +83,7 @@ class DashboardCache {
   void invalidateFilter(DashboardDateFilterState filter) {
     summary.invalidate(dashboardSummaryKey(filter));
     performance.invalidate(dashboardPerformanceKey(filter));
+    teamWorkflow.invalidate(dashboardTeamWorkflowKey(filter));
   }
 
   /// Drops everything. For a future mutation that invalidates dashboard
@@ -76,6 +91,7 @@ class DashboardCache {
   void clear() {
     summary.clear();
     performance.clear();
+    teamWorkflow.clear();
   }
 }
 

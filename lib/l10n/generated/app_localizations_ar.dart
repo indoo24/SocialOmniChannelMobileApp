@@ -6791,4 +6791,106 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get markersNoTeamsForScope => 'لا توجد فرق نشطة بعد.';
+
+  @override
+  String get teamWorkflowTitle => 'سير عمل الفريق';
+
+  @override
+  String get teamWorkflowSubtitle =>
+      'مبني على ملكية الفريق المسجلة، لا على من يملك المحادثة اليوم. كل رقم يعد المحادثات التي أُسندت للفريق في هذه المدة.';
+
+  @override
+  String get teamWorkflowCoverageComplete =>
+      'كل محادثة في هذه المدة لها فريق مسجل.';
+
+  @override
+  String teamWorkflowCoveragePartial(int count, int total, String label) {
+    return '$count من $total محادثة في هذه المدة بلا فريق مسجل، وتُعرض باسم $label بدلاً من إسنادها لأحد.';
+  }
+
+  @override
+  String teamWorkflowHistoryFrom(String date) {
+    return 'تاريخ الفرق يبدأ $date.';
+  }
+
+  @override
+  String get teamWorkflowNoHistory =>
+      'لم تُسجل أي ملكية فريق بعد، فلا شيء لعرضه.';
+
+  @override
+  String get teamWorkflowEmpty => 'لا نشاط للفرق في هذه المدة.';
+
+  @override
+  String get teamWorkflowTeamsTitle => 'أداء الفرق';
+
+  @override
+  String get teamWorkflowReceived => 'استلم';
+
+  @override
+  String get teamWorkflowReplied => 'رد';
+
+  @override
+  String get teamWorkflowResolved => 'أنهى';
+
+  @override
+  String get teamWorkflowMarked => 'وُسم';
+
+  @override
+  String get teamWorkflowTransferredAway => 'حُوّل';
+
+  @override
+  String get teamWorkflowCustomers => 'عملاء';
+
+  @override
+  String get teamWorkflowChannels => 'القناة إلى الفريق';
+
+  @override
+  String get teamWorkflowChannelsHint =>
+      'من أين دخلت محادثات كل قناة إلى سير العمل.';
+
+  @override
+  String get teamWorkflowMarkers => 'الوسوم المستخدمة';
+
+  @override
+  String get teamWorkflowMarkersHint =>
+      'مجمعة حسب الاسم المسجل وقت الاستخدام، فلا تغير إعادة التسمية الماضي.';
+
+  @override
+  String teamWorkflowMarkerApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'طُبّق $count مرة',
+      many: 'طُبّق $count مرة',
+      few: 'طُبّق $count مرات',
+      two: 'طُبّق مرتين',
+      one: 'طُبّق مرة واحدة',
+      zero: 'لم يُطبّق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamWorkflowTransitions => 'التحويل بين الفرق';
+
+  @override
+  String teamWorkflowTransitionSemantics(String from, String to, int count) {
+    return 'من $from إلى $to: $count';
+  }
+
+  @override
+  String get teamWorkflowResolution => 'الإنهاء';
+
+  @override
+  String get teamWorkflowUndone => 'أُلغي';
+
+  @override
+  String get teamWorkflowReopened => 'أُعيد فتحه';
+
+  @override
+  String get teamWorkflowResolutionHint =>
+      'يُعدّ الإلغاء وإعادة الفتح كل على حدة: الأول يعني أن الإنهاء كان خطأ، والثاني أن العميل عاد.';
+
+  @override
+  String get teamWorkflowNothingRecorded => 'لا شيء مسجل في هذه المدة.';
 }

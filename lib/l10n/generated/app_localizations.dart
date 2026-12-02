@@ -11435,6 +11435,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No active teams yet.'**
   String get markersNoTeamsForScope;
+
+  /// No description provided for @teamWorkflowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Team workflow'**
+  String get teamWorkflowTitle;
+
+  /// No description provided for @teamWorkflowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Built from recorded team ownership, never from who owns a conversation today. Each figure counts the conversations a team was given in this window.'**
+  String get teamWorkflowSubtitle;
+
+  /// No description provided for @teamWorkflowCoverageComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Every conversation in this window has a recorded team.'**
+  String get teamWorkflowCoverageComplete;
+
+  /// No description provided for @teamWorkflowCoveragePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} conversations in this window have no recorded team. They are reported as {label} rather than assigned to anybody.'**
+  String teamWorkflowCoveragePartial(int count, int total, String label);
+
+  /// No description provided for @teamWorkflowHistoryFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Team history starts {date}.'**
+  String teamWorkflowHistoryFrom(String date);
+
+  /// No description provided for @teamWorkflowNoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No team ownership has been recorded yet, so there is nothing to report.'**
+  String get teamWorkflowNoHistory;
+
+  /// No description provided for @teamWorkflowEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No team activity in this window.'**
+  String get teamWorkflowEmpty;
+
+  /// No description provided for @teamWorkflowTeamsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Team performance'**
+  String get teamWorkflowTeamsTitle;
+
+  /// No description provided for @teamWorkflowReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get teamWorkflowReceived;
+
+  /// No description provided for @teamWorkflowReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied'**
+  String get teamWorkflowReplied;
+
+  /// No description provided for @teamWorkflowResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get teamWorkflowResolved;
+
+  /// No description provided for @teamWorkflowMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked'**
+  String get teamWorkflowMarked;
+
+  /// No description provided for @teamWorkflowTransferredAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed on'**
+  String get teamWorkflowTransferredAway;
+
+  /// No description provided for @teamWorkflowCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get teamWorkflowCustomers;
+
+  /// No description provided for @teamWorkflowChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel to team'**
+  String get teamWorkflowChannels;
+
+  /// No description provided for @teamWorkflowChannelsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where each channel\'s conversations entered the workflow.'**
+  String get teamWorkflowChannelsHint;
+
+  /// No description provided for @teamWorkflowMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers used'**
+  String get teamWorkflowMarkers;
+
+  /// No description provided for @teamWorkflowMarkersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Grouped by the label recorded at the time, so renaming a marker does not rewrite the past.'**
+  String get teamWorkflowMarkersHint;
+
+  /// No description provided for @teamWorkflowMarkerApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Applied once} other{Applied {count} times}}'**
+  String teamWorkflowMarkerApplied(int count);
+
+  /// No description provided for @teamWorkflowTransitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Handoffs between teams'**
+  String get teamWorkflowTransitions;
+
+  /// No description provided for @teamWorkflowTransitionSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}: {count}'**
+  String teamWorkflowTransitionSemantics(String from, String to, int count);
+
+  /// No description provided for @teamWorkflowResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution'**
+  String get teamWorkflowResolution;
+
+  /// No description provided for @teamWorkflowUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone'**
+  String get teamWorkflowUndone;
+
+  /// No description provided for @teamWorkflowReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopened'**
+  String get teamWorkflowReopened;
+
+  /// No description provided for @teamWorkflowResolutionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone and reopened are counted separately: one says the resolve was a mistake, the other that the customer came back.'**
+  String get teamWorkflowResolutionHint;
+
+  /// No description provided for @teamWorkflowNothingRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded in this window.'**
+  String get teamWorkflowNothingRecorded;
 }
 
 class _AppLocalizationsDelegate

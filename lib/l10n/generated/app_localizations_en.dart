@@ -6729,4 +6729,102 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get markersNoTeamsForScope => 'No active teams yet.';
+
+  @override
+  String get teamWorkflowTitle => 'Team workflow';
+
+  @override
+  String get teamWorkflowSubtitle =>
+      'Built from recorded team ownership, never from who owns a conversation today. Each figure counts the conversations a team was given in this window.';
+
+  @override
+  String get teamWorkflowCoverageComplete =>
+      'Every conversation in this window has a recorded team.';
+
+  @override
+  String teamWorkflowCoveragePartial(int count, int total, String label) {
+    return '$count of $total conversations in this window have no recorded team. They are reported as $label rather than assigned to anybody.';
+  }
+
+  @override
+  String teamWorkflowHistoryFrom(String date) {
+    return 'Team history starts $date.';
+  }
+
+  @override
+  String get teamWorkflowNoHistory =>
+      'No team ownership has been recorded yet, so there is nothing to report.';
+
+  @override
+  String get teamWorkflowEmpty => 'No team activity in this window.';
+
+  @override
+  String get teamWorkflowTeamsTitle => 'Team performance';
+
+  @override
+  String get teamWorkflowReceived => 'Received';
+
+  @override
+  String get teamWorkflowReplied => 'Replied';
+
+  @override
+  String get teamWorkflowResolved => 'Resolved';
+
+  @override
+  String get teamWorkflowMarked => 'Marked';
+
+  @override
+  String get teamWorkflowTransferredAway => 'Handed on';
+
+  @override
+  String get teamWorkflowCustomers => 'Customers';
+
+  @override
+  String get teamWorkflowChannels => 'Channel to team';
+
+  @override
+  String get teamWorkflowChannelsHint =>
+      'Where each channel\'s conversations entered the workflow.';
+
+  @override
+  String get teamWorkflowMarkers => 'Markers used';
+
+  @override
+  String get teamWorkflowMarkersHint =>
+      'Grouped by the label recorded at the time, so renaming a marker does not rewrite the past.';
+
+  @override
+  String teamWorkflowMarkerApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Applied $count times',
+      one: 'Applied once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamWorkflowTransitions => 'Handoffs between teams';
+
+  @override
+  String teamWorkflowTransitionSemantics(String from, String to, int count) {
+    return '$from to $to: $count';
+  }
+
+  @override
+  String get teamWorkflowResolution => 'Resolution';
+
+  @override
+  String get teamWorkflowUndone => 'Undone';
+
+  @override
+  String get teamWorkflowReopened => 'Reopened';
+
+  @override
+  String get teamWorkflowResolutionHint =>
+      'Undone and reopened are counted separately: one says the resolve was a mistake, the other that the customer came back.';
+
+  @override
+  String get teamWorkflowNothingRecorded => 'Nothing recorded in this window.';
 }

@@ -86,6 +86,7 @@ void clearSessionScopedState(Ref ref) {
   ref.invalidate(dashboardProvider);
   ref.invalidate(dashboardDateFilterProvider);
   ref.invalidate(dashboardPerformanceProvider);
+  ref.invalidate(teamWorkflowProvider);
   ref.invalidate(channelVolumeProvider);
   ref.invalidate(teamsProvider);
   ref.invalidate(channelsProvider);
