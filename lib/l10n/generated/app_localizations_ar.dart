@@ -2257,28 +2257,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get employeesLoadFailedMessage => 'تعذّر تحميل الموظفين.';
 
   @override
-  String get teamResponsibilitiesTitle => 'مسؤوليات القنوات';
+  String get teamResponsibilitiesTitle => 'مسؤولية القنوات';
 
   @override
   String get teamResponsibilitiesDescription =>
-      'القنوات التي يُعرض على هذا الفريق محادثاتها الجديدة. هذا يحدد من يُعرض عليه العمل أولاً — ولا يغيّر أبدًا من يمكنه رؤية المحادثة.';
+      'حدد القنوات أو الحسابات التي يتولى هذا الفريق استقبال محادثاتها الجديدة.';
 
   @override
-  String get teamResponsibilityNone => 'لا شيء';
-
-  @override
-  String get teamResponsibilityAll => 'جميع الحسابات';
-
-  @override
-  String get teamResponsibilitySelected => 'حسابات محددة';
+  String get teamResponsibilityNone => 'بدون مسؤولية';
 
   @override
   String get teamResponsibilitiesLoadFailedMessage =>
-      'تعذّر تحميل المسؤوليات الحالية.';
-
-  @override
-  String get teamResponsibilityNoChannelsMessage =>
-      'لا توجد حسابات متصلة بهذه القناة بعد.';
+      'تعذّر تحميل مسؤوليات هذا الفريق، لذا لا يمكن تغييرها الآن. ستُحفظ تغييراتك الأخرى.';
 
   @override
   String get deactivateTeamConfirmTitle => 'إلغاء تفعيل الفريق؟';
@@ -5712,4 +5702,1093 @@ class AppLocalizationsAr extends AppLocalizations {
   String teamWorkloadPeriod(String period) {
     return 'الفترة: $period';
   }
+
+  @override
+  String get transferTeamAction => 'تحويل إلى فريق';
+
+  @override
+  String get transferTeamTitle => 'تحويل المحادثة إلى فريق آخر';
+
+  @override
+  String get transferTeamBody =>
+      'تنتقل مسؤولية المحادثة إلى الفريق المستلم: يُعفى المسند إليه الحالي، وتُسند المحادثة داخل الفريق تلقائيًا.';
+
+  @override
+  String get transferTeamField => 'الفريق';
+
+  @override
+  String get transferTeamPlaceholder => 'اختر فريقًا';
+
+  @override
+  String transferTeamUnstaffed(String name) {
+    return '$name · بلا أعضاء';
+  }
+
+  @override
+  String get transferTeamNote => 'ملاحظة (اختياري)';
+
+  @override
+  String get transferTeamNoteHint => 'ما يحتاج الفريق المستلم معرفته';
+
+  @override
+  String get transferTeamSubmit => 'تحويل';
+
+  @override
+  String transferTeamDone(String team) {
+    return 'تم التحويل إلى $team';
+  }
+
+  @override
+  String get transferTeamNoTeams => 'لا يوجد فريق نشط آخر للتحويل إليه.';
+
+  @override
+  String get transferTeamLoadFailed => 'تعذّر تحميل الفرق.';
+
+  @override
+  String transferTeamCurrent(String team) {
+    return 'الفريق الحالي: $team';
+  }
+
+  @override
+  String get transferTeamNoCurrent => 'بلا فريق بعد';
+
+  @override
+  String conversationTeamSemantics(String team) {
+    return 'الفريق: $team';
+  }
+
+  @override
+  String get historyTeamTransferred => 'حُوّلت إلى فريق آخر';
+
+  @override
+  String get teamLeadersLabel => 'القادة';
+
+  @override
+  String get deactivateTeamAction => 'إلغاء تفعيل الفريق';
+
+  @override
+  String get reactivateTeamAction => 'إعادة تفعيل الفريق';
+
+  @override
+  String teamReactivatedSnackbar(String name) {
+    return 'تمت إعادة تفعيل $name';
+  }
+
+  @override
+  String teamMoreMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'و$count عضو آخر',
+      many: 'و$count عضوًا آخر',
+      few: 'و$count أعضاء آخرين',
+      two: 'وعضوان آخران',
+      one: 'وعضو آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamFormRoutingNote =>
+      'تنظّم الفرق الموظفين وتحدد ما يمكن لقائد الفريق الاطلاع عليه. تحدد مسؤولية القنوات أي المحادثات الجديدة تُعرض على الفريق أولًا، ولا تغيّر أبدًا من يستطيع رؤية المحادثة.';
+
+  @override
+  String get teamFormInfoSection => 'بيانات الفريق';
+
+  @override
+  String get teamFormNamePlaceholder => 'خدمة العملاء بالعربية';
+
+  @override
+  String get teamFormDescriptionPlaceholder => 'ما الذي يتولاه هذا الفريق';
+
+  @override
+  String get teamFormLanguageHelper => 'رمز اللغة، مثل ar أو en';
+
+  @override
+  String get teamFormColorPickerTitle => 'لون الفريق';
+
+  @override
+  String get teamFormColorHexLabel => 'رمز اللون';
+
+  @override
+  String get teamFormColorInvalid =>
+      'أدخل اللون بعلامة # تليها ستة أرقام سداسية عشرية.';
+
+  @override
+  String teamFormColorSwatch(String hex) {
+    return 'اللون $hex';
+  }
+
+  @override
+  String get teamFormColorApply => 'استخدام اللون';
+
+  @override
+  String teamFormMembersSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص محدد',
+      many: '$count شخصًا محددًا',
+      few: '$count أشخاص محددين',
+      two: 'شخصان محددان',
+      one: 'شخص واحد محدد',
+      zero: 'لم يُحدَّد أحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String teamFormLeadersSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قائد',
+      many: '$count قائدًا',
+      few: '$count قادة',
+      two: 'قائدان',
+      one: 'قائد واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamFormMembersHint =>
+      'حدد الأشخاص في هذا الفريق. واضغط «قائد» لتعيين أحدهم قائدًا للفريق.';
+
+  @override
+  String get teamFormLeaderToggle => 'قائد';
+
+  @override
+  String teamFormMakeLeader(String name) {
+    return 'تعيين $name قائدًا';
+  }
+
+  @override
+  String teamFormRemoveLeader(String name) {
+    return 'إلغاء تعيين $name قائدًا';
+  }
+
+  @override
+  String get teamFormSearchPeople => 'ابحث في الموظفين';
+
+  @override
+  String teamFormNoPersonMatch(String query) {
+    return 'لا يوجد موظف يطابق ”$query“.';
+  }
+
+  @override
+  String get teamFormNoEmployees => 'لا يوجد موظفون نشطون بعد.';
+
+  @override
+  String get teamFormCreateAction => 'إنشاء فريق';
+
+  @override
+  String get teamFormSaveChangesAction => 'حفظ التغييرات';
+
+  @override
+  String get teamFormFixFields => 'يرجى تصحيح الحقول المحددة.';
+
+  @override
+  String get teamResponsibilityNotVisibility =>
+      'يحدد هذا فقط من تُعرض عليه المحادثات الجديدة أولًا، ولا يغيّر من يستطيع رؤية المحادثات.';
+
+  @override
+  String teamResponsibilityAllOf(String accounts) {
+    return 'كل $accounts';
+  }
+
+  @override
+  String teamResponsibilitySelectedOf(String accounts) {
+    return '$accounts محددة';
+  }
+
+  @override
+  String teamResponsibilitySelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حسابات محددة',
+      one: 'حساب واحد محدد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamAccountsWhatsapp => 'أرقام WhatsApp';
+
+  @override
+  String get teamAccountsFacebook => 'صفحات Facebook';
+
+  @override
+  String get teamAccountsInstagram => 'حسابات Instagram';
+
+  @override
+  String get teamAccountsTiktok => 'حسابات TikTok';
+
+  @override
+  String get teamResponsibilityIncludesFuture =>
+      'تشمل الحسابات التي تُربط لاحقًا.';
+
+  @override
+  String get teamResponsibilityModeLabel => 'الوضع';
+
+  @override
+  String get teamResponsibilityFlexible => 'مرن';
+
+  @override
+  String get teamResponsibilityStrict => 'صارم';
+
+  @override
+  String get teamResponsibilityFlexibleHint =>
+      'تُعرض المحادثة أولًا على الأشخاص المذكورين هنا. وإذا لم يستطع أحدهم استلامها تحدّد إعدادات التوزيع من غيرهم يمكنه ذلك.';
+
+  @override
+  String get teamResponsibilityStrictHint =>
+      'لا تخرج محادثات هذا الحساب عن الأشخاص المذكورين هنا. وإذا لم يستطع أحدهم استلام محادثة تبقى بدون إسناد.';
+
+  @override
+  String teamResponsibilityNoAccounts(String accounts) {
+    return 'لا توجد $accounts مربوطة بعد.';
+  }
+
+  @override
+  String get teamResponsibilitySearchAccounts => 'ابحث في الحسابات';
+
+  @override
+  String teamResponsibilityNoAccountMatch(String query) {
+    return 'لا يوجد حساب يطابق ”$query“.';
+  }
+
+  @override
+  String get teamResponsibilityNotConnected => 'غير مربوط';
+
+  @override
+  String teamResponsibilityChooseAccount(String provider) {
+    return 'اختر حسابًا واحدًا على الأقل لـ $provider، أو اختر خيارًا آخر.';
+  }
+
+  @override
+  String teamResponsibilityRedundantRules(String providers) {
+    return 'لدى هذا الفريق أيضًا قواعد لحسابات $providers فردية يغطيها خيار «كل الحسابات» بالفعل. عند حفظ أي تغيير على مسؤولياته ستُزال.';
+  }
+
+  @override
+  String get teamResponsibilityAccountsLoadFailed =>
+      'تعذّر تحميل الحسابات المربوطة.';
+
+  @override
+  String get aiSuggestAction => 'اقتراح بالذكاء الاصطناعي';
+
+  @override
+  String get aiSuggestGenerating => 'جاري إنشاء الاقتراح…';
+
+  @override
+  String get aiSuggestFailed => 'تعذر إنشاء اقتراح';
+
+  @override
+  String get aiSuggestRegenerate => 'إعادة الاقتراح';
+
+  @override
+  String get aiSuggestNotSentHint => 'لا يُرسل شيء حتى تضغط إرسال.';
+
+  @override
+  String get aiSuggestStale => 'المحادثة تغيرت — أعد الاقتراح';
+
+  @override
+  String get aiSuggestReady => 'الاقتراح جاهز.';
+
+  @override
+  String get aiSuggestUse => 'استخدام الرد';
+
+  @override
+  String get aiSuggestUnavailable =>
+      'اقتراحات الذكاء الاصطناعي غير متاحة لهذه المحادثة.';
+
+  @override
+  String get aiSuggestEmpty =>
+      'لم يُرجع الذكاء الاصطناعي ردًا صالحًا للاستخدام. لم يتغير نصك.';
+
+  @override
+  String get aiSuggestNotInKb =>
+      'لم يتم العثور على إجابة موثوقة في قاعدة المعرفة';
+
+  @override
+  String get aiSuggestNotInKbHint =>
+      'لا شيء هنا يجيب عن هذا. اكتب الرد بنفسك، أو أضف المعرفة ليجيب في المرة القادمة.';
+
+  @override
+  String get aiSuggestAttachmentNeeded =>
+      'الاقتراح غير متاح — هذه الرسالة تحتاج مراجعة مرفق';
+
+  @override
+  String get aiSuggestNoCustomerMessage => 'لا يوجد ما يُرد عليه بعد';
+
+  @override
+  String get aiSuggestNoKnowledgeBase => 'لم يتم إعداد قاعدة معرفة بعد';
+
+  @override
+  String get aiSuggestConflict => 'معلومات متعارضة في قاعدة المعرفة';
+
+  @override
+  String get aiSuggestConflictHint =>
+      'توجد مصدران أو أكثر تجيب عن هذا بشكل مختلف. لا يُقترح شيء حتى تُصحّح أحدهما.';
+
+  @override
+  String aiSuggestConflictSources(String sources) {
+    return 'المصادر المتعارضة: $sources';
+  }
+
+  @override
+  String get aiSuggestReplaceTitle => 'استبدال ما كتبته؟';
+
+  @override
+  String get aiSuggestReplaceBody =>
+      'مربع الكتابة به نص بالفعل. استبدله بالاقتراح، أو أضف الاقتراح أسفله.';
+
+  @override
+  String get aiSuggestKeepMine => 'الاحتفاظ بنصي';
+
+  @override
+  String get aiSuggestAddBelow => 'إضافة أسفله';
+
+  @override
+  String get aiSuggestReplace => 'استبدال';
+
+  @override
+  String get aiSuggestDiscard => 'تجاهل';
+
+  @override
+  String get aiSuggestHeading => 'اقتراح الذكاء الاصطناعي';
+
+  @override
+  String conversationHeaderPhoneSemantics(String phone) {
+    return 'الهاتف $phone';
+  }
+
+  @override
+  String conversationHeaderChannelSemantics(String channel) {
+    return 'القناة: $channel';
+  }
+
+  @override
+  String conversationHeaderAccountSemantics(String account) {
+    return 'الحساب: $account';
+  }
+
+  @override
+  String get teamAssignTitle => 'الإسناد';
+
+  @override
+  String get teamAssignBody =>
+      'المحادثة تنتمي إلى فريق، والموظف هو من يعمل عليها داخل ذلك الفريق.';
+
+  @override
+  String get teamAssignTeamLabel => 'الفريق';
+
+  @override
+  String get teamAssignTeamPlaceholder => 'اختر فريقًا';
+
+  @override
+  String teamAssignSystemTeamOption(String team) {
+    return '$team — كل الموظفين';
+  }
+
+  @override
+  String get teamAssignNoTeams => 'لا توجد فرق نشطة بعد.';
+
+  @override
+  String get teamAssignLoadFailed => 'تعذّر تحميل الفرق.';
+
+  @override
+  String get teamAssignTeamChangeNote =>
+      'تغيير الفريق يُحرّر الموظف الحالي ومطالبته بالمحادثة.';
+
+  @override
+  String get teamAssignWho => 'الموظف';
+
+  @override
+  String get teamAssignEmployeePlaceholder => 'اختر موظفًا';
+
+  @override
+  String teamAssignEmptyTeam(String team) {
+    return 'لا يوجد في $team من يمكن إسناد العمل إليه بعد.';
+  }
+
+  @override
+  String get teamAssignModeEmployee => 'إسناد إلى موظف محدد';
+
+  @override
+  String get teamAssignModeAuto =>
+      'إسناد تلقائي — اترك التوجيه يختار من داخل هذا الفريق';
+
+  @override
+  String get teamAssignModeUnassigned => 'اتركها دون إسناد';
+
+  @override
+  String get teamAssignUnassignedHint =>
+      'يبقى الفريق مالكًا للمحادثة. إلغاء إسناد الموظف لا يزيلها من الفريق.';
+
+  @override
+  String get teamAssignNote => 'ملاحظة (اختياري)';
+
+  @override
+  String get teamAssignSubmit => 'حفظ الإسناد';
+
+  @override
+  String get teamAssignFailed => 'تعذّر تغيير الإسناد.';
+
+  @override
+  String get teamAssignChooseTeam => 'اختر فريقًا أولًا.';
+
+  @override
+  String get teamAssignChooseEmployee =>
+      'اختر موظفًا، أو اختر الإسناد التلقائي.';
+
+  @override
+  String get teamAssignChange => 'تغيير الإسناد';
+
+  @override
+  String teamAssignResultAssigned(String team, String name) {
+    return 'تم حفظ الإسناد — $team، $name';
+  }
+
+  @override
+  String teamAssignResultUnassigned(String team) {
+    return 'تم حفظ الإسناد — $team، دون إسناد';
+  }
+
+  @override
+  String get unassignEmployeeAction => 'إلغاء إسناد الموظف';
+
+  @override
+  String unassignEmployeeStays(String team) {
+    return 'تبقى مع $team';
+  }
+
+  @override
+  String unassignEmployeeDone(String team) {
+    return 'أُلغي الإسناد — تبقى المحادثة مع $team';
+  }
+
+  @override
+  String teamUnassignedBadge(String team) {
+    return '$team · دون إسناد';
+  }
+
+  @override
+  String get conversationHeaderUnassigned => 'دون إسناد';
+
+  @override
+  String get conversationHeaderNoTeam => 'بلا فريق';
+
+  @override
+  String transferTeamDoneAssigned(String team, String name) {
+    return 'حُوّلت إلى $team — أُسندت إلى $name';
+  }
+
+  @override
+  String transferTeamDoneUnassigned(String team) {
+    return 'حُوّلت إلى $team — بانتظار موظف من الفريق';
+  }
+
+  @override
+  String get systemTeamBadge => 'النظام';
+
+  @override
+  String get systemTeamMembers => 'كل الموظفين المؤهلين';
+
+  @override
+  String get systemTeamNote =>
+      'مُدار تلقائيًا. ينتمي إليه كل موظف مؤهل، ويملك الحسابات التي لا يوجد فريق مسؤول عنها صريحًا.';
+
+  @override
+  String get teamImpactTitle => 'سيؤدي هذا إلى إعادة توزيع محادثات';
+
+  @override
+  String teamImpactAffected(int count, String team) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محادثة نشطة في $team مُسندة إلى من تُزيلهم.',
+      many: '$count محادثة نشطة في $team مُسندة إلى من تُزيلهم.',
+      few: '$count محادثات نشطة في $team مُسندة إلى من تُزيلهم.',
+      two: 'محادثتان نشطتان في $team مُسندتان إلى من تُزيلهم.',
+      one: 'محادثة نشطة واحدة في $team مُسندة إلى من تُزيلهم.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String teamImpactRedistribute(int count) {
+    return 'يمكن إعادة توزيع $count منها الآن.';
+  }
+
+  @override
+  String teamImpactStranded(int count, String team) {
+    return 'ستبقى $count منها دون إسناد في $team لعدم وجود بديل مؤهل.';
+  }
+
+  @override
+  String teamImpactUnstaffed(String team, int count) {
+    return 'سيترك هذا التغيير $team بلا أي موظف يمكن إسناد العمل إليه. ستبقى محادثاته النشطة ($count) مع الفريق دون إسناد.';
+  }
+
+  @override
+  String teamImpactStays(String team) {
+    return 'تبقى المحادثات مع $team، ولا تنتقل مع الموظف إلى فريق آخر أبدًا.';
+  }
+
+  @override
+  String get teamImpactConfirm => 'احفظ وأعد التوزيع';
+
+  @override
+  String get markersSectionTitle => 'العلامات';
+
+  @override
+  String get markersSectionHint =>
+      'توصف المحادثة لسير عمل الفريق، ولا تغير حالة المحادثة.';
+
+  @override
+  String get markersEveryone => 'الجميع';
+
+  @override
+  String get markersAdd => 'إضافة علامة';
+
+  @override
+  String get markersPickerTitle => 'إضافة علامة';
+
+  @override
+  String get markersPickerEmpty => 'لا توجد علامات متاحة لك بعد.';
+
+  @override
+  String get markersApplied => 'تم وضع العلامة.';
+
+  @override
+  String get markersRemoved => 'تمت إزالة العلامة.';
+
+  @override
+  String markersRemoveOne(String label) {
+    return 'إزالة $label';
+  }
+
+  @override
+  String get markersArchived => 'علامة مؤرشفة';
+
+  @override
+  String get markersFailed => 'تعذّر تحديث العلامة.';
+
+  @override
+  String get markersForbidden => 'ليست لديك صلاحية تغيير العلامات.';
+
+  @override
+  String get markersLoadFailed => 'تعذّر تحميل العلامات.';
+
+  @override
+  String markerChipSemantics(String label) {
+    return 'علامة: $label';
+  }
+
+  @override
+  String primaryMarkerApplied(String label) {
+    return '$label — موضوعة';
+  }
+
+  @override
+  String primaryMarkerNotApplied(String label) {
+    return '$label — غير موضوعة';
+  }
+
+  @override
+  String markerHistoryApplied(String label) {
+    return 'تم وضع العلامة «$label»';
+  }
+
+  @override
+  String markerHistoryRemoved(String label) {
+    return 'تمت إزالة العلامة «$label»';
+  }
+
+  @override
+  String get confirmSaleActionHint =>
+      'يسجّل شراء العميل. لا يغيّر حالة المحادثة.';
+
+  @override
+  String get entryTeamsTitle => 'توجيه الرسائل الواردة';
+
+  @override
+  String get entryTeamsBody =>
+      'إلى أين تُرسل الرسالة الواردة على كل حساب. يمكن أن يغذّي الحساب أكثر من فريق، وتبقى كل محادثة لفريق واحد.';
+
+  @override
+  String get entryTeamsNewOnly =>
+      'هذا يغيّر مكان دخول المحادثات الجديدة. المحادثات الموجودة تبقى مع فريقها.';
+
+  @override
+  String get entryTeamsLive => 'نشط';
+
+  @override
+  String get entryTeamsNotLive => 'غير نشط';
+
+  @override
+  String get entryTeamsNotConfigured => 'غير مُعدّ';
+
+  @override
+  String entryTeamsNotConfiguredHint(String team) {
+    return 'لا توجد قاعدة توجّه هذا الحساب. تذهب محادثاته إلى $team حتى تختار فريقًا.';
+  }
+
+  @override
+  String entryTeamsNotConfiguredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حساب غير مُعدّ',
+      many: '$count حسابًا غير مُعدّ',
+      few: '$count حسابات غير مُعدّة',
+      two: 'حسابان غير مُعدّين',
+      one: 'حساب واحد غير مُعدّ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entryTeamsInherited => 'من قاعدة القناة';
+
+  @override
+  String get entryTeamsExplicit => 'محدد هنا';
+
+  @override
+  String get entryTeamsInheritHint =>
+      'يتبع قاعدة القناة، أو فريق النظام إن لم تغطّه أي قاعدة.';
+
+  @override
+  String get entryTeamsSaved => 'تم تحديث فريق الاستقبال';
+
+  @override
+  String get entryTeamsSaveFailed => 'تعذّر تغيير فريق الاستقبال.';
+
+  @override
+  String get entryTeamsNoConnections => 'لا توجد حسابات مربوطة بعد.';
+
+  @override
+  String get entryTeamsLoadFailed => 'تعذّر تحميل توجيه الرسائل الواردة.';
+
+  @override
+  String get entryTeamsRoutableNone =>
+      'لا يوجد في هذا الفريق من يمكن إسناد العمل إليه';
+
+  @override
+  String get entryTeamsSystemTeamNote => 'فريق النظام — كل الموظفين المؤهلين';
+
+  @override
+  String get entryTeamsNotAvailable => 'توجيه الرسائل الواردة غير متاح لحسابك.';
+
+  @override
+  String get entryTeamsForbidden =>
+      'ليست لديك صلاحية تغيير توجيه الرسائل الواردة.';
+
+  @override
+  String get teamIncomingLabel => 'الوارد';
+
+  @override
+  String teamIncomingAccountSemantics(String channel, String account) {
+    return 'حساب $channel: $account';
+  }
+
+  @override
+  String teamIncomingMoreSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حساب آخر',
+      many: '$count حسابًا آخر',
+      few: '$count حسابات أخرى',
+      two: 'حسابان آخران',
+      one: 'حساب آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entryTeamsReceivingTeams => 'الفرق المستقبِلة';
+
+  @override
+  String entryTeamsTeamCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فريق',
+      many: '$count فريقًا',
+      few: '$count فرق',
+      two: 'فريقان',
+      one: 'فريق واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String entryTeamsPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيستقبل $count فريق المحادثات الجديدة',
+      many: 'سيستقبل $count فريقًا المحادثات الجديدة',
+      few: 'ستستقبل $count فرق المحادثات الجديدة',
+      two: 'سيستقبل فريقان المحادثات الجديدة',
+      one: 'سيستقبل فريق واحد المحادثات الجديدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entryTeamsInheritedCaption =>
+      'اختارتها قاعدة القناة. اختر فرقًا هنا لتحديد فرق هذا الحساب.';
+
+  @override
+  String entryTeamsInheritedChip(String team) {
+    return '$team — من قاعدة القناة';
+  }
+
+  @override
+  String entryTeamsSelectedChip(String team) {
+    return '$team — يستقبل المحادثات الجديدة';
+  }
+
+  @override
+  String get customStatesSection => 'حالات مخصصة';
+
+  @override
+  String get customStateCreateAction => 'إنشاء حالة مخصصة';
+
+  @override
+  String get customStateCreateTitle => 'حالة محادثة جديدة';
+
+  @override
+  String get customStateCreateBody =>
+      'الكلمة التي يستخدمها فريقك لهذا النوع من المحادثات.';
+
+  @override
+  String get customStateName => 'الاسم';
+
+  @override
+  String get customStateNameRequired => 'اكتب اسمًا للحالة.';
+
+  @override
+  String get customStateBaseStatus => 'تعمل كـ';
+
+  @override
+  String get customStateBaseStatusHint =>
+      'الحالة الأساسية التي تمثلها هذه الحالة. هي ما يحدد سلوك النظام — أوقات الاستجابة وعدادات صندوق الوارد والتوزيع — ولا يمكن تغييرها لاحقًا.';
+
+  @override
+  String get customStateColor => 'اللون';
+
+  @override
+  String customStateColorOption(String color) {
+    return 'اللون $color';
+  }
+
+  @override
+  String get customStatePreview => 'معاينة';
+
+  @override
+  String get customStatePreviewPlaceholder => 'حالتك';
+
+  @override
+  String get customStateCreate => 'إنشاء وتطبيق';
+
+  @override
+  String get customStateCreating => 'جارٍ الإنشاء…';
+
+  @override
+  String get customStateCreateFailed => 'تعذّر إنشاء الحالة.';
+
+  @override
+  String get customStateManage => 'إدارة';
+
+  @override
+  String get customStateManageTitle => 'حالات المحادثات';
+
+  @override
+  String get customStateManageBody =>
+      'كلماتك الخاصة لوصف موضع المحادثة. كل حالة تقع فوق حالة أساسية، وهي ما يستمر باقي النظام في قراءته.';
+
+  @override
+  String get customStatesEmpty => 'لا توجد حالات مخصصة بعد.';
+
+  @override
+  String get customStateEditTitle => 'تعديل الحالة';
+
+  @override
+  String get customStateEditAction => 'تعديل';
+
+  @override
+  String get customStateSaved => 'تم الحفظ.';
+
+  @override
+  String get customStateUpdateFailed => 'تعذّر حفظ هذا التغيير.';
+
+  @override
+  String get customStateArchive => 'أرشفة';
+
+  @override
+  String customStateArchiveTitle(String label) {
+    return 'أرشفة «$label»؟';
+  }
+
+  @override
+  String get customStateArchiveExplained =>
+      'الأرشفة تُبقي الحالة على المحادثات الموجودة فيها بالفعل، وتمنع اختيارها لمحادثات جديدة.';
+
+  @override
+  String get customStateArchived => 'تمت أرشفة الحالة.';
+
+  @override
+  String customStateInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محادثة',
+      many: '$count محادثة',
+      few: '$count محادثات',
+      two: 'محادثتان',
+      one: 'محادثة واحدة',
+      zero: 'غير مستخدمة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customStatesLoadFailed => 'تعذّر تحميل الحالات المخصصة.';
+
+  @override
+  String get customStateForbidden => 'ليست لديك صلاحية إدارة حالات المحادثات.';
+
+  @override
+  String get customersSearchHint => 'ابحث عن عميل بالاسم أو رقم الهاتف';
+
+  @override
+  String get customersSearchClear => 'مسح البحث';
+
+  @override
+  String get lifecycleUnknown => 'غير معروف';
+
+  @override
+  String get lifecycleNewCustomer => 'عميل جديد';
+
+  @override
+  String get lifecycleProspect => 'عميل محتمل';
+
+  @override
+  String get lifecycleExistingCustomer => 'عميل حالي';
+
+  @override
+  String get lifecycleRepeatBuyer => 'مشترٍ متكرر';
+
+  @override
+  String get customerQuickCopy => 'نسخ الرقم';
+
+  @override
+  String get customerQuickEdit => 'تعديل';
+
+  @override
+  String get customerSectionBasic => 'المعلومات الأساسية';
+
+  @override
+  String get customerSectionChannels => 'القنوات';
+
+  @override
+  String get customerSectionInsights => 'رؤى العميل';
+
+  @override
+  String get customerSectionPurchases => 'المشتريات والطلبات';
+
+  @override
+  String get customerSectionConversations => 'المحادثات';
+
+  @override
+  String get customerNoContactDetails => 'لا توجد بيانات تواصل بعد.';
+
+  @override
+  String get moreTabTeamMarkers => 'علامات الفرق';
+
+  @override
+  String get statesLifecycleNote =>
+      'تغير هذه حالة المحادثة الفعلية — مفتوحة أم في الانتظار أم منتهية.';
+
+  @override
+  String get statesSystemSection => 'الحالات الأساسية';
+
+  @override
+  String get statesCustomSection => 'حالاتك';
+
+  @override
+  String get statesAddState => 'إضافة حالة';
+
+  @override
+  String get statesShowArchived => 'عرض المؤرشفة';
+
+  @override
+  String get statesHideArchived => 'إخفاء المؤرشفة';
+
+  @override
+  String get statesHide => 'إخفاء';
+
+  @override
+  String get statesShow => 'إظهار';
+
+  @override
+  String get statesHidden => 'مخفية';
+
+  @override
+  String get statesRename => 'إعادة تسمية';
+
+  @override
+  String statesRenameTitle(String name) {
+    return 'إعادة تسمية «$name»';
+  }
+
+  @override
+  String statesDefaultName(String name) {
+    return 'الافتراضي: $name';
+  }
+
+  @override
+  String get statesRestoreDefaultName => 'استعادة الاسم الافتراضي';
+
+  @override
+  String get statesSystemExplained =>
+      'إخفاء الحالة الأساسية يزيلها من قوائم اختيار الحالة فقط، وتبقى عاملة في كل ما عدا ذلك: المحادثات الموجودة فيها تحتفظ بها، والأتمتة تستخدمها، والتقارير تحسبها. يجب أن تبقى طريقة واحدة لإنهاء المحادثة وأخرى لإعادة فتحها ظاهرتين.';
+
+  @override
+  String get statesRenameExplained =>
+      'إعادة تسمية الحالة الأساسية تغيّر الكلمة التي يقرأها فريقك فقط. تبقى المحادثة على الحالة الأساسية نفسها، فلا تتأثر أوقات الاستجابة ولا التوزيع ولا التصفية ولا التقارير، وتبقى لكل مؤسسة أخرى أسماؤها.';
+
+  @override
+  String get statesRestore => 'استعادة';
+
+  @override
+  String get statesArchived => 'مؤرشفة';
+
+  @override
+  String get statesEmpty =>
+      'لا توجد حالات مخصصة بعد. أنشئ واحدة من قائمة حالة المحادثة أو من هنا.';
+
+  @override
+  String get statesCreate => 'إنشاء';
+
+  @override
+  String get statesResolveSection => 'من يمكنه الإنهاء';
+
+  @override
+  String get statesResolveBody =>
+      'افتراضيًا يمكن لكل من يغير الحالة أن ينهي المحادثة. اختر فرقًا لتقييد ذلك بالمحادثات التي تملكها هذه الفرق — والمعيار دائمًا الفريق المالك لا فريق من يعمل عليها.';
+
+  @override
+  String get statesResolveNoRestriction => 'بلا قيد';
+
+  @override
+  String get statesResolveNoRestrictionBody =>
+      'يمكن لكل الفرق إنهاء المحادثات وفق أذونات الأدوار المعتادة.';
+
+  @override
+  String get statesResolveRestrictedBody =>
+      'لا يمكن إنهاء أو إغلاق إلا المحادثات التي تملكها الفرق المحددة. إعادة الفتح غير مقيدة أبدًا، والمحادثات بلا فريق مالك غير متأثرة.';
+
+  @override
+  String get statesResolveGlobalTeam => 'العام';
+
+  @override
+  String get statesResolveArchivedTeam => 'مؤرشف';
+
+  @override
+  String get statesResolveClear => 'إلغاء القيد';
+
+  @override
+  String get markersShowArchived => 'عرض المؤرشفة';
+
+  @override
+  String get markersHideArchived => 'إخفاء المؤرشفة';
+
+  @override
+  String get markersArchivedNote =>
+      'العلامات المؤرشفة تبقى على المحادثات التي تحملها وتبقى في السجل. لا تُعرض للمحادثات الجديدة، والاسم يعود متاحًا للاستخدام.';
+
+  @override
+  String get markersEmpty => 'لا توجد علامات بعد.';
+
+  @override
+  String get markersEmptyHint => 'أضف واحدة لتتمكن الفرق من تصنيف المحادثات.';
+
+  @override
+  String get markersPrimaryBadge => 'الزر الرئيسي';
+
+  @override
+  String markersInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محادثة',
+      many: '$count محادثة',
+      few: '$count محادثات',
+      two: 'محادثتان',
+      one: 'محادثة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markersInUseNone => 'لم تُستخدم بعد';
+
+  @override
+  String get markersCreateTitle => 'علامة جديدة';
+
+  @override
+  String get markersCreateBody => 'كلمة يستخدمها أحد فرقك لتصنيف المحادثات.';
+
+  @override
+  String get markersEditTitle => 'تعديل العلامة';
+
+  @override
+  String get markersNamePlaceholder => 'تم البيع';
+
+  @override
+  String get markersNameRequired => 'اكتب اسم العلامة.';
+
+  @override
+  String get markersScopeLabel => 'من يستخدمها';
+
+  @override
+  String get markersScopeTeam => 'فريق واحد';
+
+  @override
+  String get markersTeamRequired => 'اختر فريقًا.';
+
+  @override
+  String get markersTeamPlaceholder => 'اختر فريقًا';
+
+  @override
+  String get markersPrimaryLabel => 'اعرضها كزر المحادثة الرئيسي لهذا الفريق';
+
+  @override
+  String get markersPrimaryLabelGlobal => 'استخدمها كزر المحادثة الافتراضي';
+
+  @override
+  String get markersPrimaryHint =>
+      'واحدة لكل فريق. اختيار أخرى يستبدل الزر الرئيسي الحالي لهذا الفريق.';
+
+  @override
+  String get markersCreated => 'تمت إضافة العلامة.';
+
+  @override
+  String get markersUpdated => 'تم حفظ العلامة.';
+
+  @override
+  String get markersArchivedToast => 'تمت أرشفة العلامة.';
+
+  @override
+  String get markersRestoredToast => 'تمت استعادة العلامة.';
+
+  @override
+  String get markersNoTeamsForScope => 'لا توجد فرق نشطة بعد.';
 }

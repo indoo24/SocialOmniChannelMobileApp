@@ -57,7 +57,11 @@ void clearSessionScopedState(Ref ref) {
   // Conversation data.
   ref.invalidate(inboxControllerProvider);
   ref.invalidate(inboxFiltersProvider);
-  ref.invalidate(conversationCountsProvider);
+  // A hard reload, so no one is shown the previous numbers while the next
+  // employee's are read: a plain invalidation keeps the last answer on
+  // screen meanwhile. (The counts read the signed-in employee rather than
+  // watch it, so this invalidation is what moves them to the next one.)
+  ref.invalidate(conversationCountsProvider, asReload: true);
   ref.invalidate(reviewCountProvider);
   ref.invalidate(conversationControllerProvider);
 

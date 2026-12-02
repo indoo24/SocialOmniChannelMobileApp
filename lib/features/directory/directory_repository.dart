@@ -11,6 +11,8 @@ library;
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/conversation.dart';
+import '../../core/models/conversation_marker.dart';
+import '../../core/models/conversation_state.dart';
 import '../../core/models/customer_detail.dart';
 import '../../core/models/customer_fields.dart';
 import '../../core/models/directory.dart';
@@ -181,6 +183,50 @@ class DirectoryRepository {
   /// `PATCH /teams/{id}/` — ADMIN only server-side (`team.manage`).
   ///
   /// [fields] should only carry what the administrator actually changed.
+  /// `POST /teams/{id}/membership-impact/` — the preflight for a roster
+  /// save: send the same [memberIds] / [leaderIds] about to be saved (each
+  /// omitted to leave that half alone). Changes nothing; needs `team.manage`.
+  /// `GET /routing/entry-teams/` — every account in the organization and the
+  /// team a message arriving on it is routed to (`routing.manage`). Archived
+  /// accounts are left out, as the server does by default.
+  Future<List<ConnectionRouting>> entryTeams() async {
+    final data = await _api.get<dynamic>('/routing/entry-teams/');
+    return JsonSafe.parseList(data, ConnectionRouting.fromJson);
+  }
+
+  /// `PUT /routing/entry-teams/{connection_id}/` with `{team_ids}` — makes
+  /// [teamIds] the complete set of teams this account's new conversations
+  /// enter (`routing.manage`); each conversation still belongs to one of
+  /// them, the least-loaded staffed one. An empty list clears the setting
+  /// made here, so the account inherits its channel's rule again. The
+  /// system team cannot be named. Only where *new* conversations enter
+  /// changes; existing ones keep their team. Returns the account's row as
+  /// the server now has it.
+  Future<ConnectionRouting> setEntryTeams(
+    int connectionId, {
+    required List<int> teamIds,
+  }) async {
+    final data = await _api.put<Map<String, dynamic>>(
+      '/routing/entry-teams/$connectionId/',
+      // Sorted, as the web sends it; `team_id` (the old single-team
+      // spelling) is never sent alongside — the server refuses both.
+      body: {'team_ids': [...teamIds]..sort()},
+    );
+    return ConnectionRouting.fromJson(data);
+  }
+
+  Future<TeamMembershipImpact> teamMembershipImpact(
+    int teamId, {
+    List<int>? memberIds,
+    List<int>? leaderIds,
+  }) async {
+    final data = await _api.post<Map<String, dynamic>>(
+      '/teams/$teamId/membership-impact/',
+      body: {'member_ids': ?memberIds, 'leader_ids': ?leaderIds},
+    );
+    return TeamMembershipImpact.fromJson(data);
+  }
+
   Future<Team> updateTeam(int teamId, Map<String, dynamic> fields) async {
     final data = await _api.patch<Map<String, dynamic>>(
       '/teams/$teamId/',
@@ -420,6 +466,183 @@ class DirectoryRepository {
   Future<List<ConversationCategory>> categories() async {
     final data = await _api.get<dynamic>('/categories/');
     return JsonSafe.parseList(data, ConversationCategory.fromJson);
+  }
+
+  /// `GET /conversation-states/` — the organization's own conversation
+  /// states. Any active employee may read them; archived ones are left out,
+  /// as the server does by default, unless [includeArchived] — which sends
+  /// `include_archived=true` as the web's settings page does (the schema
+  /// does not list the parameter).
+  Future<List<ConversationCustomState>> conversationStates({
+    bool includeArchived = false,
+  }) async {
+    final data = await _api.get<dynamic>(
+      '/conversation-states/',
+      query: includeArchived ? {'include_archived': 'true'} : null,
+    );
+    return JsonSafe.parseList(data, ConversationCustomState.fromJson);
+  }
+
+  /// `POST /conversation-states/{id}/restore/` — offers an archived state
+  /// again (`team.manage`).
+  Future<ConversationCustomState> restoreConversationState(int id) async {
+    final data = await _api.post<Map<String, dynamic>>(
+      '/conversation-states/$id/restore/',
+    );
+    return ConversationCustomState.fromJson(data);
+  }
+
+  /// `GET /conversation-states/system/` — every built-in status, whether the
+  /// organization offers it and what it calls it. Any active employee.
+  Future<List<SystemStateVisibility>> systemStates() async {
+    final data = await _api.get<dynamic>('/conversation-states/system/');
+    return JsonSafe.parseList(data, SystemStateVisibility.fromJson);
+  }
+
+  /// `PATCH /conversation-states/system/` (`team.manage`): [hidden] is the
+  /// complete set of hidden statuses, [labels] the complete map of the
+  /// organization's own names (an empty name restores the default). Either
+  /// may be left out to leave it alone. The server refuses hiding the last
+  /// way to finish or reopen a conversation.
+  Future<List<SystemStateVisibility>> updateSystemStates({
+    List<String>? hidden,
+    Map<String, String>? labels,
+  }) async {
+    final data = await _api.patch<dynamic>(
+      '/conversation-states/system/',
+      body: {'hidden': ?hidden, 'labels': ?labels},
+    );
+    return JsonSafe.parseList(data, SystemStateVisibility.fromJson);
+  }
+
+  /// `GET /conversation-states/distribution/` — how many conversations are
+  /// in each of the organization's own states right now, by state id.
+  Future<Map<int, int>> conversationStateCounts() async {
+    final data = await _api.get<dynamic>(
+      '/conversation-states/distribution/',
+    );
+    return customStateCounts(data);
+  }
+
+  /// `GET /conversation-states/resolve-policy/` — which owning teams may
+  /// finish a conversation.
+  Future<ResolvePolicy> resolvePolicy() async {
+    final data = await _api.get<dynamic>(
+      '/conversation-states/resolve-policy/',
+    );
+    return ResolvePolicy.fromJson(data);
+  }
+
+  /// `PUT /conversation-states/resolve-policy/` with the complete
+  /// `allowed_team_ids` (`team.manage`); an empty list removes the
+  /// restriction.
+  Future<ResolvePolicy> setResolvePolicy(List<int> allowedTeamIds) async {
+    final data = await _api.put<dynamic>(
+      '/conversation-states/resolve-policy/',
+      body: {'allowed_team_ids': [...allowedTeamIds]..sort()},
+    );
+    return ResolvePolicy.fromJson(data);
+  }
+
+  /// `GET /conversation-markers/` — the organization's marker vocabulary,
+  /// its own and every team's; with [includeArchived], archived ones too
+  /// (`include_archived=true`, as the web's settings page sends it).
+  Future<List<ConversationMarker>> markerDefinitions({
+    bool includeArchived = false,
+  }) async {
+    final data = await _api.get<dynamic>(
+      '/conversation-markers/',
+      query: includeArchived ? {'include_archived': 'true'} : null,
+    );
+    return parseMarkers(data);
+  }
+
+  /// `POST /conversation-markers/` — a new marker: the organization's own
+  /// ([teamId] null) or one team's. `team.manage`, and authority over that
+  /// team.
+  Future<ConversationMarker> createMarkerDefinition({
+    required String label,
+    required String color,
+    required int? teamId,
+    required bool isPrimary,
+  }) async {
+    final data = await _api.post<Map<String, dynamic>>(
+      '/conversation-markers/',
+      body: {
+        'label': label,
+        'color': color,
+        'team': teamId,
+        'is_primary': isPrimary,
+      },
+    );
+    return ConversationMarker.fromJson(data);
+  }
+
+  /// `PATCH /conversation-markers/{id}/` — renames, recolours, or makes it
+  /// (or stops it being) its team's main button. Its team stays as it is.
+  Future<ConversationMarker> updateMarkerDefinition(
+    int id, {
+    required String label,
+    required String color,
+    required bool isPrimary,
+  }) async {
+    final data = await _api.patch<Map<String, dynamic>>(
+      '/conversation-markers/$id/',
+      body: {'label': label, 'color': color, 'is_primary': isPrimary},
+    );
+    return ConversationMarker.fromJson(data);
+  }
+
+  /// `DELETE /conversation-markers/{id}/` — archives the marker: the
+  /// conversations wearing it keep it, and their history.
+  Future<void> archiveMarkerDefinition(int id) async {
+    await _api.delete<dynamic>('/conversation-markers/$id/');
+  }
+
+  /// `POST /conversation-markers/{id}/restore/` — offers an archived marker
+  /// again. Refused when another active marker of the same scope has its
+  /// name now.
+  Future<ConversationMarker> restoreMarkerDefinition(int id) async {
+    final data = await _api.post<Map<String, dynamic>>(
+      '/conversation-markers/$id/restore/',
+    );
+    return ConversationMarker.fromJson(data);
+  }
+
+  /// `POST /conversation-states/` — a new state: its [label] (80 characters
+  /// at most), its `#rrggbb` [color] and the built-in status it stands for,
+  /// which cannot be changed later. Organization configuration: the web
+  /// offers it with `team.manage`, and the server decides.
+  Future<ConversationCustomState> createConversationState({
+    required String label,
+    required String color,
+    required String baseStatus,
+  }) async {
+    final data = await _api.post<Map<String, dynamic>>(
+      '/conversation-states/',
+      body: {'label': label, 'color': color, 'base_status': baseStatus},
+    );
+    return ConversationCustomState.fromJson(data);
+  }
+
+  /// `PATCH /conversation-states/{id}/` — renames or recolours a state.
+  /// Only [label] and [color]: its base status is fixed once it exists.
+  Future<ConversationCustomState> updateConversationState(
+    int id, {
+    required String label,
+    required String color,
+  }) async {
+    final data = await _api.patch<Map<String, dynamic>>(
+      '/conversation-states/$id/',
+      body: {'label': label, 'color': color},
+    );
+    return ConversationCustomState.fromJson(data);
+  }
+
+  /// `DELETE /conversation-states/{id}/` — archives the state. Conversations
+  /// already in it keep it, and their history; it is no longer offered.
+  Future<void> archiveConversationState(int id) async {
+    await _api.delete<dynamic>('/conversation-states/$id/');
   }
 
   /// One period for the whole response — the Team workload funnel included

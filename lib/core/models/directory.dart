@@ -25,6 +25,10 @@ class Team {
     this.description = '',
     this.memberIds = const [],
     this.leaderIds = const [],
+    this.members = const [],
+    this.leaders = const [],
+    this.isSystemDefault = false,
+    this.incoming = const [],
   });
 
   final int id;
@@ -39,6 +43,26 @@ class Team {
   /// IDs of members and leaders for pre-filling the team editor sheet.
   final List<int> memberIds;
   final List<int> leaderIds;
+
+  /// The members and leaders as the list sends them (`TeamMember`: id, name,
+  /// initials, avatar) — what a card shows, with no request of its own.
+  final List<EmployeeBrief> members;
+  final List<EmployeeBrief> leaders;
+
+  /// The organization's system-managed default team (`is_system_default`) —
+  /// "Global". Managed by the server: every eligible active employee belongs
+  /// to it (so its [members] are not a roster anyone edits), it cannot be
+  /// archived, and it owns the accounts no team is explicitly responsible
+  /// for. Only an organization in the team-first rollout has one.
+  final bool isSystemDefault;
+
+  /// Every account that routes to this team (`incoming`) — what its card
+  /// lists under "Incoming", as the web's does. The server reads it from the
+  /// same routing overview as `GET /routing/entry-teams/`, so each entry is
+  /// one of those rows; the web shows its `display_name` (or
+  /// `#channel_connection_id`) and whether it `is_live`. Kept in the server's
+  /// order. Empty when the response carries none.
+  final List<ConnectionRouting> incoming;
 
   factory Team.fromJson(Map<String, dynamic> json) {
     List<String> names(String key) => JsonSafe.asObjectList(json[key])
@@ -70,6 +94,13 @@ class Team {
           .toList();
     }
 
+    // Member and leader records, when the list carries them as objects; an
+    // older payload of bare ids yields none (the card then shows only counts).
+    List<EmployeeBrief> people(String key) => [
+      for (final item in JsonSafe.asObjectList(json[key]))
+        if (item is Map) EmployeeBrief.fromJson(JsonSafe.asMap(item)),
+    ];
+
     final members = json['members'];
     return Team(
       id: JsonSafe.asInt(json['id'], fallback: -1),
@@ -84,6 +115,10 @@ class Team {
       description: JsonSafe.asString(json['description']),
       memberIds: ids('member_ids', 'members'),
       leaderIds: ids('leader_ids', 'leaders'),
+      members: people('members'),
+      leaders: people('leaders'),
+      isSystemDefault: JsonSafe.asBool(json['is_system_default']),
+      incoming: JsonSafe.parseList(json['incoming'], ConnectionRouting.fromJson),
     );
   }
 }
@@ -880,3 +915,214 @@ class DirectoryEmployee {
     routingProviders: JsonSafe.asStringList(json['routing_providers']),
   );
 }
+
+/// `POST /teams/{id}/membership-impact/` — what saving a roster would do to
+/// the work the team already owns. Read-only; the server changes nothing.
+///
+/// [teamFirst] is false for an organization outside the team-first rollout,
+/// and every count is then zero: removing somebody from a team does not move
+/// that organization's conversations.
+class TeamMembershipImpact {
+  const TeamMembershipImpact({
+    required this.teamFirst,
+    required this.teamName,
+    this.affectedConversations = 0,
+    this.redistributable = 0,
+    this.stranded = 0,
+    this.teamActiveConversations = 0,
+    this.leavesTeamWithoutEligibleEmployee = false,
+  });
+
+  final bool teamFirst;
+  final String teamName;
+
+  /// Active conversations the team owns that are held by the people being
+  /// removed.
+  final int affectedConversations;
+
+  /// Of those, how many can be redistributed inside the team now.
+  final int redistributable;
+
+  /// Of those, how many stay unassigned in the team — nobody eligible is
+  /// left to take them.
+  final int stranded;
+  final int teamActiveConversations;
+  final bool leavesTeamWithoutEligibleEmployee;
+
+  /// Whether the save needs the administrator's confirmation — the web's
+  /// own test.
+  bool get needsConfirmation =>
+      teamFirst &&
+      (affectedConversations > 0 || leavesTeamWithoutEligibleEmployee);
+
+  factory TeamMembershipImpact.fromJson(Map<String, dynamic> json) =>
+      TeamMembershipImpact(
+        teamFirst: JsonSafe.asBool(json['team_first']),
+        teamName: JsonSafe.asString(json['team_name']),
+        affectedConversations: JsonSafe.asInt(json['affected_conversations']),
+        redistributable: JsonSafe.asInt(json['redistributable']),
+        stranded: JsonSafe.asInt(json['stranded']),
+        teamActiveConversations: JsonSafe.asInt(
+          json['team_active_conversations'],
+        ),
+        leavesTeamWithoutEligibleEmployee: JsonSafe.asBool(
+          json['leaves_team_without_eligible_employee'],
+        ),
+      );
+}
+
+/// The team an incoming account routes to (`EntryTeamRef`), and what kind of
+/// team it is — the system default ("Global") is labelled from
+/// [isSystemDefault], never from its name.
+class EntryTeamRef {
+  const EntryTeamRef({
+    required this.id,
+    required this.name,
+    this.isActive = true,
+    this.isSystemDefault = false,
+  });
+
+  final int id;
+  final String name;
+  final bool isActive;
+  final bool isSystemDefault;
+
+  static EntryTeamRef? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final map = JsonSafe.asMap(json);
+    final id = JsonSafe.asIntOrNull(map['id']);
+    if (id == null) return null;
+    return EntryTeamRef(
+      id: id,
+      name: JsonSafe.asString(map['name']),
+      isActive: map['is_active'] == null
+          ? true
+          : JsonSafe.asBool(map['is_active']),
+      isSystemDefault: JsonSafe.asBool(map['is_system_default']),
+    );
+  }
+}
+
+/// Where an account's entry team comes from — the three states the server
+/// distinguishes, read exactly as the web reads them.
+enum EntryTeamSource {
+  /// `configured` and `explicit`: a rule names this account.
+  explicit,
+
+  /// `configured`, not `explicit`: a provider rule covers the whole channel
+  /// and this account inherits it.
+  inherited,
+
+  /// Not `configured` (`fallback`): nothing maps the account, so the system
+  /// default team owns its conversations at runtime. A gap to fill, not a
+  /// setting — and never filled in by the app.
+  notConfigured,
+}
+
+/// One row of `GET /routing/entry-teams/` (`ConnectionRouting`): an account
+/// and the teams a message arriving on it can be routed to ([teams]) — an
+/// account may feed several; each conversation still belongs to exactly one,
+/// the least-loaded staffed team in the set. Every value is the server's —
+/// the same rows its router reads.
+class ConnectionRouting {
+  const ConnectionRouting({
+    required this.channelConnectionId,
+    required this.provider,
+    required this.displayName,
+    this.status = '',
+    this.isLive = false,
+    this.team,
+    this.scope = '',
+    this.explicit = false,
+    this.fallback = false,
+    this.configured = false,
+    this.reason = '',
+    this.routableEmployeeCount = 0,
+    this.ruleIds = const [],
+    this.teams = const [],
+    this.routableByTeam = const {},
+  });
+
+  final int channelConnectionId;
+  final String provider;
+  final String displayName;
+  final String status;
+  final bool isLive;
+
+  /// The team new conversations on this account enter — null when the
+  /// server names none.
+  final EntryTeamRef? team;
+  final String scope;
+  final bool explicit;
+  final bool fallback;
+  final bool configured;
+
+  /// Why nothing matched, when [fallback].
+  final String reason;
+
+  /// How many people in [team] can be given work. Zero means nobody.
+  final int routableEmployeeCount;
+  final List<int> ruleIds;
+
+  /// Every team that receives this account's new conversations (`teams`):
+  /// the ones set here when [explicit], the channel rule's when inherited,
+  /// the system team standing in when not configured.
+  final List<EntryTeamRef> teams;
+
+  /// How many people can be given work, per team id (`routable_by_team`).
+  /// Only what the server sent: a team missing here is not known to be zero.
+  final Map<int, int> routableByTeam;
+
+  EntryTeamSource get source => !configured
+      ? EntryTeamSource.notConfigured
+      : explicit
+      ? EntryTeamSource.explicit
+      : EntryTeamSource.inherited;
+
+  /// The receiving teams that can be named in `team_ids` — [teams] less the
+  /// system team, which the server stands in with but refuses to be named.
+  /// What a selection starts from, as on the web.
+  Set<int> get selectableTeamIds => {
+    for (final t in teams)
+      if (!t.isSystemDefault) t.id,
+  };
+
+  factory ConnectionRouting.fromJson(Map<String, dynamic> json) =>
+      ConnectionRouting(
+        channelConnectionId: JsonSafe.asInt(
+          json['channel_connection_id'],
+          fallback: -1,
+        ),
+        provider: JsonSafe.asString(json['provider']),
+        displayName: JsonSafe.asString(json['display_name']),
+        status: JsonSafe.asString(json['status']),
+        isLive: JsonSafe.asBool(json['is_live']),
+        team: EntryTeamRef.fromJson(json['team']),
+        scope: JsonSafe.asString(json['scope']),
+        explicit: JsonSafe.asBool(json['explicit']),
+        fallback: JsonSafe.asBool(json['fallback']),
+        configured: JsonSafe.asBool(json['configured']),
+        reason: JsonSafe.asString(json['reason']),
+        routableEmployeeCount: JsonSafe.asInt(
+          json['routable_employee_count'],
+        ),
+        ruleIds: [
+          for (final id in JsonSafe.asObjectList(json['rule_ids']))
+            ?JsonSafe.asIntOrNull(id),
+        ],
+        // A response from before accounts could feed several teams carries
+        // only `team`: that one team is then the whole set.
+        teams: json.containsKey('teams')
+            ? [
+                for (final item in JsonSafe.asObjectList(json['teams']))
+                  ?EntryTeamRef.fromJson(item),
+              ]
+            : [?EntryTeamRef.fromJson(json['team'])],
+        routableByTeam: {
+          for (final entry in JsonSafe.asMap(json['routable_by_team']).entries)
+            // Left out when the key is not a team id or the count no number.
+            ?int.tryParse(entry.key): ?JsonSafe.asIntOrNull(entry.value),
+        },
+      );
+}
+

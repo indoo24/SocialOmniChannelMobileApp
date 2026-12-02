@@ -13,6 +13,8 @@
 /// * a 401, or a 403 with error.code "not_authenticated", means the session
 ///   lapsed → surfaced as [SessionExpiredException] so the app can return to
 ///   login rather than showing a generic error
+/// * every request names the app install it came from, the way the web names
+///   its browser → [ClientInstallInterceptor]
 library;
 
 import 'dart:async';
@@ -26,6 +28,7 @@ import '../config/environment.dart';
 import '../logging/app_log.dart';
 import '../session/session_epoch.dart';
 import 'api_exception.dart';
+import 'send_diagnostics.dart';
 
 /// `RequestOptions.extra` key holding the [SessionEpoch] value a request was
 /// sent under — stamped by [EpochCookieManager] in the same step that attaches
@@ -68,11 +71,20 @@ class ApiClient {
   static const _csrfHeaderName = 'X-CSRFToken';
   static const _sessionCookieName = 'scenario_session';
 
+  /// The header naming the app install a request came from. See
+  /// [ClientInstallInterceptor].
+  static const clientInstallHeader = 'X-Client-Install';
+
+  /// [installId] is this installation's identifier — the one the device is
+  /// registered under (`SecureStore.deviceId`). Without it, requests carry no
+  /// install header.
   static ApiClient create({
     required CookieJar cookieJar,
     Environment? environment,
     SessionEpoch? sessionEpoch,
     void Function(int? epoch)? onSessionExpired,
+    Future<String> Function()? installId,
+    SendDiagnostics? sendDiagnostics,
   }) {
     final env = environment ?? Environment.current;
     final dio = Dio(
@@ -104,10 +116,17 @@ class ApiClient {
       ),
     );
 
+    if (installId != null) {
+      dio.interceptors.add(ClientInstallInterceptor(installId));
+    }
     dio.interceptors.add(
       EpochCookieManager(cookieJar, sessionEpoch ?? SessionEpoch()),
     );
     dio.interceptors.add(_CsrfInterceptor(cookieJar, env));
+    // Last, so it sees each request exactly as it leaves. TEMPORARY.
+    if (sendDiagnostics != null) {
+      dio.interceptors.add(sendDiagnostics..attach(dio));
+    }
 
     return ApiClient(
       dio: dio,
@@ -546,6 +565,52 @@ class EpochCookieManager extends CookieManager {
       return;
     }
     await super.saveCookies(response);
+  }
+}
+
+/// Names the app install every request comes from, in
+/// [ApiClient.clientInstallHeader].
+///
+/// The web client does the same for its browser: its fetch wrapper sends a
+/// random id it keeps in `localStorage` (`scenario.client-install-id`) as
+/// `X-Client-Install` on every request. The backend's send audit
+/// (`GET …/messages/{id}/send-audit/`) is the record of "which browser profile
+/// or app install" sent a message, shown as a 12-character fingerprint —
+/// `browser_fingerprint` ("Browser ID") for the web, `device_fingerprint`
+/// ("Device ID") for the app, which read "Unknown" while this app sent no
+/// install id. The header is the web client's contract with the backend; the
+/// API schema does not list request headers.
+///
+/// The value is the installation id the device is registered under
+/// (`device_identifier` of `/devices/register/`): one random id per install,
+/// never a hardware id, the same across launches, logins and push-token
+/// rotations. It is sent on every request, as the web does, because the
+/// backend records it on whichever request sends or retries a message.
+///
+/// Reading it can fail (a keystore that is unavailable for a moment); a
+/// request is never held back or failed for want of it — it simply goes out
+/// without the header, and the next request tries again.
+class ClientInstallInterceptor extends Interceptor {
+  ClientInstallInterceptor(this._installId);
+
+  final Future<String> Function() _installId;
+
+  @override
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    try {
+      final id = await _installId();
+      if (id.isNotEmpty) options.headers[ApiClient.clientInstallHeader] = id;
+    } catch (error) {
+      AppLog.debug(
+        'ApiClient',
+        'install id unavailable, request sent without it: '
+            '${error.runtimeType}',
+      );
+    }
+    handler.next(options);
   }
 }
 

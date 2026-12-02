@@ -83,7 +83,16 @@ class ConversationCountsController extends AsyncNotifier<Map<String, int>> {
   @override
   FutureOr<Map<String, int>> build() {
     // Another employee's numbers are never shown, not even for a moment.
-    final employeeId = ref.watch(currentEmployeeProvider.select((e) => e?.id));
+    //
+    // Read, not watched — like the inbox filters and the account list. The
+    // auth controller ends a session by invalidating this provider
+    // (`clearSessionScopedState`, both sign-out paths), and a provider that
+    // depends on the auth controller cannot be invalidated by it: Riverpod
+    // refuses that as a circular dependency, and the rest of the cleanup
+    // after it would not run. Nothing is lost by reading: that invalidation
+    // is what rebuilds this provider for whoever signs in next, and this
+    // check then starts them on an empty cache.
+    final employeeId = ref.read(currentEmployeeProvider)?.id;
     if (employeeId != _employeeId) {
       _cache.clear();
       _employeeId = employeeId;

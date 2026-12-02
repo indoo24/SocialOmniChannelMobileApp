@@ -2240,24 +2240,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teamResponsibilitiesDescription =>
-      'Which channels this team is offered new conversations from. This decides who is offered work first — it never changes who can see a conversation.';
+      'Choose which channels or accounts this team should receive new conversations from.';
 
   @override
-  String get teamResponsibilityNone => 'None';
-
-  @override
-  String get teamResponsibilityAll => 'All accounts';
-
-  @override
-  String get teamResponsibilitySelected => 'Selected accounts';
+  String get teamResponsibilityNone => 'No responsibility';
 
   @override
   String get teamResponsibilitiesLoadFailedMessage =>
-      'Couldn\'t load current responsibilities.';
-
-  @override
-  String get teamResponsibilityNoChannelsMessage =>
-      'No connected accounts for this channel yet.';
+      'Couldn\'t load this team\'s channel responsibilities, so they can\'t be changed right now. Your other changes still save.';
 
   @override
   String get deactivateTeamConfirmTitle => 'Deactivate team?';
@@ -5667,4 +5657,1076 @@ class AppLocalizationsEn extends AppLocalizations {
   String teamWorkloadPeriod(String period) {
     return 'Period: $period';
   }
+
+  @override
+  String get transferTeamAction => 'Transfer to team';
+
+  @override
+  String get transferTeamTitle => 'Transfer conversation to another team';
+
+  @override
+  String get transferTeamBody =>
+      'Responsibility moves to the receiving team: the current assignee is released, and the conversation is assigned inside that team automatically.';
+
+  @override
+  String get transferTeamField => 'Team';
+
+  @override
+  String get transferTeamPlaceholder => 'Choose a team';
+
+  @override
+  String transferTeamUnstaffed(String name) {
+    return '$name · no members';
+  }
+
+  @override
+  String get transferTeamNote => 'Note (optional)';
+
+  @override
+  String get transferTeamNoteHint => 'What the receiving team needs to know';
+
+  @override
+  String get transferTeamSubmit => 'Transfer';
+
+  @override
+  String transferTeamDone(String team) {
+    return 'Transferred to $team';
+  }
+
+  @override
+  String get transferTeamNoTeams =>
+      'There is no other active team to transfer to.';
+
+  @override
+  String get transferTeamLoadFailed => 'Couldn\'t load the teams.';
+
+  @override
+  String transferTeamCurrent(String team) {
+    return 'Current team: $team';
+  }
+
+  @override
+  String get transferTeamNoCurrent => 'No team yet';
+
+  @override
+  String conversationTeamSemantics(String team) {
+    return 'Team: $team';
+  }
+
+  @override
+  String get historyTeamTransferred => 'Transferred to another team';
+
+  @override
+  String get teamLeadersLabel => 'Leaders';
+
+  @override
+  String get deactivateTeamAction => 'Deactivate team';
+
+  @override
+  String get reactivateTeamAction => 'Reactivate team';
+
+  @override
+  String teamReactivatedSnackbar(String name) {
+    return '$name reactivated';
+  }
+
+  @override
+  String teamMoreMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more members',
+      one: 'and 1 more member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamFormRoutingNote =>
+      'Teams organise people and set what a team leader can see. A team\'s channel responsibilities decide which new conversations it is offered first; they never change who can see a conversation.';
+
+  @override
+  String get teamFormInfoSection => 'Team details';
+
+  @override
+  String get teamFormNamePlaceholder => 'Arabic Customer Service';
+
+  @override
+  String get teamFormDescriptionPlaceholder => 'What this team handles';
+
+  @override
+  String get teamFormLanguageHelper => 'Language code, e.g. ar or en';
+
+  @override
+  String get teamFormColorPickerTitle => 'Team colour';
+
+  @override
+  String get teamFormColorHexLabel => 'Hex code';
+
+  @override
+  String get teamFormColorInvalid =>
+      'Enter a colour as # followed by six hex digits.';
+
+  @override
+  String teamFormColorSwatch(String hex) {
+    return 'Colour $hex';
+  }
+
+  @override
+  String get teamFormColorApply => 'Use colour';
+
+  @override
+  String teamFormMembersSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+      zero: 'None selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String teamFormLeadersSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count leaders',
+      one: '1 leader',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamFormMembersHint =>
+      'Tick the people in this team. Tap Leader to make someone a team leader.';
+
+  @override
+  String get teamFormLeaderToggle => 'Leader';
+
+  @override
+  String teamFormMakeLeader(String name) {
+    return 'Make $name a leader';
+  }
+
+  @override
+  String teamFormRemoveLeader(String name) {
+    return 'Remove $name as leader';
+  }
+
+  @override
+  String get teamFormSearchPeople => 'Search people';
+
+  @override
+  String teamFormNoPersonMatch(String query) {
+    return 'No one matches “$query”.';
+  }
+
+  @override
+  String get teamFormNoEmployees => 'No active employees yet.';
+
+  @override
+  String get teamFormCreateAction => 'Create team';
+
+  @override
+  String get teamFormSaveChangesAction => 'Save changes';
+
+  @override
+  String get teamFormFixFields => 'Please fix the highlighted fields.';
+
+  @override
+  String get teamResponsibilityNotVisibility =>
+      'This only decides who is offered new conversations first. It does not change who can see conversations.';
+
+  @override
+  String teamResponsibilityAllOf(String accounts) {
+    return 'All $accounts';
+  }
+
+  @override
+  String teamResponsibilitySelectedOf(String accounts) {
+    return 'Selected $accounts';
+  }
+
+  @override
+  String teamResponsibilitySelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts selected',
+      one: '1 account selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamAccountsWhatsapp => 'WhatsApp numbers';
+
+  @override
+  String get teamAccountsFacebook => 'Facebook Pages';
+
+  @override
+  String get teamAccountsInstagram => 'Instagram accounts';
+
+  @override
+  String get teamAccountsTiktok => 'TikTok accounts';
+
+  @override
+  String get teamResponsibilityIncludesFuture =>
+      'Includes accounts connected later.';
+
+  @override
+  String get teamResponsibilityModeLabel => 'Mode';
+
+  @override
+  String get teamResponsibilityFlexible => 'Flexible';
+
+  @override
+  String get teamResponsibilityStrict => 'Strict';
+
+  @override
+  String get teamResponsibilityFlexibleHint =>
+      'The people named here are offered the conversation first. If none of them can take it, your routing settings decide who else may.';
+
+  @override
+  String get teamResponsibilityStrictHint =>
+      'Work on this account never leaves the people named here. If none of them can take a conversation it stays unassigned.';
+
+  @override
+  String teamResponsibilityNoAccounts(String accounts) {
+    return 'No $accounts connected yet.';
+  }
+
+  @override
+  String get teamResponsibilitySearchAccounts => 'Search accounts';
+
+  @override
+  String teamResponsibilityNoAccountMatch(String query) {
+    return 'No account matches “$query”.';
+  }
+
+  @override
+  String get teamResponsibilityNotConnected => 'Not connected';
+
+  @override
+  String teamResponsibilityChooseAccount(String provider) {
+    return 'Choose at least one account for $provider, or pick another option.';
+  }
+
+  @override
+  String teamResponsibilityRedundantRules(String providers) {
+    return 'This team also has rules for individual $providers accounts that “All accounts” already covers. Saving a change to its responsibilities removes them.';
+  }
+
+  @override
+  String get teamResponsibilityAccountsLoadFailed =>
+      'Couldn\'t load the connected accounts.';
+
+  @override
+  String get aiSuggestAction => 'AI Suggest';
+
+  @override
+  String get aiSuggestGenerating => 'Generating suggestion…';
+
+  @override
+  String get aiSuggestFailed => 'Couldn\'t create a suggestion';
+
+  @override
+  String get aiSuggestRegenerate => 'Regenerate';
+
+  @override
+  String get aiSuggestNotSentHint => 'Nothing is sent until you press Send.';
+
+  @override
+  String get aiSuggestStale =>
+      'The conversation has moved on — regenerate the suggestion';
+
+  @override
+  String get aiSuggestReady => 'A suggestion is ready.';
+
+  @override
+  String get aiSuggestUse => 'Use reply';
+
+  @override
+  String get aiSuggestUnavailable =>
+      'AI suggestions aren\'t available for this conversation.';
+
+  @override
+  String get aiSuggestEmpty =>
+      'The AI didn\'t return a usable reply. Your text is unchanged.';
+
+  @override
+  String get aiSuggestNotInKb => 'No reliable answer in the knowledge base';
+
+  @override
+  String get aiSuggestNotInKbHint =>
+      'Nothing here answers this. Write the reply yourself, or add the knowledge so next time it can.';
+
+  @override
+  String get aiSuggestAttachmentNeeded =>
+      'AI suggestion unavailable — this message needs an attachment reviewed';
+
+  @override
+  String get aiSuggestNoCustomerMessage => 'Nothing to reply to yet';
+
+  @override
+  String get aiSuggestNoKnowledgeBase =>
+      'No knowledge base has been set up yet';
+
+  @override
+  String get aiSuggestConflict =>
+      'Conflicting information in the knowledge base';
+
+  @override
+  String get aiSuggestConflictHint =>
+      'Two or more sources would answer this differently. Nothing is suggested until one of them is corrected.';
+
+  @override
+  String aiSuggestConflictSources(String sources) {
+    return 'Sources that disagree: $sources';
+  }
+
+  @override
+  String get aiSuggestReplaceTitle => 'Replace what you have written?';
+
+  @override
+  String get aiSuggestReplaceBody =>
+      'Your reply box already has text. Replace it with the suggestion, or add the suggestion below it.';
+
+  @override
+  String get aiSuggestKeepMine => 'Keep mine';
+
+  @override
+  String get aiSuggestAddBelow => 'Add below';
+
+  @override
+  String get aiSuggestReplace => 'Replace';
+
+  @override
+  String get aiSuggestDiscard => 'Discard';
+
+  @override
+  String get aiSuggestHeading => 'AI suggestion';
+
+  @override
+  String conversationHeaderPhoneSemantics(String phone) {
+    return 'Phone $phone';
+  }
+
+  @override
+  String conversationHeaderChannelSemantics(String channel) {
+    return 'Channel: $channel';
+  }
+
+  @override
+  String conversationHeaderAccountSemantics(String account) {
+    return 'Account: $account';
+  }
+
+  @override
+  String get teamAssignTitle => 'Assignment';
+
+  @override
+  String get teamAssignBody =>
+      'A conversation belongs to a team. The employee is whoever is working it inside that team.';
+
+  @override
+  String get teamAssignTeamLabel => 'Team';
+
+  @override
+  String get teamAssignTeamPlaceholder => 'Choose a team';
+
+  @override
+  String teamAssignSystemTeamOption(String team) {
+    return '$team — all employees';
+  }
+
+  @override
+  String get teamAssignNoTeams => 'No active teams yet.';
+
+  @override
+  String get teamAssignLoadFailed => 'Couldn\'t load the teams.';
+
+  @override
+  String get teamAssignTeamChangeNote =>
+      'Changing the team releases the current employee and their claim.';
+
+  @override
+  String get teamAssignWho => 'Employee';
+
+  @override
+  String get teamAssignEmployeePlaceholder => 'Choose an employee';
+
+  @override
+  String teamAssignEmptyTeam(String team) {
+    return '$team has nobody who can be assigned work yet.';
+  }
+
+  @override
+  String get teamAssignModeEmployee => 'Assign to a specific employee';
+
+  @override
+  String get teamAssignModeAuto =>
+      'Auto assign — let routing choose inside this team';
+
+  @override
+  String get teamAssignModeUnassigned => 'Leave unassigned';
+
+  @override
+  String get teamAssignUnassignedHint =>
+      'The team keeps the conversation. Unassigning an employee does not remove it from the team.';
+
+  @override
+  String get teamAssignNote => 'Note (optional)';
+
+  @override
+  String get teamAssignSubmit => 'Save assignment';
+
+  @override
+  String get teamAssignFailed => 'Could not change the assignment.';
+
+  @override
+  String get teamAssignChooseTeam => 'Choose a team first.';
+
+  @override
+  String get teamAssignChooseEmployee =>
+      'Choose an employee, or pick auto assign.';
+
+  @override
+  String get teamAssignChange => 'Change assignment';
+
+  @override
+  String teamAssignResultAssigned(String team, String name) {
+    return 'Assignment saved — $team, $name';
+  }
+
+  @override
+  String teamAssignResultUnassigned(String team) {
+    return 'Assignment saved — $team, unassigned';
+  }
+
+  @override
+  String get unassignEmployeeAction => 'Unassign employee';
+
+  @override
+  String unassignEmployeeStays(String team) {
+    return 'Stays with $team';
+  }
+
+  @override
+  String unassignEmployeeDone(String team) {
+    return 'Unassigned — the conversation stays with $team';
+  }
+
+  @override
+  String teamUnassignedBadge(String team) {
+    return '$team · Unassigned';
+  }
+
+  @override
+  String get conversationHeaderUnassigned => 'Unassigned';
+
+  @override
+  String get conversationHeaderNoTeam => 'No team';
+
+  @override
+  String transferTeamDoneAssigned(String team, String name) {
+    return 'Transferred to $team — assigned to $name';
+  }
+
+  @override
+  String transferTeamDoneUnassigned(String team) {
+    return 'Transferred to $team — waiting for someone in the team';
+  }
+
+  @override
+  String get systemTeamBadge => 'System';
+
+  @override
+  String get systemTeamMembers => 'All eligible employees';
+
+  @override
+  String get systemTeamNote =>
+      'Managed automatically. Every eligible employee belongs to it, and it owns the accounts no team is explicitly responsible for.';
+
+  @override
+  String get teamImpactTitle => 'This will reassign work';
+
+  @override
+  String teamImpactAffected(int count, String team) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count active conversations in $team are assigned to the people being removed.',
+      one:
+          '1 active conversation in $team is assigned to the people being removed.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String teamImpactRedistribute(int count) {
+    return '$count can be redistributed now.';
+  }
+
+  @override
+  String teamImpactStranded(int count, String team) {
+    return '$count will remain unassigned in $team because no eligible replacement exists.';
+  }
+
+  @override
+  String teamImpactUnstaffed(String team, int count) {
+    return 'This change leaves $team with no employee who can be assigned work. Its $count active conversations stay with the team, unassigned.';
+  }
+
+  @override
+  String teamImpactStays(String team) {
+    return 'The conversations stay with $team. They never follow an employee to another team.';
+  }
+
+  @override
+  String get teamImpactConfirm => 'Save and redistribute';
+
+  @override
+  String get markersSectionTitle => 'Markers';
+
+  @override
+  String get markersSectionHint =>
+      'These label the conversation for a team\'s workflow. They do not change the conversation\'s status.';
+
+  @override
+  String get markersEveryone => 'Everyone';
+
+  @override
+  String get markersAdd => 'Add marker';
+
+  @override
+  String get markersPickerTitle => 'Add a marker';
+
+  @override
+  String get markersPickerEmpty => 'No markers available to you yet.';
+
+  @override
+  String get markersApplied => 'Marker applied.';
+
+  @override
+  String get markersRemoved => 'Marker removed.';
+
+  @override
+  String markersRemoveOne(String label) {
+    return 'Remove $label';
+  }
+
+  @override
+  String get markersArchived => 'Archived marker';
+
+  @override
+  String get markersFailed => 'Could not update the marker.';
+
+  @override
+  String get markersForbidden =>
+      'You don\'t have permission to change markers.';
+
+  @override
+  String get markersLoadFailed => 'Couldn\'t load the markers.';
+
+  @override
+  String markerChipSemantics(String label) {
+    return 'Marker: $label';
+  }
+
+  @override
+  String primaryMarkerApplied(String label) {
+    return '$label — applied';
+  }
+
+  @override
+  String primaryMarkerNotApplied(String label) {
+    return '$label — not applied';
+  }
+
+  @override
+  String markerHistoryApplied(String label) {
+    return 'Marker applied: “$label”';
+  }
+
+  @override
+  String markerHistoryRemoved(String label) {
+    return 'Marker removed: “$label”';
+  }
+
+  @override
+  String get confirmSaleActionHint =>
+      'Records the customer\'s purchase. It does not change the conversation\'s status.';
+
+  @override
+  String get entryTeamsTitle => 'Incoming routing';
+
+  @override
+  String get entryTeamsBody =>
+      'Where a message arriving on each account is sent. An account can feed several teams; each conversation still belongs to one.';
+
+  @override
+  String get entryTeamsNewOnly =>
+      'This changes where new conversations enter. Conversations that already exist keep their team.';
+
+  @override
+  String get entryTeamsLive => 'Live';
+
+  @override
+  String get entryTeamsNotLive => 'Not live';
+
+  @override
+  String get entryTeamsNotConfigured => 'Not configured';
+
+  @override
+  String entryTeamsNotConfiguredHint(String team) {
+    return 'Nothing routes this account. Its conversations go to $team until you choose one.';
+  }
+
+  @override
+  String entryTeamsNotConfiguredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts are not configured',
+      one: '1 account is not configured',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entryTeamsInherited => 'From the channel rule';
+
+  @override
+  String get entryTeamsExplicit => 'Set here';
+
+  @override
+  String get entryTeamsInheritHint =>
+      'Follows the channel\'s rule, or the system team when no rule covers it.';
+
+  @override
+  String get entryTeamsSaved => 'Entry team updated';
+
+  @override
+  String get entryTeamsSaveFailed => 'Could not change the entry team.';
+
+  @override
+  String get entryTeamsNoConnections => 'No connected accounts yet.';
+
+  @override
+  String get entryTeamsLoadFailed => 'Could not load the incoming routing.';
+
+  @override
+  String get entryTeamsRoutableNone =>
+      'Nobody can be assigned work in this team';
+
+  @override
+  String get entryTeamsSystemTeamNote =>
+      'System team — every eligible employee';
+
+  @override
+  String get entryTeamsNotAvailable =>
+      'Incoming routing isn\'t available for your account.';
+
+  @override
+  String get entryTeamsForbidden =>
+      'You don\'t have permission to change incoming routing.';
+
+  @override
+  String get teamIncomingLabel => 'Incoming';
+
+  @override
+  String teamIncomingAccountSemantics(String channel, String account) {
+    return '$channel account: $account';
+  }
+
+  @override
+  String teamIncomingMoreSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more accounts',
+      one: '1 more account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entryTeamsReceivingTeams => 'Receiving teams';
+
+  @override
+  String entryTeamsTeamCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count teams',
+      one: '1 team',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String entryTeamsPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count teams will receive new conversations',
+      one: '1 team will receive new conversations',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get entryTeamsInheritedCaption =>
+      'Chosen by the channel\'s rule. Pick teams here to set this account\'s own.';
+
+  @override
+  String entryTeamsInheritedChip(String team) {
+    return '$team — from the channel rule';
+  }
+
+  @override
+  String entryTeamsSelectedChip(String team) {
+    return '$team — receives new conversations';
+  }
+
+  @override
+  String get customStatesSection => 'Custom states';
+
+  @override
+  String get customStateCreateAction => 'Create custom state';
+
+  @override
+  String get customStateCreateTitle => 'New conversation state';
+
+  @override
+  String get customStateCreateBody =>
+      'A word your team uses for this kind of conversation.';
+
+  @override
+  String get customStateName => 'Name';
+
+  @override
+  String get customStateNameRequired => 'Give the state a name.';
+
+  @override
+  String get customStateBaseStatus => 'Behaves as';
+
+  @override
+  String get customStateBaseStatusHint =>
+      'The built-in status this state stands for. It decides what the system does — SLAs, inbox counts, routing — and cannot be changed afterwards.';
+
+  @override
+  String get customStateColor => 'Colour';
+
+  @override
+  String customStateColorOption(String color) {
+    return 'Colour $color';
+  }
+
+  @override
+  String get customStatePreview => 'Preview';
+
+  @override
+  String get customStatePreviewPlaceholder => 'Your state';
+
+  @override
+  String get customStateCreate => 'Create and apply';
+
+  @override
+  String get customStateCreating => 'Creating…';
+
+  @override
+  String get customStateCreateFailed => 'The state could not be created.';
+
+  @override
+  String get customStateManage => 'Manage';
+
+  @override
+  String get customStateManageTitle => 'Conversation states';
+
+  @override
+  String get customStateManageBody =>
+      'Your own words for where a conversation stands. Each one sits over a built-in status, which is what the rest of the system keeps reading.';
+
+  @override
+  String get customStatesEmpty => 'No custom states yet.';
+
+  @override
+  String get customStateEditTitle => 'Edit state';
+
+  @override
+  String get customStateEditAction => 'Edit';
+
+  @override
+  String get customStateSaved => 'Saved.';
+
+  @override
+  String get customStateUpdateFailed => 'That change could not be saved.';
+
+  @override
+  String get customStateArchive => 'Archive';
+
+  @override
+  String customStateArchiveTitle(String label) {
+    return 'Archive “$label”?';
+  }
+
+  @override
+  String get customStateArchiveExplained =>
+      'Archiving keeps the state on the conversations already in it and stops it being offered for new ones.';
+
+  @override
+  String get customStateArchived => 'State archived.';
+
+  @override
+  String customStateInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conversations',
+      one: '1 conversation',
+      zero: 'Not in use',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get customStatesLoadFailed => 'Couldn\'t load the custom states.';
+
+  @override
+  String get customStateForbidden =>
+      'You don\'t have permission to manage conversation states.';
+
+  @override
+  String get customersSearchHint => 'Search customers by name or phone';
+
+  @override
+  String get customersSearchClear => 'Clear search';
+
+  @override
+  String get lifecycleUnknown => 'Unknown';
+
+  @override
+  String get lifecycleNewCustomer => 'New customer';
+
+  @override
+  String get lifecycleProspect => 'Prospect';
+
+  @override
+  String get lifecycleExistingCustomer => 'Existing customer';
+
+  @override
+  String get lifecycleRepeatBuyer => 'Repeat buyer';
+
+  @override
+  String get customerQuickCopy => 'Copy number';
+
+  @override
+  String get customerQuickEdit => 'Edit';
+
+  @override
+  String get customerSectionBasic => 'Basic information';
+
+  @override
+  String get customerSectionChannels => 'Channels';
+
+  @override
+  String get customerSectionInsights => 'Customer insights';
+
+  @override
+  String get customerSectionPurchases => 'Purchases & orders';
+
+  @override
+  String get customerSectionConversations => 'Conversations';
+
+  @override
+  String get customerNoContactDetails => 'No contact details yet.';
+
+  @override
+  String get moreTabTeamMarkers => 'Team markers';
+
+  @override
+  String get statesLifecycleNote =>
+      'These change the conversation\'s actual status — whether it is open, waiting or finished.';
+
+  @override
+  String get statesSystemSection => 'Built-in states';
+
+  @override
+  String get statesCustomSection => 'Your states';
+
+  @override
+  String get statesAddState => 'Add state';
+
+  @override
+  String get statesShowArchived => 'Show archived';
+
+  @override
+  String get statesHideArchived => 'Hide archived';
+
+  @override
+  String get statesHide => 'Hide';
+
+  @override
+  String get statesShow => 'Show';
+
+  @override
+  String get statesHidden => 'Hidden';
+
+  @override
+  String get statesRename => 'Rename';
+
+  @override
+  String statesRenameTitle(String name) {
+    return 'Rename “$name”';
+  }
+
+  @override
+  String statesDefaultName(String name) {
+    return 'Default: $name';
+  }
+
+  @override
+  String get statesRestoreDefaultName => 'Restore default name';
+
+  @override
+  String get statesSystemExplained =>
+      'Hiding a built-in state removes it from the status menus. It keeps working everywhere else — conversations already in it keep it, automations still use it, and reports still count it. One way to finish a conversation and one way to reopen one must stay visible.';
+
+  @override
+  String get statesRenameExplained =>
+      'Renaming a built-in state changes only the word your team reads. The conversation keeps the same underlying status, so SLAs, routing, filters and reports are unaffected, and other organizations keep their own names.';
+
+  @override
+  String get statesRestore => 'Restore';
+
+  @override
+  String get statesArchived => 'Archived';
+
+  @override
+  String get statesEmpty =>
+      'No custom states yet. Create one from a conversation\'s status menu, or here.';
+
+  @override
+  String get statesCreate => 'Create';
+
+  @override
+  String get statesResolveSection => 'Who may resolve';
+
+  @override
+  String get statesResolveBody =>
+      'By default anyone who can change a status may finish a conversation. Choose teams to allow it only for conversations those teams own — it is always the owning team, never the team of whoever is working on it.';
+
+  @override
+  String get statesResolveNoRestriction => 'No restriction';
+
+  @override
+  String get statesResolveNoRestrictionBody =>
+      'Every team may finish a conversation, subject to the usual role permissions.';
+
+  @override
+  String get statesResolveRestrictedBody =>
+      'Only conversations owned by the selected teams can be resolved or closed. Reopening is never restricted, and conversations with no owning team are unaffected.';
+
+  @override
+  String get statesResolveGlobalTeam => 'Global';
+
+  @override
+  String get statesResolveArchivedTeam => 'Archived';
+
+  @override
+  String get statesResolveClear => 'Remove restriction';
+
+  @override
+  String get markersShowArchived => 'Show archived';
+
+  @override
+  String get markersHideArchived => 'Hide archived';
+
+  @override
+  String get markersArchivedNote =>
+      'Archived markers stay on the conversations wearing them and stay in the history. They are not offered for new conversations, and the name is free to use again.';
+
+  @override
+  String get markersEmpty => 'No markers yet.';
+
+  @override
+  String get markersEmptyHint =>
+      'Add one to let a team classify the conversations it works on.';
+
+  @override
+  String get markersPrimaryBadge => 'Main button';
+
+  @override
+  String markersInUse(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conversations',
+      one: '1 conversation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markersInUseNone => 'Not used yet';
+
+  @override
+  String get markersCreateTitle => 'New marker';
+
+  @override
+  String get markersCreateBody =>
+      'A word one of your teams uses to classify a conversation.';
+
+  @override
+  String get markersEditTitle => 'Edit marker';
+
+  @override
+  String get markersNamePlaceholder => 'Sale completed';
+
+  @override
+  String get markersNameRequired => 'Give the marker a name.';
+
+  @override
+  String get markersScopeLabel => 'Who uses it';
+
+  @override
+  String get markersScopeTeam => 'One team';
+
+  @override
+  String get markersTeamRequired => 'Choose a team.';
+
+  @override
+  String get markersTeamPlaceholder => 'Select a team';
+
+  @override
+  String get markersPrimaryLabel =>
+      'Show as the main conversation button for this team';
+
+  @override
+  String get markersPrimaryLabelGlobal =>
+      'Use as the default conversation button';
+
+  @override
+  String get markersPrimaryHint =>
+      'One per team. Choosing a new one replaces the current main button for that team.';
+
+  @override
+  String get markersCreated => 'Marker added.';
+
+  @override
+  String get markersUpdated => 'Marker saved.';
+
+  @override
+  String get markersArchivedToast => 'Marker archived.';
+
+  @override
+  String get markersRestoredToast => 'Marker restored.';
+
+  @override
+  String get markersNoTeamsForScope => 'No active teams yet.';
 }

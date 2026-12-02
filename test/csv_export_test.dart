@@ -455,10 +455,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Open search, type, submit — matching the existing search-field flow.
-      await tester.tap(find.byIcon(Icons.search));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'sara');
+      // Type into the search bar and submit — the existing search flow.
+      await tester.enterText(
+        find.byKey(const ValueKey('customerSearchField')),
+        'sara',
+      );
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await tester.pumpAndSettle();
       requests.clear();

@@ -4049,38 +4049,20 @@ abstract class AppLocalizations {
   /// Explanation text below the team responsibilities section
   ///
   /// In en, this message translates to:
-  /// **'Which channels this team is offered new conversations from. This decides who is offered work first — it never changes who can see a conversation.'**
+  /// **'Choose which channels or accounts this team should receive new conversations from.'**
   String get teamResponsibilitiesDescription;
 
   /// No description provided for @teamResponsibilityNone.
   ///
   /// In en, this message translates to:
-  /// **'None'**
+  /// **'No responsibility'**
   String get teamResponsibilityNone;
-
-  /// No description provided for @teamResponsibilityAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All accounts'**
-  String get teamResponsibilityAll;
-
-  /// No description provided for @teamResponsibilitySelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected accounts'**
-  String get teamResponsibilitySelected;
 
   /// No description provided for @teamResponsibilitiesLoadFailedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load current responsibilities.'**
+  /// **'Couldn\'t load this team\'s channel responsibilities, so they can\'t be changed right now. Your other changes still save.'**
   String get teamResponsibilitiesLoadFailedMessage;
-
-  /// No description provided for @teamResponsibilityNoChannelsMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'No connected accounts for this channel yet.'**
-  String get teamResponsibilityNoChannelsMessage;
 
   /// No description provided for @deactivateTeamConfirmTitle.
   ///
@@ -9785,6 +9767,1674 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Period: {period}'**
   String teamWorkloadPeriod(String period);
+
+  /// No description provided for @transferTeamAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to team'**
+  String get transferTeamAction;
+
+  /// No description provided for @transferTeamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer conversation to another team'**
+  String get transferTeamTitle;
+
+  /// No description provided for @transferTeamBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsibility moves to the receiving team: the current assignee is released, and the conversation is assigned inside that team automatically.'**
+  String get transferTeamBody;
+
+  /// No description provided for @transferTeamField.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get transferTeamField;
+
+  /// No description provided for @transferTeamPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a team'**
+  String get transferTeamPlaceholder;
+
+  /// No description provided for @transferTeamUnstaffed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · no members'**
+  String transferTeamUnstaffed(String name);
+
+  /// No description provided for @transferTeamNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get transferTeamNote;
+
+  /// No description provided for @transferTeamNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What the receiving team needs to know'**
+  String get transferTeamNoteHint;
+
+  /// No description provided for @transferTeamSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get transferTeamSubmit;
+
+  /// No description provided for @transferTeamDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred to {team}'**
+  String transferTeamDone(String team);
+
+  /// No description provided for @transferTeamNoTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no other active team to transfer to.'**
+  String get transferTeamNoTeams;
+
+  /// No description provided for @transferTeamLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the teams.'**
+  String get transferTeamLoadFailed;
+
+  /// No description provided for @transferTeamCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current team: {team}'**
+  String transferTeamCurrent(String team);
+
+  /// No description provided for @transferTeamNoCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'No team yet'**
+  String get transferTeamNoCurrent;
+
+  /// No description provided for @conversationTeamSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Team: {team}'**
+  String conversationTeamSemantics(String team);
+
+  /// No description provided for @historyTeamTransferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred to another team'**
+  String get historyTeamTransferred;
+
+  /// No description provided for @teamLeadersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaders'**
+  String get teamLeadersLabel;
+
+  /// No description provided for @deactivateTeamAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate team'**
+  String get deactivateTeamAction;
+
+  /// No description provided for @reactivateTeamAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate team'**
+  String get reactivateTeamAction;
+
+  /// No description provided for @teamReactivatedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} reactivated'**
+  String teamReactivatedSnackbar(String name);
+
+  /// No description provided for @teamMoreMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{and 1 more member} other{and {count} more members}}'**
+  String teamMoreMembers(int count);
+
+  /// No description provided for @teamFormRoutingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams organise people and set what a team leader can see. A team\'s channel responsibilities decide which new conversations it is offered first; they never change who can see a conversation.'**
+  String get teamFormRoutingNote;
+
+  /// No description provided for @teamFormInfoSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Team details'**
+  String get teamFormInfoSection;
+
+  /// No description provided for @teamFormNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic Customer Service'**
+  String get teamFormNamePlaceholder;
+
+  /// No description provided for @teamFormDescriptionPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'What this team handles'**
+  String get teamFormDescriptionPlaceholder;
+
+  /// No description provided for @teamFormLanguageHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Language code, e.g. ar or en'**
+  String get teamFormLanguageHelper;
+
+  /// No description provided for @teamFormColorPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Team colour'**
+  String get teamFormColorPickerTitle;
+
+  /// No description provided for @teamFormColorHexLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hex code'**
+  String get teamFormColorHexLabel;
+
+  /// No description provided for @teamFormColorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a colour as # followed by six hex digits.'**
+  String get teamFormColorInvalid;
+
+  /// No description provided for @teamFormColorSwatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour {hex}'**
+  String teamFormColorSwatch(String hex);
+
+  /// No description provided for @teamFormColorApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Use colour'**
+  String get teamFormColorApply;
+
+  /// No description provided for @teamFormMembersSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None selected} one{1 selected} other{{count} selected}}'**
+  String teamFormMembersSelected(int count);
+
+  /// No description provided for @teamFormLeadersSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 leader} other{{count} leaders}}'**
+  String teamFormLeadersSelected(int count);
+
+  /// No description provided for @teamFormMembersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the people in this team. Tap Leader to make someone a team leader.'**
+  String get teamFormMembersHint;
+
+  /// No description provided for @teamFormLeaderToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leader'**
+  String get teamFormLeaderToggle;
+
+  /// No description provided for @teamFormMakeLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} a leader'**
+  String teamFormMakeLeader(String name);
+
+  /// No description provided for @teamFormRemoveLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} as leader'**
+  String teamFormRemoveLeader(String name);
+
+  /// No description provided for @teamFormSearchPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people'**
+  String get teamFormSearchPeople;
+
+  /// No description provided for @teamFormNoPersonMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No one matches “{query}”.'**
+  String teamFormNoPersonMatch(String query);
+
+  /// No description provided for @teamFormNoEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'No active employees yet.'**
+  String get teamFormNoEmployees;
+
+  /// No description provided for @teamFormCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create team'**
+  String get teamFormCreateAction;
+
+  /// No description provided for @teamFormSaveChangesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get teamFormSaveChangesAction;
+
+  /// No description provided for @teamFormFixFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fix the highlighted fields.'**
+  String get teamFormFixFields;
+
+  /// No description provided for @teamResponsibilityNotVisibility.
+  ///
+  /// In en, this message translates to:
+  /// **'This only decides who is offered new conversations first. It does not change who can see conversations.'**
+  String get teamResponsibilityNotVisibility;
+
+  /// No description provided for @teamResponsibilityAllOf.
+  ///
+  /// In en, this message translates to:
+  /// **'All {accounts}'**
+  String teamResponsibilityAllOf(String accounts);
+
+  /// No description provided for @teamResponsibilitySelectedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected {accounts}'**
+  String teamResponsibilitySelectedOf(String accounts);
+
+  /// No description provided for @teamResponsibilitySelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 account selected} other{{count} accounts selected}}'**
+  String teamResponsibilitySelectedCount(int count);
+
+  /// No description provided for @teamAccountsWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp numbers'**
+  String get teamAccountsWhatsapp;
+
+  /// No description provided for @teamAccountsFacebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook Pages'**
+  String get teamAccountsFacebook;
+
+  /// No description provided for @teamAccountsInstagram.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram accounts'**
+  String get teamAccountsInstagram;
+
+  /// No description provided for @teamAccountsTiktok.
+  ///
+  /// In en, this message translates to:
+  /// **'TikTok accounts'**
+  String get teamAccountsTiktok;
+
+  /// No description provided for @teamResponsibilityIncludesFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes accounts connected later.'**
+  String get teamResponsibilityIncludesFuture;
+
+  /// No description provided for @teamResponsibilityModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get teamResponsibilityModeLabel;
+
+  /// No description provided for @teamResponsibilityFlexible.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible'**
+  String get teamResponsibilityFlexible;
+
+  /// No description provided for @teamResponsibilityStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict'**
+  String get teamResponsibilityStrict;
+
+  /// No description provided for @teamResponsibilityFlexibleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The people named here are offered the conversation first. If none of them can take it, your routing settings decide who else may.'**
+  String get teamResponsibilityFlexibleHint;
+
+  /// No description provided for @teamResponsibilityStrictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Work on this account never leaves the people named here. If none of them can take a conversation it stays unassigned.'**
+  String get teamResponsibilityStrictHint;
+
+  /// No description provided for @teamResponsibilityNoAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No {accounts} connected yet.'**
+  String teamResponsibilityNoAccounts(String accounts);
+
+  /// No description provided for @teamResponsibilitySearchAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search accounts'**
+  String get teamResponsibilitySearchAccounts;
+
+  /// No description provided for @teamResponsibilityNoAccountMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No account matches “{query}”.'**
+  String teamResponsibilityNoAccountMatch(String query);
+
+  /// No description provided for @teamResponsibilityNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get teamResponsibilityNotConnected;
+
+  /// No description provided for @teamResponsibilityChooseAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one account for {provider}, or pick another option.'**
+  String teamResponsibilityChooseAccount(String provider);
+
+  /// No description provided for @teamResponsibilityRedundantRules.
+  ///
+  /// In en, this message translates to:
+  /// **'This team also has rules for individual {providers} accounts that “All accounts” already covers. Saving a change to its responsibilities removes them.'**
+  String teamResponsibilityRedundantRules(String providers);
+
+  /// No description provided for @teamResponsibilityAccountsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the connected accounts.'**
+  String get teamResponsibilityAccountsLoadFailed;
+
+  /// No description provided for @aiSuggestAction.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Suggest'**
+  String get aiSuggestAction;
+
+  /// No description provided for @aiSuggestGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating suggestion…'**
+  String get aiSuggestGenerating;
+
+  /// No description provided for @aiSuggestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create a suggestion'**
+  String get aiSuggestFailed;
+
+  /// No description provided for @aiSuggestRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get aiSuggestRegenerate;
+
+  /// No description provided for @aiSuggestNotSentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent until you press Send.'**
+  String get aiSuggestNotSentHint;
+
+  /// No description provided for @aiSuggestStale.
+  ///
+  /// In en, this message translates to:
+  /// **'The conversation has moved on — regenerate the suggestion'**
+  String get aiSuggestStale;
+
+  /// No description provided for @aiSuggestReady.
+  ///
+  /// In en, this message translates to:
+  /// **'A suggestion is ready.'**
+  String get aiSuggestReady;
+
+  /// No description provided for @aiSuggestUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use reply'**
+  String get aiSuggestUse;
+
+  /// No description provided for @aiSuggestUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'AI suggestions aren\'t available for this conversation.'**
+  String get aiSuggestUnavailable;
+
+  /// No description provided for @aiSuggestEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI didn\'t return a usable reply. Your text is unchanged.'**
+  String get aiSuggestEmpty;
+
+  /// No description provided for @aiSuggestNotInKb.
+  ///
+  /// In en, this message translates to:
+  /// **'No reliable answer in the knowledge base'**
+  String get aiSuggestNotInKb;
+
+  /// No description provided for @aiSuggestNotInKbHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here answers this. Write the reply yourself, or add the knowledge so next time it can.'**
+  String get aiSuggestNotInKbHint;
+
+  /// No description provided for @aiSuggestAttachmentNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'AI suggestion unavailable — this message needs an attachment reviewed'**
+  String get aiSuggestAttachmentNeeded;
+
+  /// No description provided for @aiSuggestNoCustomerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to reply to yet'**
+  String get aiSuggestNoCustomerMessage;
+
+  /// No description provided for @aiSuggestNoKnowledgeBase.
+  ///
+  /// In en, this message translates to:
+  /// **'No knowledge base has been set up yet'**
+  String get aiSuggestNoKnowledgeBase;
+
+  /// No description provided for @aiSuggestConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicting information in the knowledge base'**
+  String get aiSuggestConflict;
+
+  /// No description provided for @aiSuggestConflictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Two or more sources would answer this differently. Nothing is suggested until one of them is corrected.'**
+  String get aiSuggestConflictHint;
+
+  /// No description provided for @aiSuggestConflictSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources that disagree: {sources}'**
+  String aiSuggestConflictSources(String sources);
+
+  /// No description provided for @aiSuggestReplaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace what you have written?'**
+  String get aiSuggestReplaceTitle;
+
+  /// No description provided for @aiSuggestReplaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reply box already has text. Replace it with the suggestion, or add the suggestion below it.'**
+  String get aiSuggestReplaceBody;
+
+  /// No description provided for @aiSuggestKeepMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get aiSuggestKeepMine;
+
+  /// No description provided for @aiSuggestAddBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Add below'**
+  String get aiSuggestAddBelow;
+
+  /// No description provided for @aiSuggestReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get aiSuggestReplace;
+
+  /// No description provided for @aiSuggestDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get aiSuggestDiscard;
+
+  /// No description provided for @aiSuggestHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'AI suggestion'**
+  String get aiSuggestHeading;
+
+  /// No description provided for @conversationHeaderPhoneSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone {phone}'**
+  String conversationHeaderPhoneSemantics(String phone);
+
+  /// No description provided for @conversationHeaderChannelSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel: {channel}'**
+  String conversationHeaderChannelSemantics(String channel);
+
+  /// No description provided for @conversationHeaderAccountSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Account: {account}'**
+  String conversationHeaderAccountSemantics(String account);
+
+  /// No description provided for @teamAssignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment'**
+  String get teamAssignTitle;
+
+  /// No description provided for @teamAssignBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A conversation belongs to a team. The employee is whoever is working it inside that team.'**
+  String get teamAssignBody;
+
+  /// No description provided for @teamAssignTeamLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get teamAssignTeamLabel;
+
+  /// No description provided for @teamAssignTeamPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a team'**
+  String get teamAssignTeamPlaceholder;
+
+  /// No description provided for @teamAssignSystemTeamOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{team} — all employees'**
+  String teamAssignSystemTeamOption(String team);
+
+  /// No description provided for @teamAssignNoTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'No active teams yet.'**
+  String get teamAssignNoTeams;
+
+  /// No description provided for @teamAssignLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the teams.'**
+  String get teamAssignLoadFailed;
+
+  /// No description provided for @teamAssignTeamChangeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the team releases the current employee and their claim.'**
+  String get teamAssignTeamChangeNote;
+
+  /// No description provided for @teamAssignWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get teamAssignWho;
+
+  /// No description provided for @teamAssignEmployeePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an employee'**
+  String get teamAssignEmployeePlaceholder;
+
+  /// No description provided for @teamAssignEmptyTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'{team} has nobody who can be assigned work yet.'**
+  String teamAssignEmptyTeam(String team);
+
+  /// No description provided for @teamAssignModeEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to a specific employee'**
+  String get teamAssignModeEmployee;
+
+  /// No description provided for @teamAssignModeAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto assign — let routing choose inside this team'**
+  String get teamAssignModeAuto;
+
+  /// No description provided for @teamAssignModeUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave unassigned'**
+  String get teamAssignModeUnassigned;
+
+  /// No description provided for @teamAssignUnassignedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The team keeps the conversation. Unassigning an employee does not remove it from the team.'**
+  String get teamAssignUnassignedHint;
+
+  /// No description provided for @teamAssignNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get teamAssignNote;
+
+  /// No description provided for @teamAssignSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save assignment'**
+  String get teamAssignSubmit;
+
+  /// No description provided for @teamAssignFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the assignment.'**
+  String get teamAssignFailed;
+
+  /// No description provided for @teamAssignChooseTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a team first.'**
+  String get teamAssignChooseTeam;
+
+  /// No description provided for @teamAssignChooseEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an employee, or pick auto assign.'**
+  String get teamAssignChooseEmployee;
+
+  /// No description provided for @teamAssignChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change assignment'**
+  String get teamAssignChange;
+
+  /// No description provided for @teamAssignResultAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment saved — {team}, {name}'**
+  String teamAssignResultAssigned(String team, String name);
+
+  /// No description provided for @teamAssignResultUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignment saved — {team}, unassigned'**
+  String teamAssignResultUnassigned(String team);
+
+  /// No description provided for @unassignEmployeeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassign employee'**
+  String get unassignEmployeeAction;
+
+  /// No description provided for @unassignEmployeeStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays with {team}'**
+  String unassignEmployeeStays(String team);
+
+  /// No description provided for @unassignEmployeeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned — the conversation stays with {team}'**
+  String unassignEmployeeDone(String team);
+
+  /// No description provided for @teamUnassignedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{team} · Unassigned'**
+  String teamUnassignedBadge(String team);
+
+  /// No description provided for @conversationHeaderUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get conversationHeaderUnassigned;
+
+  /// No description provided for @conversationHeaderNoTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'No team'**
+  String get conversationHeaderNoTeam;
+
+  /// No description provided for @transferTeamDoneAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred to {team} — assigned to {name}'**
+  String transferTeamDoneAssigned(String team, String name);
+
+  /// No description provided for @transferTeamDoneUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred to {team} — waiting for someone in the team'**
+  String transferTeamDoneUnassigned(String team);
+
+  /// No description provided for @systemTeamBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get systemTeamBadge;
+
+  /// No description provided for @systemTeamMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'All eligible employees'**
+  String get systemTeamMembers;
+
+  /// No description provided for @systemTeamNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Managed automatically. Every eligible employee belongs to it, and it owns the accounts no team is explicitly responsible for.'**
+  String get systemTeamNote;
+
+  /// No description provided for @teamImpactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This will reassign work'**
+  String get teamImpactTitle;
+
+  /// No description provided for @teamImpactAffected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 active conversation in {team} is assigned to the people being removed.} other{{count} active conversations in {team} are assigned to the people being removed.}}'**
+  String teamImpactAffected(int count, String team);
+
+  /// No description provided for @teamImpactRedistribute.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} can be redistributed now.'**
+  String teamImpactRedistribute(int count);
+
+  /// No description provided for @teamImpactStranded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} will remain unassigned in {team} because no eligible replacement exists.'**
+  String teamImpactStranded(int count, String team);
+
+  /// No description provided for @teamImpactUnstaffed.
+  ///
+  /// In en, this message translates to:
+  /// **'This change leaves {team} with no employee who can be assigned work. Its {count} active conversations stay with the team, unassigned.'**
+  String teamImpactUnstaffed(String team, int count);
+
+  /// No description provided for @teamImpactStays.
+  ///
+  /// In en, this message translates to:
+  /// **'The conversations stay with {team}. They never follow an employee to another team.'**
+  String teamImpactStays(String team);
+
+  /// No description provided for @teamImpactConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and redistribute'**
+  String get teamImpactConfirm;
+
+  /// No description provided for @markersSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers'**
+  String get markersSectionTitle;
+
+  /// No description provided for @markersSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These label the conversation for a team\'s workflow. They do not change the conversation\'s status.'**
+  String get markersSectionHint;
+
+  /// No description provided for @markersEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get markersEveryone;
+
+  /// No description provided for @markersAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add marker'**
+  String get markersAdd;
+
+  /// No description provided for @markersPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a marker'**
+  String get markersPickerTitle;
+
+  /// No description provided for @markersPickerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No markers available to you yet.'**
+  String get markersPickerEmpty;
+
+  /// No description provided for @markersApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker applied.'**
+  String get markersApplied;
+
+  /// No description provided for @markersRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker removed.'**
+  String get markersRemoved;
+
+  /// No description provided for @markersRemoveOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {label}'**
+  String markersRemoveOne(String label);
+
+  /// No description provided for @markersArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived marker'**
+  String get markersArchived;
+
+  /// No description provided for @markersFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the marker.'**
+  String get markersFailed;
+
+  /// No description provided for @markersForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to change markers.'**
+  String get markersForbidden;
+
+  /// No description provided for @markersLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the markers.'**
+  String get markersLoadFailed;
+
+  /// No description provided for @markerChipSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker: {label}'**
+  String markerChipSemantics(String label);
+
+  /// No description provided for @primaryMarkerApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} — applied'**
+  String primaryMarkerApplied(String label);
+
+  /// No description provided for @primaryMarkerNotApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} — not applied'**
+  String primaryMarkerNotApplied(String label);
+
+  /// No description provided for @markerHistoryApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker applied: “{label}”'**
+  String markerHistoryApplied(String label);
+
+  /// No description provided for @markerHistoryRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker removed: “{label}”'**
+  String markerHistoryRemoved(String label);
+
+  /// No description provided for @confirmSaleActionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Records the customer\'s purchase. It does not change the conversation\'s status.'**
+  String get confirmSaleActionHint;
+
+  /// No description provided for @entryTeamsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming routing'**
+  String get entryTeamsTitle;
+
+  /// No description provided for @entryTeamsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Where a message arriving on each account is sent. An account can feed several teams; each conversation still belongs to one.'**
+  String get entryTeamsBody;
+
+  /// No description provided for @entryTeamsNewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This changes where new conversations enter. Conversations that already exist keep their team.'**
+  String get entryTeamsNewOnly;
+
+  /// No description provided for @entryTeamsLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get entryTeamsLive;
+
+  /// No description provided for @entryTeamsNotLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not live'**
+  String get entryTeamsNotLive;
+
+  /// No description provided for @entryTeamsNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get entryTeamsNotConfigured;
+
+  /// No description provided for @entryTeamsNotConfiguredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing routes this account. Its conversations go to {team} until you choose one.'**
+  String entryTeamsNotConfiguredHint(String team);
+
+  /// No description provided for @entryTeamsNotConfiguredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 account is not configured} other{{count} accounts are not configured}}'**
+  String entryTeamsNotConfiguredCount(int count);
+
+  /// No description provided for @entryTeamsInherited.
+  ///
+  /// In en, this message translates to:
+  /// **'From the channel rule'**
+  String get entryTeamsInherited;
+
+  /// No description provided for @entryTeamsExplicit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set here'**
+  String get entryTeamsExplicit;
+
+  /// No description provided for @entryTeamsInheritHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows the channel\'s rule, or the system team when no rule covers it.'**
+  String get entryTeamsInheritHint;
+
+  /// No description provided for @entryTeamsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry team updated'**
+  String get entryTeamsSaved;
+
+  /// No description provided for @entryTeamsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the entry team.'**
+  String get entryTeamsSaveFailed;
+
+  /// No description provided for @entryTeamsNoConnections.
+  ///
+  /// In en, this message translates to:
+  /// **'No connected accounts yet.'**
+  String get entryTeamsNoConnections;
+
+  /// No description provided for @entryTeamsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the incoming routing.'**
+  String get entryTeamsLoadFailed;
+
+  /// No description provided for @entryTeamsRoutableNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can be assigned work in this team'**
+  String get entryTeamsRoutableNone;
+
+  /// No description provided for @entryTeamsSystemTeamNote.
+  ///
+  /// In en, this message translates to:
+  /// **'System team — every eligible employee'**
+  String get entryTeamsSystemTeamNote;
+
+  /// No description provided for @entryTeamsNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming routing isn\'t available for your account.'**
+  String get entryTeamsNotAvailable;
+
+  /// No description provided for @entryTeamsForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to change incoming routing.'**
+  String get entryTeamsForbidden;
+
+  /// No description provided for @teamIncomingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming'**
+  String get teamIncomingLabel;
+
+  /// No description provided for @teamIncomingAccountSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} account: {account}'**
+  String teamIncomingAccountSemantics(String channel, String account);
+
+  /// No description provided for @teamIncomingMoreSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more account} other{{count} more accounts}}'**
+  String teamIncomingMoreSemantics(int count);
+
+  /// No description provided for @entryTeamsReceivingTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving teams'**
+  String get entryTeamsReceivingTeams;
+
+  /// No description provided for @entryTeamsTeamCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 team} other{{count} teams}}'**
+  String entryTeamsTeamCount(int count);
+
+  /// No description provided for @entryTeamsPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 team will receive new conversations} other{{count} teams will receive new conversations}}'**
+  String entryTeamsPendingCount(int count);
+
+  /// No description provided for @entryTeamsInheritedCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen by the channel\'s rule. Pick teams here to set this account\'s own.'**
+  String get entryTeamsInheritedCaption;
+
+  /// No description provided for @entryTeamsInheritedChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{team} — from the channel rule'**
+  String entryTeamsInheritedChip(String team);
+
+  /// No description provided for @entryTeamsSelectedChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{team} — receives new conversations'**
+  String entryTeamsSelectedChip(String team);
+
+  /// No description provided for @customStatesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom states'**
+  String get customStatesSection;
+
+  /// No description provided for @customStateCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom state'**
+  String get customStateCreateAction;
+
+  /// No description provided for @customStateCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation state'**
+  String get customStateCreateTitle;
+
+  /// No description provided for @customStateCreateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A word your team uses for this kind of conversation.'**
+  String get customStateCreateBody;
+
+  /// No description provided for @customStateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get customStateName;
+
+  /// No description provided for @customStateNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the state a name.'**
+  String get customStateNameRequired;
+
+  /// No description provided for @customStateBaseStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Behaves as'**
+  String get customStateBaseStatus;
+
+  /// No description provided for @customStateBaseStatusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in status this state stands for. It decides what the system does — SLAs, inbox counts, routing — and cannot be changed afterwards.'**
+  String get customStateBaseStatusHint;
+
+  /// No description provided for @customStateColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get customStateColor;
+
+  /// No description provided for @customStateColorOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour {color}'**
+  String customStateColorOption(String color);
+
+  /// No description provided for @customStatePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get customStatePreview;
+
+  /// No description provided for @customStatePreviewPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your state'**
+  String get customStatePreviewPlaceholder;
+
+  /// No description provided for @customStateCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and apply'**
+  String get customStateCreate;
+
+  /// No description provided for @customStateCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating…'**
+  String get customStateCreating;
+
+  /// No description provided for @customStateCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The state could not be created.'**
+  String get customStateCreateFailed;
+
+  /// No description provided for @customStateManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get customStateManage;
+
+  /// No description provided for @customStateManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation states'**
+  String get customStateManageTitle;
+
+  /// No description provided for @customStateManageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own words for where a conversation stands. Each one sits over a built-in status, which is what the rest of the system keeps reading.'**
+  String get customStateManageBody;
+
+  /// No description provided for @customStatesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom states yet.'**
+  String get customStatesEmpty;
+
+  /// No description provided for @customStateEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit state'**
+  String get customStateEditTitle;
+
+  /// No description provided for @customStateEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get customStateEditAction;
+
+  /// No description provided for @customStateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get customStateSaved;
+
+  /// No description provided for @customStateUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That change could not be saved.'**
+  String get customStateUpdateFailed;
+
+  /// No description provided for @customStateArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get customStateArchive;
+
+  /// No description provided for @customStateArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive “{label}”?'**
+  String customStateArchiveTitle(String label);
+
+  /// No description provided for @customStateArchiveExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Archiving keeps the state on the conversations already in it and stops it being offered for new ones.'**
+  String get customStateArchiveExplained;
+
+  /// No description provided for @customStateArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'State archived.'**
+  String get customStateArchived;
+
+  /// No description provided for @customStateInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Not in use} =1{1 conversation} other{{count} conversations}}'**
+  String customStateInUse(int count);
+
+  /// No description provided for @customStatesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the custom states.'**
+  String get customStatesLoadFailed;
+
+  /// No description provided for @customStateForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to manage conversation states.'**
+  String get customStateForbidden;
+
+  /// No description provided for @customersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search customers by name or phone'**
+  String get customersSearchHint;
+
+  /// No description provided for @customersSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get customersSearchClear;
+
+  /// No description provided for @lifecycleUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get lifecycleUnknown;
+
+  /// No description provided for @lifecycleNewCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'New customer'**
+  String get lifecycleNewCustomer;
+
+  /// No description provided for @lifecycleProspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Prospect'**
+  String get lifecycleProspect;
+
+  /// No description provided for @lifecycleExistingCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing customer'**
+  String get lifecycleExistingCustomer;
+
+  /// No description provided for @lifecycleRepeatBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat buyer'**
+  String get lifecycleRepeatBuyer;
+
+  /// No description provided for @customerQuickCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy number'**
+  String get customerQuickCopy;
+
+  /// No description provided for @customerQuickEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get customerQuickEdit;
+
+  /// No description provided for @customerSectionBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic information'**
+  String get customerSectionBasic;
+
+  /// No description provided for @customerSectionChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Channels'**
+  String get customerSectionChannels;
+
+  /// No description provided for @customerSectionInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer insights'**
+  String get customerSectionInsights;
+
+  /// No description provided for @customerSectionPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases & orders'**
+  String get customerSectionPurchases;
+
+  /// No description provided for @customerSectionConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations'**
+  String get customerSectionConversations;
+
+  /// No description provided for @customerNoContactDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'No contact details yet.'**
+  String get customerNoContactDetails;
+
+  /// No description provided for @moreTabTeamMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Team markers'**
+  String get moreTabTeamMarkers;
+
+  /// No description provided for @statesLifecycleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These change the conversation\'s actual status — whether it is open, waiting or finished.'**
+  String get statesLifecycleNote;
+
+  /// No description provided for @statesSystemSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in states'**
+  String get statesSystemSection;
+
+  /// No description provided for @statesCustomSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your states'**
+  String get statesCustomSection;
+
+  /// No description provided for @statesAddState.
+  ///
+  /// In en, this message translates to:
+  /// **'Add state'**
+  String get statesAddState;
+
+  /// No description provided for @statesShowArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Show archived'**
+  String get statesShowArchived;
+
+  /// No description provided for @statesHideArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide archived'**
+  String get statesHideArchived;
+
+  /// No description provided for @statesHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get statesHide;
+
+  /// No description provided for @statesShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get statesShow;
+
+  /// No description provided for @statesHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get statesHidden;
+
+  /// No description provided for @statesRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get statesRename;
+
+  /// No description provided for @statesRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename “{name}”'**
+  String statesRenameTitle(String name);
+
+  /// No description provided for @statesDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Default: {name}'**
+  String statesDefaultName(String name);
+
+  /// No description provided for @statesRestoreDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default name'**
+  String get statesRestoreDefaultName;
+
+  /// No description provided for @statesSystemExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Hiding a built-in state removes it from the status menus. It keeps working everywhere else — conversations already in it keep it, automations still use it, and reports still count it. One way to finish a conversation and one way to reopen one must stay visible.'**
+  String get statesSystemExplained;
+
+  /// No description provided for @statesRenameExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Renaming a built-in state changes only the word your team reads. The conversation keeps the same underlying status, so SLAs, routing, filters and reports are unaffected, and other organizations keep their own names.'**
+  String get statesRenameExplained;
+
+  /// No description provided for @statesRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get statesRestore;
+
+  /// No description provided for @statesArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get statesArchived;
+
+  /// No description provided for @statesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom states yet. Create one from a conversation\'s status menu, or here.'**
+  String get statesEmpty;
+
+  /// No description provided for @statesCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get statesCreate;
+
+  /// No description provided for @statesResolveSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Who may resolve'**
+  String get statesResolveSection;
+
+  /// No description provided for @statesResolveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'By default anyone who can change a status may finish a conversation. Choose teams to allow it only for conversations those teams own — it is always the owning team, never the team of whoever is working on it.'**
+  String get statesResolveBody;
+
+  /// No description provided for @statesResolveNoRestriction.
+  ///
+  /// In en, this message translates to:
+  /// **'No restriction'**
+  String get statesResolveNoRestriction;
+
+  /// No description provided for @statesResolveNoRestrictionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every team may finish a conversation, subject to the usual role permissions.'**
+  String get statesResolveNoRestrictionBody;
+
+  /// No description provided for @statesResolveRestrictedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only conversations owned by the selected teams can be resolved or closed. Reopening is never restricted, and conversations with no owning team are unaffected.'**
+  String get statesResolveRestrictedBody;
+
+  /// No description provided for @statesResolveGlobalTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Global'**
+  String get statesResolveGlobalTeam;
+
+  /// No description provided for @statesResolveArchivedTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get statesResolveArchivedTeam;
+
+  /// No description provided for @statesResolveClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove restriction'**
+  String get statesResolveClear;
+
+  /// No description provided for @markersShowArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Show archived'**
+  String get markersShowArchived;
+
+  /// No description provided for @markersHideArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide archived'**
+  String get markersHideArchived;
+
+  /// No description provided for @markersArchivedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived markers stay on the conversations wearing them and stay in the history. They are not offered for new conversations, and the name is free to use again.'**
+  String get markersArchivedNote;
+
+  /// No description provided for @markersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No markers yet.'**
+  String get markersEmpty;
+
+  /// No description provided for @markersEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one to let a team classify the conversations it works on.'**
+  String get markersEmptyHint;
+
+  /// No description provided for @markersPrimaryBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Main button'**
+  String get markersPrimaryBadge;
+
+  /// No description provided for @markersInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 conversation} other{{count} conversations}}'**
+  String markersInUse(int count);
+
+  /// No description provided for @markersInUseNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used yet'**
+  String get markersInUseNone;
+
+  /// No description provided for @markersCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New marker'**
+  String get markersCreateTitle;
+
+  /// No description provided for @markersCreateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A word one of your teams uses to classify a conversation.'**
+  String get markersCreateBody;
+
+  /// No description provided for @markersEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit marker'**
+  String get markersEditTitle;
+
+  /// No description provided for @markersNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale completed'**
+  String get markersNamePlaceholder;
+
+  /// No description provided for @markersNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the marker a name.'**
+  String get markersNameRequired;
+
+  /// No description provided for @markersScopeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Who uses it'**
+  String get markersScopeLabel;
+
+  /// No description provided for @markersScopeTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'One team'**
+  String get markersScopeTeam;
+
+  /// No description provided for @markersTeamRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a team.'**
+  String get markersTeamRequired;
+
+  /// No description provided for @markersTeamPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a team'**
+  String get markersTeamPlaceholder;
+
+  /// No description provided for @markersPrimaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as the main conversation button for this team'**
+  String get markersPrimaryLabel;
+
+  /// No description provided for @markersPrimaryLabelGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as the default conversation button'**
+  String get markersPrimaryLabelGlobal;
+
+  /// No description provided for @markersPrimaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One per team. Choosing a new one replaces the current main button for that team.'**
+  String get markersPrimaryHint;
+
+  /// No description provided for @markersCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker added.'**
+  String get markersCreated;
+
+  /// No description provided for @markersUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker saved.'**
+  String get markersUpdated;
+
+  /// No description provided for @markersArchivedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker archived.'**
+  String get markersArchivedToast;
+
+  /// No description provided for @markersRestoredToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Marker restored.'**
+  String get markersRestoredToast;
+
+  /// No description provided for @markersNoTeamsForScope.
+  ///
+  /// In en, this message translates to:
+  /// **'No active teams yet.'**
+  String get markersNoTeamsForScope;
 }
 
 class _AppLocalizationsDelegate

@@ -309,10 +309,11 @@ void main() {
       await tester.pumpWidget(_harness(server.client()));
       await tester.pumpAndSettle();
 
-      // Turn on search first, matching the active-filter-combination requirement.
-      await tester.tap(find.byIcon(Icons.search));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'sara');
+      // Search first, matching the active-filter-combination requirement.
+      await tester.enterText(
+        find.byKey(const ValueKey('customerSearchField')),
+        'sara',
+      );
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await tester.pumpAndSettle();
       server.adapter.received.clear();

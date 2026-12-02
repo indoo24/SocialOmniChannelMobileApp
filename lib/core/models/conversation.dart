@@ -4,6 +4,8 @@ import '../logging/app_log.dart';
 import '../utils/json_safe.dart';
 
 import 'conversation_attribution.dart';
+import 'conversation_marker.dart';
+import 'conversation_state.dart';
 import 'conversation_review.dart';
 import 'employee.dart';
 import 'message.dart';
@@ -190,6 +192,9 @@ class Conversation {
     this.searchMatch,
     this.aiAssistMode = '',
     this.aiState,
+    this.markers = const [],
+    this.primaryMarker,
+    this.customState,
   });
 
   final int id;
@@ -275,6 +280,21 @@ class Conversation {
   /// Detail responses only; null on list rows and outside the AI pilot.
   final AiConversationState? aiState;
 
+  /// The markers the conversation wears (`markers`), in definition order —
+  /// annotations only; see `conversation_marker.dart`. Empty when the
+  /// response carries none.
+  final List<ConversationMarker> markers;
+
+  /// The marker the header's prominent button applies (`primary_marker`),
+  /// with whether it is on. Detail responses only; null on list rows, and
+  /// when no marker is configured for this conversation's team.
+  final PrimaryMarker? primaryMarker;
+
+  /// The organization's own state the conversation is in (`custom_state`),
+  /// or null when it is in a plain built-in status. Its [status] is then the
+  /// state's base status.
+  final ConversationCustomState? customState;
+
   factory Conversation.fromJson(Map<String, dynamic> json) => Conversation(
     id: JsonSafe.asInt(json['id'], fallback: -1),
     customer: CustomerBrief.fromJson(JsonSafe.asMap(json['customer'])),
@@ -340,6 +360,9 @@ class Conversation {
     searchMatch: SearchMatch.fromJson(json['search_match']),
     aiAssistMode: JsonSafe.asString(json['ai_assist_mode']),
     aiState: AiConversationState.fromJson(json['ai_state']),
+    markers: parseMarkers(json['markers']),
+    primaryMarker: PrimaryMarker.fromJson(json['primary_marker']),
+    customState: ConversationCustomState.fromJsonOrNull(json['custom_state']),
   );
 
   /// True when the platform's own limits refuse another message right now.
@@ -396,6 +419,7 @@ class Conversation {
     bool? isPinned,
     ConversationReview? review,
     bool clearReview = false,
+    bool clearCustomState = false,
   }) => Conversation(
     id: id,
     customer: customer,
@@ -442,6 +466,11 @@ class Conversation {
     searchMatch: searchMatch,
     aiAssistMode: aiAssistMode,
     aiState: aiState,
+    // Only a detail read changes these; a patch keeps what was loaded.
+    markers: markers,
+    primaryMarker: primaryMarker,
+    // A built-in status set here ends any custom state.
+    customState: clearCustomState ? null : customState,
   );
 }
 

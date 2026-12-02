@@ -215,8 +215,26 @@ Widget _harness(ApiClient client, {Employee? employee}) => ProviderScope(
   ),
 );
 
+/// The phone number as Basic information lists it (the header shows it too).
+Finder _inBasicInfo(Finder finder) => find.descendant(
+  of: find.byKey(const ValueKey('customerBasicInfo')),
+  matching: finder,
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // A phone-tall screen, so every section of the profile is laid out.
+  setUp(() {
+    final view = TestWidgetsFlutterBinding.instance.platformDispatcher
+        .implicitView!;
+    view.physicalSize = const Size(430, 3200);
+    view.devicePixelRatio = 1;
+  });
+  tearDown(() {
+    TestWidgetsFlutterBinding.instance.platformDispatcher.implicitView!
+        .reset();
+  });
 
   testWidgets('shows a loading state before the customer detail arrives', (
     tester,
@@ -267,7 +285,12 @@ void main() {
         expect(find.text('Mona'), findsWidgets);
         expect(find.text('Existing customer'), findsOneWidget);
         expect(find.text('mona@example.com'), findsOneWidget);
-        expect(find.text('+201112223344'), findsOneWidget);
+        expect(_inBasicInfo(find.text('+201112223344')), findsOneWidget);
+        // And under the name, with the quick actions.
+        expect(
+          find.byKey(const ValueKey('customerProfilePhone')),
+          findsOneWidget,
+        );
         expect(find.text('Cairo, Egypt'), findsOneWidget);
         expect(find.text('AR'), findsOneWidget);
       },
@@ -302,7 +325,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // In the Phone row, not only in the Channels chip.
-      expect(find.text('+201094680929'), findsOneWidget);
+      expect(_inBasicInfo(find.text('+201094680929')), findsOneWidget);
     });
 
     testWidgets('a stored phone is kept over the WhatsApp identity number', (
@@ -323,11 +346,12 @@ void main() {
       await tester.pumpWidget(_harness(server.client()));
       await tester.pumpAndSettle();
 
-      expect(find.text('+201112223344'), findsOneWidget);
+      expect(_inBasicInfo(find.text('+201112223344')), findsOneWidget);
       expect(find.text('+201094680929'), findsNothing);
     });
 
-    testWidgets('a non-WhatsApp customer without a phone still shows —', (
+    testWidgets('a non-WhatsApp customer without a phone: no number, said '
+        'once', (
       tester,
     ) async {
       final server = _Server(
@@ -346,8 +370,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('+20'), findsNothing);
-      // Email, phone, location and language all fall back to the placeholder.
-      expect(find.text('—'), findsAtLeastNWidgets(4));
+      // Email, phone, location and language are left out — no row of
+      // dashes — and the card says once that there is nothing yet.
+      expect(find.text('—'), findsNothing);
+      expect(find.text('No contact details yet.'), findsOneWidget);
+      // Nothing to copy; Call still says why it cannot.
+      final copy = tester.widget<Semantics>(
+        find
+            .descendant(
+              of: find.byKey(const ValueKey('customerQuickCopy')),
+              matching: find.byType(Semantics),
+            )
+            .first,
+      );
+      expect(copy.properties.enabled, isFalse);
     });
 
     testWidgets('reopening the profile refetches and shows the new number', (
@@ -420,10 +456,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('+201094680929'), findsOneWidget);
+      expect(_inBasicInfo(find.text('+201094680929')), findsOneWidget);
     });
 
-    testWidgets('missing fields show a placeholder rather than blank space', (
+    testWidgets('missing fields are left out rather than shown as dashes', (
       tester,
     ) async {
       final server = _Server(
@@ -437,7 +473,11 @@ void main() {
       await tester.pumpWidget(_harness(server.client()));
       await tester.pumpAndSettle();
 
-      expect(find.text('—'), findsWidgets);
+      expect(find.text('—'), findsNothing);
+      expect(find.text('Email'), findsNothing);
+      expect(find.text('Location'), findsNothing);
+      // What there is still shows.
+      expect(find.text('Language'), findsOneWidget);
     });
   });
 

@@ -20,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'api/api_client.dart';
+import 'api/send_diagnostics.dart';
 import 'auth/auth_repository.dart';
 import 'config/environment.dart';
 import '../features/authentication/auth_controller.dart';
@@ -46,6 +47,14 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     cookieJar: ref.watch(cookieJarProvider),
     environment: ref.watch(environmentProvider),
     sessionEpoch: ref.watch(sessionEpochProvider),
+    // The installation id the device is registered under, on every request:
+    // what the web's send audit shows as this message's "Device ID".
+    installId: ref.watch(secureStoreProvider).deviceId,
+    // TEMPORARY: logs each send's install header and what the backend's send
+    // audit then recorded. Debug builds of the app only.
+    sendDiagnostics: SendDiagnostics.enabledByDefault
+        ? SendDiagnostics()
+        : null,
     // Any 401 from the *current* session, from any call site, ends that
     // session once: socket down, cookie jar cleared, loaded data dropped. The
     // epoch the failing request was sent under travels with it, so a late

@@ -35,6 +35,7 @@ import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scenario_mobile/core/api/api_client.dart';
 import 'package:scenario_mobile/core/api/api_exception.dart';
@@ -48,6 +49,12 @@ import 'package:scenario_mobile/core/realtime/realtime_client.dart';
 import 'package:scenario_mobile/core/session/session_epoch.dart';
 import 'package:scenario_mobile/core/storage/secure_store.dart';
 import 'package:scenario_mobile/features/authentication/auth_controller.dart';
+import 'package:scenario_mobile/features/conversations/inbox_controller.dart';
+import 'package:scenario_mobile/features/conversations/review_count.dart';
+import 'package:scenario_mobile/features/dashboard/dashboard_date_filter_state.dart';
+import 'package:scenario_mobile/features/directory/directory_providers.dart';
+import 'package:scenario_mobile/features/directory/employee_filter_state.dart';
+import 'package:scenario_mobile/features/messages/conversation_controller.dart';
 import 'package:scenario_mobile/l10n/generated/app_localizations.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
@@ -357,10 +364,92 @@ _Harness? _harness;
 _Harness get _h => _harness!;
 set _h(_Harness value) => _harness = value;
 
+/// Keeps alive everything the session reset (`clearSessionScopedState`)
+/// invalidates — the inbox and its counts (the drawer badge and the tabs),
+/// an open conversation, the directory, the dashboard — as a signed-in app
+/// has them: keep-alive, so still mounted, and still depending on whatever
+/// they watched, when the session ends.
+void _keepSessionStateAlive(ProviderContainer container) {
+  for (final provider in <ProviderListenable<Object?>>[
+    inboxControllerProvider,
+    inboxFiltersProvider,
+    conversationCountsProvider,
+    reviewCountProvider(57),
+    conversationControllerProvider(42),
+    realtimeMessageCacheProvider,
+    activeConversationProvider,
+    inboxResyncProvider,
+    dashboardProvider,
+    dashboardDateFilterProvider,
+    dashboardPerformanceProvider,
+    channelVolumeProvider,
+    teamsProvider,
+    channelsProvider,
+    employeeDirectoryProvider,
+    customerDirectoryProvider,
+    customerConversationsProvider(7),
+    conversationOrdersProvider(42),
+    customerFactsProvider(7),
+    customerFieldsProvider(7),
+    performanceProvider,
+    performanceWindowProvider,
+    employeeSearchProvider,
+    customerSearchProvider,
+    employeeFiltersProvider,
+  ]) {
+    container.listen(provider, (_, _) {}, onError: (_, _) {});
+  }
+}
+
 void main() {
   tearDown(() {
     _harness?.dispose();
     _harness = null;
+  });
+
+  // The auth controller ends a session by invalidating these providers
+  // (`clearSessionScopedState`), with its own ref. One that depends on the
+  // auth controller — watching the signed-in employee is enough — would be
+  // invalidated by something it depends on, which Riverpod refuses as a
+  // circular dependency. It did, for the inbox counts.
+  group('ending a session with everything loaded', () {
+    test('signing out', () async {
+      _h = _Harness();
+      await _h.signIn();
+      _keepSessionStateAlive(_h.container);
+      await _h.settle();
+
+      await _h.auth.logout();
+      await _h.settle();
+
+      expect(_h.state.isAuthenticated, isFalse);
+    });
+
+    test('the session expiring', () async {
+      _h = _Harness();
+      await _h.signIn();
+      _keepSessionStateAlive(_h.container);
+      await _h.settle();
+
+      await _h.auth.onSessionExpired(_h.epoch.value);
+      await _h.settle();
+
+      expect(_h.state.isAuthenticated, isFalse);
+    });
+
+    test('and signing in again shows nothing of the last session', () async {
+      _h = _Harness();
+      await _h.signIn();
+      _keepSessionStateAlive(_h.container);
+      await _h.settle();
+      await _h.auth.logout();
+      await _h.settle();
+
+      await _h.signIn();
+      _keepSessionStateAlive(_h.container);
+      await _h.settle();
+      expect(_h.state.isAuthenticated, isTrue);
+    });
   });
 
   test(
