@@ -6893,4 +6893,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get teamWorkflowNothingRecorded => 'لا شيء مسجل في هذه المدة.';
+
+  @override
+  String get loginDeviceLimitReachedError =>
+      'لا يمكن تسجيل الدخول لأن الحساب وصل للحد الأقصى للأجهزة المسموح بها. يرجى التواصل مع مسؤول الحساب لإضافة جهاز جديد أو إلغاء صلاحية أحد الأجهزة الحالية.';
 }

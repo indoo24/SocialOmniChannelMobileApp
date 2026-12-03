@@ -33,6 +33,8 @@
 /// agent to the top and never discards the groups they have loaded.
 library;
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
@@ -418,6 +420,32 @@ class InboxController extends AsyncNotifier<InboxState> {
   bool _quietRefreshRunning = false;
   bool _quietRefreshAgain = false;
 
+  /// What asked for the head refresh [_refetchQuietly] runs next, and what
+  /// asked for one while it was already running. For the log only.
+  _RefreshTrigger? _nextTrigger;
+  _RefreshTrigger? _queuedTrigger;
+
+  /// A head refresh was asked for while the list was being reloaded and was
+  /// skipped: the reload's request may have left before the change it was
+  /// asked for, so one runs as soon as the reload is done ([_afterReload]).
+  bool _headAfterReload = false;
+
+  /// How long a refresh asked for by a realtime event waits for the rest of
+  /// its burst ([refreshForEvent]). The server sends the events of one change
+  /// together — a customer's message brings `message.created` and
+  /// `conversation.updated` within milliseconds — and each used to start its
+  /// own refetch of the top of the list. The window opens with the first event and is not pushed back by
+  /// later ones, so a steady stream of events still refreshes the list
+  /// every [realtimeSettle] at most, never later.
+  static const realtimeSettle = Duration(milliseconds: 150);
+  Timer? _settleTimer;
+  _RefreshTrigger? _settling;
+
+  /// Numbers each grouped request ([_request]) so a log line can tie a
+  /// response — or a stale one dropped — to the request that asked for it.
+  int _requestSeq = 0;
+  final _seqOf = Expando<int>('inboxRequestSeq');
+
   /// Pin states the server has confirmed, each numbered by [_pinSeq] when it
   /// arrived. A list request started *before* a confirmation can still
   /// answer with the old `is_pinned`; its rows get the confirmed state put
@@ -437,6 +465,7 @@ class InboxController extends AsyncNotifier<InboxState> {
     // Whatever was loading for the previous list is dropped when it lands;
     // this build is the list now.
     final epoch = ++_epoch;
+    ref.onDispose(_cancelSettle);
 
     // When channels change (disconnected, removed, reconnected), drop a
     // selected-account filter that points at a channel that is no longer
@@ -510,6 +539,9 @@ class InboxController extends AsyncNotifier<InboxState> {
     _hasBuilt = true;
     final first = await _firstBatch(filters, navigation: ++_navigation);
     if (epoch == _epoch) _listFilters = first.filters;
+    // A change announced while this load was out was not refreshed for (see
+    // [_refreshHead]): refresh the top once the list is on screen.
+    if (_headAfterReload) Future<void>(_afterReload);
     return first.state;
   }
 
@@ -541,11 +573,13 @@ class InboxController extends AsyncNotifier<InboxState> {
     // The same call the repository makes to build its query, so the log shows
     // the parameters actually sent.
     final query = filters.toQuery(page, employeeId);
+    final seq = ++_requestSeq;
     _pagelog.fetchStart(
       endpoint: ConversationRepository.groupedPath,
       page: page,
       filters: filters,
       query: query,
+      seq: seq,
     );
 
     final Paginated<CustomerConversationGroup> result;
@@ -566,20 +600,34 @@ class InboxController extends AsyncNotifier<InboxState> {
       );
       rethrow;
     }
+    _seqOf[result] = seq;
     _pagelog.apiResponse(
       endpoint: ConversationRepository.groupedPath,
       requestedPage: page,
       result: result,
       query: query,
+      seq: seq,
     );
     _pagelog.groupsParsed(
       requestedPage: page,
       responsePage: _pageOf(result, page),
       totalPages: _totalPages(result, _pageOf(result, page)),
+      totalPagesSource: result.totalPages > 0 ? 'raw' : 'derived',
+      hasNext: _hasNextPage(result, _pageOf(result, page)),
       groups: result.results,
     );
     return result;
   }
+
+  /// Whether a page after [page] is worth asking for: the server says one
+  /// exists ([Paginated.hasMore] — its `next`) and its own `total_pages`,
+  /// when it sends one, does not make [page] the last. Should the two
+  /// disagree (logged as `NEXT_ON_LAST_PAGE`), `total_pages` wins: a request
+  /// past it can only answer 404.
+  static bool _hasNextPage(
+    Paginated<CustomerConversationGroup> result,
+    int page,
+  ) => result.hasMore && (result.totalPages <= 0 || page < result.totalPages);
 
   /// Load-more batches in a row that added no group (see [loadMore]).
   int _barrenBatches = 0;
@@ -608,7 +656,7 @@ class InboxController extends AsyncNotifier<InboxState> {
         page: page,
         totalPages: _totalPages(result, page),
         total: result.count,
-        hasMore: result.hasMore,
+        hasMore: _hasNextPage(result, page),
         navigation: navigation,
       ),
       filters: scoped,
@@ -692,7 +740,11 @@ class InboxController extends AsyncNotifier<InboxState> {
       final result = await _request(filters, page);
       if (!ref.mounted) return;
       if (epoch != _epoch) {
-        _pagelog.staleDropped(what: 'load_more', requestedPage: page);
+        _pagelog.staleDropped(
+          what: 'load_more',
+          requestedPage: page,
+          seq: _seqOf[result],
+        );
         return;
       }
       // Re-read: the list may have been patched or merged while this was in
@@ -712,7 +764,7 @@ class InboxController extends AsyncNotifier<InboxState> {
       // Otherwise a `next` that never ends would keep the spinner forever.
       _barrenBatches = merged.added > 0 ? 0 : _barrenBatches + 1;
       final hasMore =
-          result.hasMore &&
+          _hasNextPage(result, answered) &&
           result.results.isNotEmpty &&
           _barrenBatches < _maxBarrenBatches;
       _pagelog.appended(
@@ -783,11 +835,15 @@ class InboxController extends AsyncNotifier<InboxState> {
       state = AsyncError(error, stack);
     } finally {
       _reloads--;
+      _afterReload();
     }
   }
 
-  /// Called by the realtime bridge and after the agent's own actions.
-  /// Silent — no spinner for a background refresh the agent did not ask for.
+  /// Called after the agent's own actions, and by the realtime bridge for a
+  /// change it must not wait for (access revoked). Silent — no spinner for a
+  /// background refresh the agent did not ask for. Realtime events that can
+  /// change the list go through [refreshForEvent], which runs this once per
+  /// burst.
   ///
   /// By default it refetches only the *top* of the list and folds it into
   /// what is loaded (see [_refreshHead]): the agent's place and everything
@@ -796,13 +852,67 @@ class InboxController extends AsyncNotifier<InboxState> {
   /// a channel being connected or disconnected — still without a spinner, and
   /// leaving the list as it is if that fails.
   Future<void> refreshQuietly({bool reset = false}) async {
+    final trigger = _nextTrigger ?? _RefreshTrigger('direct');
+    _nextTrigger = null;
     ref.invalidate(channelsProvider);
     ref.refreshInboxCounts();
     if (reset) {
       await _resetQuietly();
     } else {
-      await _refetchQuietly();
+      await _refetchQuietly(trigger);
     }
+  }
+
+  /// A realtime [event] that can change the list — a new conversation or
+  /// message, an assignment, a status change, a deleted message — about
+  /// [conversationId].
+  ///
+  /// The server announces one change with several events at once (a
+  /// customer's message brings `message.created` and `conversation.updated`
+  /// together), and each used to refetch the top of the list on its own. The
+  /// first event now opens a [realtimeSettle] window; the ones that arrive
+  /// within it join it, and when it closes [refreshQuietly] runs once for all
+  /// of them. The window is not extended by later events, so the list is
+  /// never more than [realtimeSettle] behind a burst, however long it lasts.
+  ///
+  /// Only the list waits. The bridge re-reads the counts, the open
+  /// conversation, access checks and delivery ticks for each event straight
+  /// away.
+  void refreshForEvent(String event, {int? conversationId}) {
+    if (!ref.mounted) return;
+    final trigger = _RefreshTrigger.event(event, conversationId);
+    final settling = _settling;
+    final window = _settling = settling == null
+        ? trigger
+        : settling.merge(trigger);
+    final open = _settleTimer != null;
+    _pagelog.realtimeEvent(
+      event: event,
+      conversationId: conversationId,
+      action: open ? 'coalesced' : 'scheduled',
+      eventsInWindow: window.eventCount,
+    );
+    if (open) return;
+    _settleTimer = Timer(realtimeSettle, _settled);
+  }
+
+  /// The settle window closed: refresh once for every event it gathered.
+  void _settled() {
+    _settleTimer = null;
+    final trigger = _settling;
+    _settling = null;
+    if (trigger == null || !ref.mounted) return;
+    _nextTrigger = trigger;
+    refreshQuietly();
+  }
+
+  /// The list is rebuilt (new filters) or disposed: a window still open is
+  /// dropped. A rebuild fetches the top of the list itself, after the events
+  /// that opened it arrived.
+  void _cancelSettle() {
+    _settleTimer?.cancel();
+    _settleTimer = null;
+    _settling = null;
   }
 
   /// The screen reports whether the agent is at the top of the list. Coming
@@ -812,8 +922,19 @@ class InboxController extends AsyncNotifier<InboxState> {
     if (atHead &&
         !_quietRefreshRunning &&
         (state.value?.hasPendingUpdates ?? false)) {
-      _refetchQuietly();
+      _refetchQuietly(_RefreshTrigger('back_to_top'));
     }
+  }
+
+  /// A reload from the top has finished. If a head refresh was skipped while
+  /// it ran ([_refreshHead]), run it now: the reload's request may have left
+  /// before the change that refresh was for.
+  void _afterReload() {
+    if (!_headAfterReload || _reloads > 0 || !ref.mounted) return;
+    // A rebuild still loading calls this again when it is done (see build).
+    if (state.isLoading) return;
+    _headAfterReload = false;
+    unawaited(_refetchQuietly(_RefreshTrigger('after_reload')));
   }
 
   /// The inbox screen went away: nothing is on screen to disturb, so later
@@ -842,24 +963,35 @@ class InboxController extends AsyncNotifier<InboxState> {
       }
     } finally {
       _reloads--;
+      _afterReload();
     }
   }
 
-  Future<void> _refetchQuietly() async {
+  Future<void> _refetchQuietly(_RefreshTrigger trigger) async {
     // Events arrive in bursts: one refetch at a time, plus one more if any
     // arrived while it ran, instead of a request per event racing the rest.
+    // Never two at once, so an older head can never land after a newer one.
     if (_quietRefreshRunning) {
       _quietRefreshAgain = true;
+      final queued = _queuedTrigger;
+      final merged = _queuedTrigger = queued == null
+          ? trigger
+          : queued.merge(trigger);
+      _pagelog.refreshQueued(merged.describe());
       return;
     }
     _quietRefreshRunning = true;
+    var current = trigger;
     try {
       do {
         _quietRefreshAgain = false;
-        await _refreshHead();
+        await _refreshHead(current);
+        current = _queuedTrigger ?? current;
+        _queuedTrigger = null;
       } while (_quietRefreshAgain && ref.mounted);
     } finally {
       _quietRefreshRunning = false;
+      _queuedTrigger = null;
     }
   }
 
@@ -882,12 +1014,26 @@ class InboxController extends AsyncNotifier<InboxState> {
   ///
   /// Never touches [InboxState.navigation], so the screen is never sent back
   /// to the top. How deep the list is loaded ([InboxState.page]) is kept.
-  Future<void> _refreshHead() async {
+  Future<void> _refreshHead(_RefreshTrigger trigger) async {
     final before = state.value;
     // A reload brings the top of the list itself, for the current account
     // scope; a head fetched alongside could carry the previous one's rows.
-    if (before == null || state.isLoading || _reloads > 0) return;
-    _pagelog.refresh(currentPage: 1, reason: 'realtime');
+    // But its request may have left before the change this refresh is for,
+    // so one runs as soon as it is done ([_afterReload]).
+    final reloading = state.isLoading || _reloads > 0;
+    if (before == null || reloading) {
+      if (reloading) _headAfterReload = true;
+      _pagelog.refreshSkipped(
+        reason: reloading ? 'reloading' : 'no_list',
+        detail: trigger.describe(),
+      );
+      return;
+    }
+    _pagelog.refresh(
+      currentPage: 1,
+      reason: 'realtime',
+      detail: trigger.describe(),
+    );
 
     final epoch = _epoch;
     final pinSeq = _pinSeq;
@@ -895,7 +1041,11 @@ class InboxController extends AsyncNotifier<InboxState> {
       final result = await _request(_listFilters, 1);
       if (!ref.mounted) return;
       if (epoch != _epoch) {
-        _pagelog.staleDropped(what: 'head_refresh', requestedPage: 1);
+        _pagelog.staleDropped(
+          what: 'head_refresh',
+          requestedPage: 1,
+          seq: _seqOf[result],
+        );
         return;
       }
       final latest = state.value;
@@ -932,7 +1082,7 @@ class InboxController extends AsyncNotifier<InboxState> {
       // whether a second exists. With more loaded, that is already known.
       if (latest.page <= 1) {
         next = next.copyWith(
-          hasMore: result.hasMore,
+          hasMore: _hasNextPage(result, _pageOf(result, 1)),
           totalPages: _totalPages(result, _pageOf(result, 1)),
         );
       }
@@ -988,7 +1138,7 @@ class InboxController extends AsyncNotifier<InboxState> {
         if (!ref.mounted || epoch != _epoch) return;
         groups = appendDeduped(groups, result.results).groups;
         last = result;
-        if (!result.hasMore || result.results.isEmpty) break;
+        if (!_hasNextPage(result, page) || result.results.isEmpty) break;
       }
       if (last == null) return;
       _listFilters = scoped;
@@ -1000,7 +1150,7 @@ class InboxController extends AsyncNotifier<InboxState> {
           page: page,
           totalPages: _totalPages(last, page),
           total: last.count,
-          hasMore: last.hasMore && last.results.isNotEmpty,
+          hasMore: _hasNextPage(last, page) && last.results.isNotEmpty,
           isLoadingMore: false,
           clearLoadMoreError: true,
           hasPendingUpdates: false,
@@ -1018,6 +1168,7 @@ class InboxController extends AsyncNotifier<InboxState> {
       }
     } finally {
       _reloads--;
+      _afterReload();
     }
   }
 
@@ -1232,6 +1383,58 @@ class InboxController extends AsyncNotifier<InboxState> {
             : current.total,
       ),
     );
+  }
+}
+
+/// What asked for a head refresh, for the `[INBOX_PAGINATION]` log only:
+/// how the refresh came about ([sources]) and, for realtime events, which
+/// event types and conversation ids it covers. Never steers the refresh.
+class _RefreshTrigger {
+  /// A refresh not caused by a realtime event: `direct` (a call to
+  /// [InboxController.refreshQuietly], such as after the agent's own
+  /// action), `back_to_top` or `after_reload`.
+  _RefreshTrigger(String source)
+    : sources = {source},
+      eventTypes = const {},
+      conversationIds = const {},
+      eventCount = 0;
+
+  /// One realtime [event] about [conversationId].
+  _RefreshTrigger.event(String event, int? conversationId)
+    : sources = const {'realtime'},
+      eventTypes = {event},
+      conversationIds = {?conversationId},
+      eventCount = 1;
+
+  _RefreshTrigger._merged(_RefreshTrigger a, _RefreshTrigger b)
+    : sources = {...a.sources, ...b.sources},
+      eventTypes = {...a.eventTypes, ...b.eventTypes},
+      conversationIds = {...a.conversationIds, ...b.conversationIds},
+      eventCount = a.eventCount + b.eventCount;
+
+  final Set<String> sources;
+  final Set<String> eventTypes;
+  final Set<int> conversationIds;
+
+  /// Realtime events covered, repeats included.
+  final int eventCount;
+
+  _RefreshTrigger merge(_RefreshTrigger other) =>
+      _RefreshTrigger._merged(this, other);
+
+  /// At most this many conversation ids are written; the rest are counted.
+  static const _maxLoggedIds = 10;
+
+  Map<String, Object?> describe() {
+    final ids = conversationIds.take(_maxLoggedIds).join(',');
+    final more = conversationIds.length - _maxLoggedIds;
+    return {
+      'trigger': sources.join(','),
+      if (eventCount > 0) 'events': eventCount,
+      if (eventTypes.isNotEmpty) 'eventTypes': eventTypes.join(','),
+      if (conversationIds.isNotEmpty)
+        'conversationIds': more > 0 ? '$ids,+$more' : ids,
+    };
   }
 }
 

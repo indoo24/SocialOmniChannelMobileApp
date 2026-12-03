@@ -18,9 +18,15 @@ import 'auth_controller.dart';
 /// follows the app's language. Anything else shows [ApiException.message],
 /// which `fromResponse` has already stripped of server-side object dumps —
 /// falling back to plain wording when that is all the server sent.
+///
+/// Matched on the code alone, never the status: `DEVICE_LIMIT_REACHED` is a
+/// 409 from `POST /auth/login/` when the account already uses every mobile
+/// device it is authorized for, but a 409 with any other code keeps the
+/// server's own message.
 String loginErrorMessage(AppLocalizations l10n, ApiException error) =>
     switch (error.code) {
       'invalid_credentials' => l10n.loginInvalidCredentialsError,
+      'DEVICE_LIMIT_REACHED' => l10n.loginDeviceLimitReachedError,
       _ => error.message,
     };
 

@@ -541,6 +541,30 @@ DateTime? _parseDate(Object? value) {
   return DateTime.tryParse(value)?.toLocal();
 }
 
+/// What a response's `next` or `previous` actually held.
+///
+/// The contract (`PaginatedConversationGroupList` and every other paginated
+/// list in the API schema) is an absolute URL, or null at the end. Anything
+/// else is read for what it plainly means — never as a link — and kept here
+/// so diagnostics can say exactly what arrived.
+enum PageLinkShape {
+  /// A non-empty string: the documented link.
+  url,
+
+  /// JSON null, or an empty string: no page that way.
+  none,
+
+  /// The key was not in the response at all.
+  absent,
+
+  /// A JSON boolean (or the string "true"/"false") instead of a URL — not
+  /// the documented shape. Read as the yes/no it says.
+  flag,
+
+  /// Anything else (a number, an object): not a link.
+  other,
+}
+
 /// DRF's page envelope: `{count, next, previous, results}`, plus the
 /// `page` / `page_size` / `total_pages` the backend's page-number paginator
 /// adds (0 when a response does not carry them).
@@ -554,42 +578,114 @@ class Paginated<T> {
     this.pageSize = 0,
     this.totalPages = 0,
     this._rawResultsLength,
+    this._hasNext,
+    this._hasPrevious,
+    this._nextShape,
+    this._previousShape,
   });
 
   final List<T> results;
   final int count;
+
+  /// The next page's URL; null when there is none — or when the response
+  /// said so some other way than a URL (see [nextShape]).
   final String? next;
+
+  /// The previous page's URL, on the same terms as [next].
   final String? previous;
   final int page;
   final int pageSize;
   final int totalPages;
 
   final int? _rawResultsLength;
+  final bool? _hasNext;
+  final bool? _hasPrevious;
+  final PageLinkShape? _nextShape;
+  final PageLinkShape? _previousShape;
 
   /// How many rows the server sent, before the per-row parse in [fromJson]
   /// dropped any it could not read. Diagnostic only: `results.length` is what
   /// the app uses. Equals `results.length` for a hand-built page.
   int get rawResultsLength => _rawResultsLength ?? results.length;
 
-  bool get hasMore => next != null && next!.isNotEmpty;
+  /// Whether the server says a next page exists: a `next` link, or a `true`
+  /// in its place. `false`, null, an empty string or no `next` at all is
+  /// the end.
+  bool get hasMore => _hasNext ?? (next != null && next!.isNotEmpty);
+
+  /// Whether the server says a previous page exists, on the same terms.
+  bool get hasPrevious =>
+      _hasPrevious ?? (previous != null && previous!.isNotEmpty);
+
+  /// What `next` held in the response. Diagnostic only.
+  PageLinkShape get nextShape => _nextShape ?? _shapeOf(next);
+
+  /// What `previous` held in the response. Diagnostic only.
+  PageLinkShape get previousShape => _previousShape ?? _shapeOf(previous);
+
+  static PageLinkShape _shapeOf(String? link) =>
+      link != null && link.isNotEmpty ? PageLinkShape.url : PageLinkShape.none;
+
+  /// Reads one of `next` / `previous`: the URL it carries, whether it says a
+  /// page exists that way, and what it actually was. A boolean is never
+  /// turned into the string "true"/"false" and mistaken for a link.
+  static ({String? url, bool exists, PageLinkShape shape}) _link(
+    Map<String, dynamic> json,
+    String key,
+  ) {
+    if (!json.containsKey(key)) {
+      return (url: null, exists: false, shape: PageLinkShape.absent);
+    }
+    final value = json[key];
+    if (value == null) {
+      return (url: null, exists: false, shape: PageLinkShape.none);
+    }
+    if (value is bool) {
+      return (url: null, exists: value, shape: PageLinkShape.flag);
+    }
+    if (value is String) {
+      final text = value.trim();
+      if (text.isEmpty) {
+        return (url: null, exists: false, shape: PageLinkShape.none);
+      }
+      final lower = text.toLowerCase();
+      if (lower == 'true' || lower == 'false') {
+        return (url: null, exists: lower == 'true', shape: PageLinkShape.flag);
+      }
+      return (
+        url: JsonSafe.asStringOrNull(value),
+        exists: true,
+        shape: PageLinkShape.url,
+      );
+    }
+    return (url: null, exists: false, shape: PageLinkShape.other);
+  }
 
   factory Paginated.fromJson(
     Map<String, dynamic> json,
     T Function(Map<String, dynamic>) parse,
-  ) => Paginated<T>(
-    // Per-element guard: this is the single funnel every paginated list in
-    // the app passes through — conversations, messages, customers,
-    // employees, teams — so one unparseable row here would otherwise cost
-    // the entire page. Dropping it costs one row.
-    results: JsonSafe.parseList(json['results'], parse),
-    count: JsonSafe.asInt(json['count']),
-    next: JsonSafe.asStringOrNull(json['next']),
-    previous: JsonSafe.asStringOrNull(json['previous']),
-    page: JsonSafe.asInt(json['page']),
-    pageSize: JsonSafe.asInt(json['page_size']),
-    totalPages: JsonSafe.asInt(json['total_pages']),
-    rawResultsLength: JsonSafe.asMapList(json['results']).length,
-  );
+  ) {
+    final next = _link(json, 'next');
+    final previous = _link(json, 'previous');
+    return Paginated<T>(
+      // Per-element guard: this is the single funnel every paginated list in
+      // the app passes through — conversations, messages, customers,
+      // employees, teams — so one unparseable row here would otherwise cost
+      // the entire page. Dropping it costs one row.
+      results: JsonSafe.parseList(json['results'], parse),
+      count: JsonSafe.asInt(json['count']),
+      next: next.url,
+      previous: previous.url,
+      page: JsonSafe.asInt(json['page']),
+      pageSize: JsonSafe.asInt(json['page_size']),
+      totalPages: JsonSafe.asInt(json['total_pages']),
+      rawResultsLength: JsonSafe.asMapList(json['results']).length,
+      hasNext: next.exists,
+      hasPrevious: previous.exists,
+      nextShape: next.shape,
+      previousShape: previous.shape,
+    );
+  }
 }
 
 /// What the AI is doing on one conversation (`ConversationDetail.ai_state`):

@@ -6827,4 +6827,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teamWorkflowNothingRecorded => 'Nothing recorded in this window.';
+
+  @override
+  String get loginDeviceLimitReachedError =>
+      'This account has reached its authorized device limit. Please contact your administrator to authorize another device or revoke an existing device.';
 }

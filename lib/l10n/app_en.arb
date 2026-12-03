@@ -3323,5 +3323,6 @@
   "teamWorkflowUndone": "Undone",
   "teamWorkflowReopened": "Reopened",
   "teamWorkflowResolutionHint": "Undone and reopened are counted separately: one says the resolve was a mistake, the other that the customer came back.",
-  "teamWorkflowNothingRecorded": "Nothing recorded in this window."
+  "teamWorkflowNothingRecorded": "Nothing recorded in this window.",
+  "loginDeviceLimitReachedError": "This account has reached its authorized device limit. Please contact your administrator to authorize another device or revoke an existing device."
 }

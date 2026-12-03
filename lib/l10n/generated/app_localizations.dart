@@ -11591,6 +11591,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing recorded in this window.'**
   String get teamWorkflowNothingRecorded;
+
+  /// No description provided for @loginDeviceLimitReachedError.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has reached its authorized device limit. Please contact your administrator to authorize another device or revoke an existing device.'**
+  String get loginDeviceLimitReachedError;
 }
 
 class _AppLocalizationsDelegate
