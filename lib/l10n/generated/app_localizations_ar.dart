@@ -1063,6 +1063,111 @@ class AppLocalizationsAr extends AppLocalizations {
   String get markAsReadFailed => 'تعذّر تعليم المحادثة كمقروءة. حاول مرة أخرى.';
 
   @override
+  String get markAsHandledAction => 'تم الرد';
+
+  @override
+  String get markedAsHandled => 'تم تعليم الرسالة كمعالجة';
+
+  @override
+  String get markAsHandledStale =>
+      'وصلت رسالة جديدة من العميل. تم تحديث المحادثة.';
+
+  @override
+  String get markAsHandledFailed =>
+      'تعذّر تعليم المحادثة كمعالجة. حاول مرة أخرى.';
+
+  @override
+  String get mobileDevicesTitle => 'الأجهزة المحمولة';
+
+  @override
+  String mobileDevicesUsage(int used, int limit) {
+    return '$used من $limit مُصرّح';
+  }
+
+  @override
+  String get mobileDevicesNotEnforced => 'الحد غير مُطبَّق هنا بعد';
+
+  @override
+  String get mobileDevicesEmptyTitle => 'لا توجد أجهزة محمولة';
+
+  @override
+  String get mobileDevicesEmptyBody =>
+      'يظهر الجهاز هنا عند أول تسجيل دخول من تطبيق Scenario.';
+
+  @override
+  String get mobileDevicesLoading => 'جارٍ تحميل الأجهزة المحمولة';
+
+  @override
+  String get mobileDevicesLoadFailed => 'تعذّر تحميل الأجهزة المحمولة.';
+
+  @override
+  String get mobileDevicesOwnHint =>
+      'تسجيل خروج الجهاز يُنهي جلسة التطبيق فورًا، ولا يؤثّر على جلسات المتصفح.';
+
+  @override
+  String get mobileDeviceUnnamed => 'جهاز بدون اسم';
+
+  @override
+  String get mobileDeviceAuthorized => 'مُصرّح';
+
+  @override
+  String get mobileDeviceNotAuthorized => 'غير مُصرّح';
+
+  @override
+  String get mobileDeviceRevokedBadge => 'مُلغى';
+
+  @override
+  String get mobileDeviceThisDevice => 'هذا الجهاز';
+
+  @override
+  String mobileDeviceLastActive(String when) {
+    return 'آخر نشاط $when';
+  }
+
+  @override
+  String get mobileDeviceNeverActive => 'لا نشاط';
+
+  @override
+  String get mobileDeviceRevokeAction => 'تسجيل الخروج';
+
+  @override
+  String mobileDeviceRevokeTooltip(String name) {
+    return 'تسجيل خروج $name';
+  }
+
+  @override
+  String get mobileDeviceRevokeConfirmTitle => 'تسجيل خروج هذا الجهاز؟';
+
+  @override
+  String mobileDeviceRevokeConfirmBody(String name) {
+    return 'سيتم تسجيل خروج $name من تطبيق Scenario وإيقاف إشعاراته. جلسات المتصفح غير متأثرة.';
+  }
+
+  @override
+  String get mobileDeviceRevokeCurrentConfirmBody =>
+      'هذا هو الجهاز الذي تستخدمه الآن. سيتم تسجيل خروجك من التطبيق فورًا.';
+
+  @override
+  String get mobileDeviceRevoked => 'تم تسجيل خروج الجهاز';
+
+  @override
+  String mobileDeviceSessionsEnded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم إنهاء $count جلسة على الهاتف.',
+      few: 'تم إنهاء $count جلسات على الهاتف.',
+      two: 'تم إنهاء جلستين على الهاتف.',
+      one: 'تم إنهاء جلسة واحدة على الهاتف.',
+      zero: 'لم تكن هناك جلسة نشطة على الهاتف.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mobileDeviceRevokeFailed => 'تعذّر تسجيل خروج الجهاز.';
+
+  @override
   String get photoMessageLabel => 'صورة';
 
   @override

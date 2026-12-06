@@ -39,10 +39,20 @@ class ConversationHeaderDetails extends StatelessWidget {
     this.compact = false,
     this.teamFirst = false,
     this.markersEnabled = false,
+    this.markHandledAction,
     super.key,
   });
 
   final Conversation conversation;
+
+  /// "Mark as handled", at the end of the customer row, while the screen
+  /// offers it — null otherwise. It takes its own taps; the rest of the
+  /// block still opens the details. Given at most [actionWidthFraction] of
+  /// the row, so the customer's name always keeps the rest.
+  final Widget? markHandledAction;
+
+  /// The share of the customer row [markHandledAction] may take.
+  static const actionWidthFraction = 0.5;
 
   /// The organization is on team-first ownership: the team owns the
   /// conversation, so "nobody working it" and "no team" (a legacy
@@ -177,54 +187,65 @@ class ConversationHeaderDetails extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        children: [
-                          // Its initials would only repeat the name aloud.
-                          ExcludeSemantics(
-                            child: InitialsAvatar(
-                              initials: customer.initials,
-                              imageUrl: customer.avatarUrl,
-                              size: 40,
-                              provider: conversation.provider,
+                      LayoutBuilder(
+                        builder: (context, row) => Row(
+                          children: [
+                            // Its initials would only repeat the name aloud.
+                            ExcludeSemantics(
+                              child: InitialsAvatar(
+                                initials: customer.initials,
+                                imageUrl: customer.avatarUrl,
+                                size: 40,
+                                provider: conversation.provider,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: Space.md),
-                          Expanded(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Semantics(
-                                  header: true,
-                                  child: Text(
-                                    customer.displayName,
-                                    key: const ValueKey(
-                                      'conversationHeaderName',
+                            const SizedBox(width: Space.md),
+                            Expanded(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Semantics(
+                                    header: true,
+                                    child: Text(
+                                      customer.displayName,
+                                      key: const ValueKey(
+                                        'conversationHeaderName',
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.titleMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                            height: 1.25,
+                                          ),
                                     ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w700,
-                                          height: 1.25,
-                                        ),
                                   ),
-                                ),
-                                if (phone.isNotEmpty) ...[
-                                  const SizedBox(height: Space.xxs),
-                                  _PhoneLine(phone: phone),
+                                  if (phone.isNotEmpty) ...[
+                                    const SizedBox(height: Space.xxs),
+                                    _PhoneLine(phone: phone),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: Space.xs),
-                          // Says the block opens something.
-                          Icon(
-                            Icons.info_outline_rounded,
-                            size: 18,
-                            color: colors.mutedForeground,
-                          ),
-                        ],
+                            if (markHandledAction case final action?) ...[
+                              const SizedBox(width: Space.sm),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: row.maxWidth * actionWidthFraction,
+                                ),
+                                child: action,
+                              ),
+                            ],
+                            const SizedBox(width: Space.xs),
+                            // Says the block opens something.
+                            Icon(
+                              Icons.info_outline_rounded,
+                              size: 18,
+                              color: colors.mutedForeground,
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: Space.sm),
                       Wrap(
@@ -285,6 +306,7 @@ class ConversationHeaderDetails extends StatelessWidget {
         // Folded away visually, not from a screen reader.
         Semantics(label: metaLabels.join(', '), child: const SizedBox.shrink()),
         const Spacer(),
+        ?markHandledAction,
         Icon(
           Icons.info_outline_rounded,
           size: 18,

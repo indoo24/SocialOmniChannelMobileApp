@@ -1,14 +1,16 @@
-/// Device registration for push. `POST /api/devices/*` — see
-/// `NOTIFICATIONS_INTEGRATION.md` §3.
-///
-/// There is no device *model*: every call here is fire-and-forget from the
-/// app's point of view, and the backend row (`EmployeeDevice`) is never read
-/// back into the client.
+/// Mobile devices. `POST /api/devices/*` registers this installation for
+/// push — see `NOTIFICATIONS_INTEGRATION.md` §3 — and is fire-and-forget
+/// from the app's point of view. The reads and the revoke below back the
+/// Mobile devices section (Profile, and an employee's settings): the backend
+/// row (`EmployeeDevice`) read back as [MobileDevice], which never carries
+/// the install identifier.
 library;
 
 import '../api/api_client.dart';
 import '../api/api_exception.dart';
 import '../logging/app_log.dart';
+import '../models/mobile_device.dart';
+import '../utils/json_safe.dart';
 
 class DeviceRepository {
   DeviceRepository(this._api);
@@ -77,6 +79,36 @@ class DeviceRepository {
       );
       rethrow;
     }
+  }
+
+  /// The signed-in employee's devices — `GET /devices/mine/`. Every role.
+  Future<MobileDeviceList> mine() async {
+    final data = await _api.get<Map<String, dynamic>>('/devices/mine/');
+    return MobileDeviceList.fromJson(data);
+  }
+
+  /// [employeeId]'s devices — `GET /devices/employee/{id}/`. The server
+  /// requires `employee.manage` and an employee of the caller's
+  /// organization (another organization's answers 404).
+  Future<MobileDeviceList> forEmployee(int employeeId) async {
+    final data = await _api.get<Map<String, dynamic>>(
+      '/devices/employee/$employeeId/',
+    );
+    return MobileDeviceList.fromJson(data);
+  }
+
+  /// Signs device [deviceId] out — `DELETE /devices/{id}/`: every mobile
+  /// session bound to it ends, its push token is cleared and its slot is
+  /// freed; it is signed out on its next request. Web sessions are
+  /// untouched. Allowed for the owner or an `employee.manage` holder.
+  ///
+  /// Returns how many sessions ended (`sessions_ended`).
+  Future<int> revoke(int deviceId) async {
+    _log('revoke() start — device row $deviceId');
+    final data = await _api.delete<dynamic>('/devices/$deviceId/');
+    final ended = JsonSafe.asInt(JsonSafe.asMap(data)['sessions_ended']);
+    _log('revoke() succeeded — device row $deviceId, sessions ended: $ended');
+    return ended;
   }
 
   /// Deactivates the device row so push stops. Never errors on an unknown

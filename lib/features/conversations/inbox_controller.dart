@@ -1347,6 +1347,38 @@ class InboxController extends AsyncNotifier<InboxState> {
     return changed ? out : groups;
   }
 
+  /// A conversation was marked as needing no reply (`POST …/mark-handled/`)
+  /// and the server confirmed it. Shown at once, without a reload: in the
+  /// Needs reply view the row leaves — the server no longer lists it there —
+  /// and in any other view it stays, its needs-reply state cleared.
+  void markedHandled(int conversationId) {
+    final current = state.value;
+    if (current == null) return;
+    // The Needs reply view: `view=needs_reply` is sent exactly when
+    // [ConversationFilters.toQuery] sends it.
+    if (_listFilters.needsReply && !_listFilters.unassigned) {
+      removeConversation(conversationId);
+      return;
+    }
+    var changed = false;
+    final updated = <CustomerConversationGroup>[];
+    for (final group in current.groups) {
+      if (!group.conversations.any(
+        (c) => c.id == conversationId && c.needsReply,
+      )) {
+        updated.add(group);
+        continue;
+      }
+      changed = true;
+      updated.add(
+        group.mapConversations(
+          (c) => c.id == conversationId ? c.copyWith(needsReply: false) : c,
+        ),
+      );
+    }
+    if (changed) state = AsyncData(current.copyWith(groups: updated));
+  }
+
   /// Drops a conversation from the loaded list — it is no longer the agent's
   /// to see (`conversation.access_revoked`). A group left with no threads
   /// goes with it. A refetch of the head could not do this: it says nothing

@@ -31,6 +31,7 @@ import '../../core/widgets/badges.dart';
 import '../../core/widgets/states.dart';
 import '../../l10n/l10n_extensions.dart';
 import '../authentication/auth_controller.dart';
+import '../devices/mobile_devices_section.dart';
 import 'directory_providers.dart';
 import 'working_hours_editor_sheet.dart';
 
@@ -594,6 +595,12 @@ class _EmployeeFormSheetState extends ConsumerState<_EmployeeFormSheet> {
                 )
               : Text(context.l10n.commonSave),
         ),
+        // Editing only, as on the web. Below Save, not in the form: signing a
+        // device out happens at once and is not part of what Save sends.
+        if (widget.existing case final employee?) ...[
+          const Divider(height: Space.xxl * 1.5),
+          MobileDevicesSection.employee(employee.id),
+        ],
       ],
     );
   }

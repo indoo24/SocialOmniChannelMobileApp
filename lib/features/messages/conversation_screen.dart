@@ -1031,6 +1031,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 compact:
                     body.maxHeight <
                     ConversationHeaderDetails.compactBelowBodyHeight,
+                markHandledAction: _canMarkHandled(state)
+                    ? _MarkHandledButton(
+                        conversationId: widget.conversationId,
+                        compact:
+                            body.maxHeight <
+                            ConversationHeaderDetails.compactBelowBodyHeight,
+                      )
+                    : null,
               ),
               // Above the thread, never in the composer's place: a pending
               // review leaves replying exactly as it was.
@@ -1178,6 +1186,155 @@ double _primaryMarkerRoom(
   const spacing = Space.xxs + 4 + Space.sm;
   final room = MediaQuery.sizeOf(context).width - leading - others - spacing;
   return room.clamp(0.0, 168.0);
+}
+
+/// Whether the header offers "Mark as handled": the server says a customer
+/// is waiting for an answer (`needs_reply`) and the newest customer message
+/// is loaded, which is what the action acknowledges — the web's own rule.
+bool _canMarkHandled(ConversationState state) =>
+    state.conversation.needsReply &&
+    ConversationController.latestCustomerMessageId(state.messages) != null;
+
+/// "Mark as handled" — the web's "تم الرد" — in the header's customer row
+/// while the conversation needs a reply: the customer's last message needs
+/// no answer ("تمام"), so the conversation leaves Needs reply without a
+/// message being sent. Not in the action row above: beside Mark as read it
+/// would not fit a narrow phone. A labelled button there; an icon with the
+/// same tooltip while the header is folded to one line ([compact]), or when
+/// the label would not fit the room the row gives it (a narrow phone with
+/// large text).
+///
+/// One tap, no confirmation (the web asks none). While the request runs the
+/// button shows a spinner and takes no further taps. Once the server
+/// confirms, the conversation no longer needs a reply and the button goes;
+/// a short message says so. If the customer has written since, nothing is
+/// recorded and the thread is re-read. On any other failure everything stays
+/// as it was, and the message offers to try again.
+class _MarkHandledButton extends ConsumerStatefulWidget {
+  const _MarkHandledButton({
+    required this.conversationId,
+    this.compact = false,
+  });
+
+  final int conversationId;
+  final bool compact;
+
+  @override
+  ConsumerState<_MarkHandledButton> createState() => _MarkHandledButtonState();
+}
+
+class _MarkHandledButtonState extends ConsumerState<_MarkHandledButton> {
+  bool _busy = false;
+
+  Future<void> _markHandled() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    // Taken now: on success this button leaves the header with the state it
+    // depends on.
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final errorColor = Theme.of(context).colorScheme.error;
+    try {
+      final result = await ref
+          .read(conversationControllerProvider(widget.conversationId).notifier)
+          .markHandled();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            result == MarkHandledResult.handled
+                ? l10n.markedAsHandled
+                : l10n.markAsHandledStale,
+          ),
+        ),
+      );
+    } catch (error) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            error is ApiException && error.message.isNotEmpty
+                ? error.message
+                : l10n.markAsHandledFailed,
+          ),
+          backgroundColor: errorColor,
+          action: SnackBarAction(
+            label: l10n.retryButton,
+            onPressed: () {
+              if (mounted) _markHandled();
+            },
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final label = context.l10n.markAsHandledAction;
+    final icon = _busy
+        ? const SizedBox.square(
+            dimension: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : const Icon(Icons.task_alt_rounded, size: 18);
+    final onPressed = _busy ? null : _markHandled;
+    Widget iconOnly() => IconButton(
+      key: const ValueKey('markAsHandledButton'),
+      tooltip: label,
+      color: Theme.of(context).colorScheme.primary,
+      icon: icon,
+      onPressed: onPressed,
+    );
+    if (widget.compact) return iconOnly();
+    return LayoutBuilder(
+      builder: (context, box) => _labelledWidth(context, label) > box.maxWidth
+          ? iconOnly()
+          : _labelled(label, icon, onPressed),
+    );
+  }
+
+  static const _labelPadding = EdgeInsetsDirectional.fromSTEB(
+    Space.sm,
+    0,
+    Space.md,
+    0,
+  );
+
+  /// What the labelled button needs: padding, icon, gap and the label at
+  /// the user's text size.
+  static double _labelledWidth(BuildContext context, String label) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: Theme.of(context).textTheme.labelLarge,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return _labelPadding.horizontal + 18 + 8 + width + 1;
+  }
+
+  Widget _labelled(String label, Widget icon, VoidCallback? onPressed) {
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: FilledButton.tonalIcon(
+        key: const ValueKey('markAsHandledButton'),
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 40),
+          padding: _labelPadding,
+          visualDensity: VisualDensity.compact,
+        ),
+        icon: icon,
+        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        onPressed: onPressed,
+      ),
+    );
+  }
 }
 
 class _MarkReadButton extends ConsumerStatefulWidget {

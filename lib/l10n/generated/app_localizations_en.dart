@@ -1062,6 +1062,109 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t mark this conversation as read. Try again.';
 
   @override
+  String get markAsHandledAction => 'Mark as handled';
+
+  @override
+  String get markedAsHandled => 'Marked as handled';
+
+  @override
+  String get markAsHandledStale =>
+      'The customer has sent a new message. The conversation has been updated.';
+
+  @override
+  String get markAsHandledFailed =>
+      'Couldn\'t mark this conversation as handled. Try again.';
+
+  @override
+  String get mobileDevicesTitle => 'Mobile devices';
+
+  @override
+  String mobileDevicesUsage(int used, int limit) {
+    return '$used of $limit authorized';
+  }
+
+  @override
+  String get mobileDevicesNotEnforced => 'limit not yet enforced here';
+
+  @override
+  String get mobileDevicesEmptyTitle => 'No mobile devices';
+
+  @override
+  String get mobileDevicesEmptyBody =>
+      'A device appears here the first time it signs in to the Scenario app.';
+
+  @override
+  String get mobileDevicesLoading => 'Loading mobile devices';
+
+  @override
+  String get mobileDevicesLoadFailed => 'Couldn\'t load mobile devices.';
+
+  @override
+  String get mobileDevicesOwnHint =>
+      'Signing a device out ends its app session immediately. Browser sessions are unaffected.';
+
+  @override
+  String get mobileDeviceUnnamed => 'Unnamed device';
+
+  @override
+  String get mobileDeviceAuthorized => 'Authorized';
+
+  @override
+  String get mobileDeviceNotAuthorized => 'Not authorized';
+
+  @override
+  String get mobileDeviceRevokedBadge => 'Revoked';
+
+  @override
+  String get mobileDeviceThisDevice => 'This device';
+
+  @override
+  String mobileDeviceLastActive(String when) {
+    return 'last active $when';
+  }
+
+  @override
+  String get mobileDeviceNeverActive => 'never active';
+
+  @override
+  String get mobileDeviceRevokeAction => 'Sign out';
+
+  @override
+  String mobileDeviceRevokeTooltip(String name) {
+    return 'Sign out $name';
+  }
+
+  @override
+  String get mobileDeviceRevokeConfirmTitle => 'Sign out this device?';
+
+  @override
+  String mobileDeviceRevokeConfirmBody(String name) {
+    return '$name will be signed out of the Scenario app and stop receiving notifications. Browser sessions are unaffected.';
+  }
+
+  @override
+  String get mobileDeviceRevokeCurrentConfirmBody =>
+      'This is the device you\'re using now. You\'ll be signed out of the app right away.';
+
+  @override
+  String get mobileDeviceRevoked => 'Device signed out';
+
+  @override
+  String mobileDeviceSessionsEnded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mobile sessions ended.',
+      one: '1 mobile session ended.',
+      zero: 'No mobile session was active.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mobileDeviceRevokeFailed => 'Couldn\'t sign this device out.';
+
+  @override
   String get photoMessageLabel => 'Photo';
 
   @override

@@ -195,6 +195,8 @@ class Conversation {
     this.markers = const [],
     this.primaryMarker,
     this.customState,
+    this.needsReply = false,
+    this.acknowledgedCustomerMessageId,
   });
 
   final int id;
@@ -295,6 +297,17 @@ class Conversation {
   /// state's base status.
   final ConversationCustomState? customState;
 
+  /// Whether a customer is waiting for a human answer (`needs_reply`) — what
+  /// puts the conversation in the Needs reply view. Decided by the server;
+  /// false when the response does not carry it.
+  final bool needsReply;
+
+  /// The customer message someone marked as needing no reply
+  /// (`acknowledged_customer_message_id`, via `POST …/mark-handled/`), or
+  /// null when none has been. A later customer message makes it stale on the
+  /// server, which then reports [needsReply] again.
+  final int? acknowledgedCustomerMessageId;
+
   factory Conversation.fromJson(Map<String, dynamic> json) => Conversation(
     id: JsonSafe.asInt(json['id'], fallback: -1),
     customer: CustomerBrief.fromJson(JsonSafe.asMap(json['customer'])),
@@ -363,6 +376,10 @@ class Conversation {
     markers: parseMarkers(json['markers']),
     primaryMarker: PrimaryMarker.fromJson(json['primary_marker']),
     customState: ConversationCustomState.fromJsonOrNull(json['custom_state']),
+    needsReply: JsonSafe.asBool(json['needs_reply']),
+    acknowledgedCustomerMessageId: JsonSafe.asIntOrNull(
+      json['acknowledged_customer_message_id'],
+    ),
   );
 
   /// True when the platform's own limits refuse another message right now.
@@ -420,6 +437,8 @@ class Conversation {
     ConversationReview? review,
     bool clearReview = false,
     bool clearCustomState = false,
+    bool? needsReply,
+    int? acknowledgedCustomerMessageId,
   }) => Conversation(
     id: id,
     customer: customer,
@@ -471,6 +490,9 @@ class Conversation {
     primaryMarker: primaryMarker,
     // A built-in status set here ends any custom state.
     customState: clearCustomState ? null : customState,
+    needsReply: needsReply ?? this.needsReply,
+    acknowledgedCustomerMessageId:
+        acknowledgedCustomerMessageId ?? this.acknowledgedCustomerMessageId,
   );
 }
 

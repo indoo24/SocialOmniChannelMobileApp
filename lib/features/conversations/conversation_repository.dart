@@ -807,6 +807,27 @@ class ConversationRepository {
     return Conversation.fromJson(data);
   }
 
+  /// Records that the newest customer message needs no reply —
+  /// `POST /conversations/{id}/mark-handled/` with `{customer_message_id}`,
+  /// the web's "تم الرد" — so the conversation leaves Needs reply without a
+  /// message being sent. Answers with the conversation as it now stands.
+  ///
+  /// [customerMessageId] must be the newest inbound message the agent has
+  /// seen: if the customer has written since, the server refuses with 409
+  /// `LATEST_CUSTOMER_MESSAGE_CHANGED` and records nothing. Idempotent; only
+  /// an administrator or the assignee may do it (403 otherwise). There is no
+  /// endpoint that reverses it — a later customer message does that.
+  Future<Conversation> markHandled(
+    int conversationId, {
+    required int customerMessageId,
+  }) async {
+    final data = await _api.post<Map<String, dynamic>>(
+      '/conversations/$conversationId/mark-handled/',
+      body: {'customer_message_id': customerMessageId},
+    );
+    return Conversation.fromJson(data);
+  }
+
   /// Pins (`POST`) or unpins (`DELETE`) `/conversations/{id}/pin/` for the
   /// signed-in employee only. Both are idempotent and answer with the
   /// conversation; its `is_pinned` is the state to show. Should a response
