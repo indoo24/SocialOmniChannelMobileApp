@@ -1062,6 +1062,112 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t mark this conversation as read. Try again.';
 
   @override
+  String get markAsHandledAction => 'Mark as handled';
+
+  @override
+  String get markedAsHandled => 'Marked as handled';
+
+  @override
+  String get markAsHandledStale =>
+      'The customer has sent a new message. The conversation has been updated.';
+
+  @override
+  String get markAsHandledFailed =>
+      'Couldn\'t mark this conversation as handled. Try again.';
+
+  @override
+  String get swipeMarkAsReplied => 'Mark as replied';
+
+  @override
+  String get mobileDevicesTitle => 'Mobile devices';
+
+  @override
+  String mobileDevicesUsage(int used, int limit) {
+    return '$used of $limit authorized';
+  }
+
+  @override
+  String get mobileDevicesNotEnforced => 'limit not yet enforced here';
+
+  @override
+  String get mobileDevicesEmptyTitle => 'No mobile devices';
+
+  @override
+  String get mobileDevicesEmptyBody =>
+      'A device appears here the first time it signs in to the Scenario app.';
+
+  @override
+  String get mobileDevicesLoading => 'Loading mobile devices';
+
+  @override
+  String get mobileDevicesLoadFailed => 'Couldn\'t load mobile devices.';
+
+  @override
+  String get mobileDevicesOwnHint =>
+      'Signing a device out ends its app session immediately. Browser sessions are unaffected.';
+
+  @override
+  String get mobileDeviceUnnamed => 'Unnamed device';
+
+  @override
+  String get mobileDeviceAuthorized => 'Authorized';
+
+  @override
+  String get mobileDeviceNotAuthorized => 'Not authorized';
+
+  @override
+  String get mobileDeviceRevokedBadge => 'Revoked';
+
+  @override
+  String get mobileDeviceThisDevice => 'This device';
+
+  @override
+  String mobileDeviceLastActive(String when) {
+    return 'last active $when';
+  }
+
+  @override
+  String get mobileDeviceNeverActive => 'never active';
+
+  @override
+  String get mobileDeviceRevokeAction => 'Sign out';
+
+  @override
+  String mobileDeviceRevokeTooltip(String name) {
+    return 'Sign out $name';
+  }
+
+  @override
+  String get mobileDeviceRevokeConfirmTitle => 'Sign out this device?';
+
+  @override
+  String mobileDeviceRevokeConfirmBody(String name) {
+    return '$name will be signed out of the Scenario app and stop receiving notifications. Browser sessions are unaffected.';
+  }
+
+  @override
+  String get mobileDeviceRevokeCurrentConfirmBody =>
+      'This is the device you\'re using now. You\'ll be signed out of the app right away.';
+
+  @override
+  String get mobileDeviceRevoked => 'Device signed out';
+
+  @override
+  String mobileDeviceSessionsEnded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mobile sessions ended.',
+      one: '1 mobile session ended.',
+      zero: 'No mobile session was active.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mobileDeviceRevokeFailed => 'Couldn\'t sign this device out.';
+
+  @override
   String get photoMessageLabel => 'Photo';
 
   @override
@@ -3423,6 +3529,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t download attachment. Please try again.';
 
   @override
+  String get imageSavedToGallery => 'Image saved to gallery';
+
+  @override
+  String get imageSaveFailed =>
+      'Couldn\'t save the image to the gallery. Please try again.';
+
+  @override
+  String get imageSaveUnsupported =>
+      'This file isn\'t an image that can be saved to the gallery.';
+
+  @override
+  String get imageSavePermissionDenied =>
+      'Allow storage access to save images to the gallery.';
+
+  @override
+  String get imageDownloadFailed =>
+      'Couldn\'t download the image. Please try again.';
+
+  @override
   String get noAppToOpenFileError => 'No application found to open this file.';
 
   @override
@@ -5602,6 +5727,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryImageFailed => 'Couldn\'t load this image.';
 
   @override
+  String get galleryRotateImage => 'Rotate image';
+
+  @override
+  String get galleryImageTitle => 'Image attachment';
+
+  @override
+  String get galleryFromCustomer => 'From the customer';
+
+  @override
+  String get galleryFromTeam => 'From the team';
+
+  @override
+  String galleryFromSender(String name) {
+    return 'From $name';
+  }
+
+  @override
   String get attachContactAction => 'Contact';
 
   @override
@@ -6729,4 +6871,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get markersNoTeamsForScope => 'No active teams yet.';
+
+  @override
+  String get teamWorkflowTitle => 'Team workflow';
+
+  @override
+  String get teamWorkflowSubtitle =>
+      'Built from recorded team ownership, never from who owns a conversation today. Each figure counts the conversations a team was given in this window.';
+
+  @override
+  String get teamWorkflowCoverageComplete =>
+      'Every conversation in this window has a recorded team.';
+
+  @override
+  String teamWorkflowCoveragePartial(int count, int total, String label) {
+    return '$count of $total conversations in this window have no recorded team. They are reported as $label rather than assigned to anybody.';
+  }
+
+  @override
+  String teamWorkflowHistoryFrom(String date) {
+    return 'Team history starts $date.';
+  }
+
+  @override
+  String get teamWorkflowNoHistory =>
+      'No team ownership has been recorded yet, so there is nothing to report.';
+
+  @override
+  String get teamWorkflowEmpty => 'No team activity in this window.';
+
+  @override
+  String get teamWorkflowTeamsTitle => 'Team performance';
+
+  @override
+  String get teamWorkflowReceived => 'Received';
+
+  @override
+  String get teamWorkflowReplied => 'Replied';
+
+  @override
+  String get teamWorkflowResolved => 'Resolved';
+
+  @override
+  String get teamWorkflowMarked => 'Marked';
+
+  @override
+  String get teamWorkflowTransferredAway => 'Handed on';
+
+  @override
+  String get teamWorkflowCustomers => 'Customers';
+
+  @override
+  String get teamWorkflowChannels => 'Channel to team';
+
+  @override
+  String get teamWorkflowChannelsHint =>
+      'Where each channel\'s conversations entered the workflow.';
+
+  @override
+  String get teamWorkflowMarkers => 'Markers used';
+
+  @override
+  String get teamWorkflowMarkersHint =>
+      'Grouped by the label recorded at the time, so renaming a marker does not rewrite the past.';
+
+  @override
+  String teamWorkflowMarkerApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Applied $count times',
+      one: 'Applied once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamWorkflowTransitions => 'Handoffs between teams';
+
+  @override
+  String teamWorkflowTransitionSemantics(String from, String to, int count) {
+    return '$from to $to: $count';
+  }
+
+  @override
+  String get teamWorkflowResolution => 'Resolution';
+
+  @override
+  String get teamWorkflowUndone => 'Undone';
+
+  @override
+  String get teamWorkflowReopened => 'Reopened';
+
+  @override
+  String get teamWorkflowResolutionHint =>
+      'Undone and reopened are counted separately: one says the resolve was a mistake, the other that the customer came back.';
+
+  @override
+  String get teamWorkflowNothingRecorded => 'Nothing recorded in this window.';
+
+  @override
+  String get loginDeviceLimitReachedError =>
+      'This account has reached its authorized device limit. Please contact your administrator to authorize another device or revoke an existing device.';
 }

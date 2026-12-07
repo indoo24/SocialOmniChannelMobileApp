@@ -105,6 +105,11 @@ class ConversationFilters {
   /// a conversation can be read and still need a reply, or unread and not.
   final bool needsReply;
 
+  /// Whether these filters ask the server for the Needs reply view — sent
+  /// exactly when [toQuery] sends `view=needs_reply` (never with
+  /// [unassigned], which is a view of its own).
+  bool get isNeedsReplyView => needsReply && !unassigned;
+
   /// The order of the Needs reply view; sent only with [needsReply].
   final NeedsReplyOrder needsReplyOrder;
   final String search;
@@ -145,7 +150,7 @@ class ConversationFilters {
     // only accepts a specific employee id.
     if (unassigned) query['view'] = 'unassigned';
     // A quick filter of its own, so never sent with `view=unassigned`.
-    if (needsReply && !unassigned) {
+    if (isNeedsReplyView) {
       query['view'] = 'needs_reply';
       query['ordering'] = needsReplyOrder.ordering;
     }
@@ -803,6 +808,27 @@ class ConversationRepository {
     final data = await _api.post<Map<String, dynamic>>(
       '/conversations/$conversationId/follow-up/',
       body: body,
+    );
+    return Conversation.fromJson(data);
+  }
+
+  /// Records that the newest customer message needs no reply —
+  /// `POST /conversations/{id}/mark-handled/` with `{customer_message_id}`,
+  /// the web's "تم الرد" — so the conversation leaves Needs reply without a
+  /// message being sent. Answers with the conversation as it now stands.
+  ///
+  /// [customerMessageId] must be the newest inbound message the agent has
+  /// seen: if the customer has written since, the server refuses with 409
+  /// `LATEST_CUSTOMER_MESSAGE_CHANGED` and records nothing. Idempotent; only
+  /// an administrator or the assignee may do it (403 otherwise). There is no
+  /// endpoint that reverses it — a later customer message does that.
+  Future<Conversation> markHandled(
+    int conversationId, {
+    required int customerMessageId,
+  }) async {
+    final data = await _api.post<Map<String, dynamic>>(
+      '/conversations/$conversationId/mark-handled/',
+      body: {'customer_message_id': customerMessageId},
     );
     return Conversation.fromJson(data);
   }

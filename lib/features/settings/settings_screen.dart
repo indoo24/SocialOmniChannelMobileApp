@@ -40,6 +40,7 @@ import '../ai_knowledge/ai_knowledge_settings_tab.dart';
 import '../authentication/auth_controller.dart';
 import '../notifications/notification_bell_button.dart';
 import '../conversations/inbox_controller.dart';
+import '../devices/mobile_devices_section.dart';
 import '../directory/directory_providers.dart';
 import '../messages/conversation_controller.dart';
 import 'channel_connect_sheets.dart';
@@ -206,6 +207,11 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
 
         const SizedBox(height: Space.xl),
         const _PreferencesSection(),
+
+        // This employee's own phones and tablets, between their details and
+        // Security as on the web's Profile tab.
+        const Divider(height: Space.xxl),
+        const MobileDevicesSection.mine(),
 
         // Security lives here rather than in a tab of its own; see the
         // library comment. It replaces the organization/role/sign-out block

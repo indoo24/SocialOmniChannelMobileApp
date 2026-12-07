@@ -57,6 +57,70 @@ class ConversationState {
   );
 }
 
+/// What [ConversationController.markHandled] did.
+enum MarkHandledResult {
+  /// Recorded: the conversation no longer needs a reply.
+  handled,
+
+  /// Not recorded: the customer has written since the message that was
+  /// acknowledged. The thread is re-read.
+  stale,
+}
+
+/// "Mark as handled" (the web's "تم الرد") itself — the one operation behind
+/// the conversation header's button ([ConversationController.markHandled])
+/// and the inbox's swipe on a Needs reply row
+/// (`InboxMarkHandledController`). Each finds the customer message to
+/// acknowledge its own way; what is sent, and what the inbox does with the
+/// answer, is this.
+abstract final class MarkHandledOperation {
+  /// `POST …/mark-handled/` for [customerMessageId], which must be the newest
+  /// customer message ([ConversationRepository.markHandled]).
+  ///
+  /// The conversation as the server now holds it — or null when the
+  /// acknowledgement was stale (409 `LATEST_CUSTOMER_MESSAGE_CHANGED`: the
+  /// customer has written since). Then nothing was recorded, and the inbox
+  /// is re-read so the new message shows. Any other refusal is rethrown with
+  /// nothing changed.
+  static Future<Conversation?> send(
+    Ref ref,
+    int conversationId, {
+    required int customerMessageId,
+  }) async {
+    try {
+      return await ref
+          .read(conversationRepositoryProvider)
+          .markHandled(conversationId, customerMessageId: customerMessageId);
+    } on ApiException catch (error) {
+      if (error.code != 'LATEST_CUSTOMER_MESSAGE_CHANGED') rethrow;
+      if (ref.mounted) {
+        unawaited(ref.read(inboxControllerProvider.notifier).refreshQuietly());
+      }
+      return null;
+    }
+  }
+
+  /// Shows [updated], as confirmed for [conversationId], in the inbox at once — in Needs reply its
+  /// row leaves, elsewhere it no longer needs a reply, and the Needs reply
+  /// count drops with it ([InboxController.markedHandled]) — then re-reads
+  /// the server's own list and counts behind it, queued after any refresh
+  /// already running so an older answer cannot be the last word.
+  ///
+  /// Without [resync] nothing is re-read: for the inbox's swipe, which has
+  /// already shown the change and keeps older answers from undoing it.
+  static void showInInbox(
+    Ref ref,
+    int conversationId,
+    Conversation updated, {
+    bool resync = true,
+  }) {
+    if (!ref.mounted) return;
+    final inbox = ref.read(inboxControllerProvider.notifier);
+    if (!updated.needsReply) inbox.markedHandled(conversationId);
+    if (resync) unawaited(inbox.refreshQuietly());
+  }
+}
+
 class ConversationController extends AsyncNotifier<ConversationState> {
   ConversationController(this.conversationId);
 
@@ -77,6 +141,19 @@ class ConversationController extends AsyncNotifier<ConversationState> {
 
   /// The explicit mark-read request in flight, joined by repeated taps.
   Future<void>? _explicitRead;
+
+  /// Bumped by every successful [markHandled], which records
+  /// [_handledMessageId]. A detail requested before then still says the
+  /// conversation needs a reply, so it must not bring that back.
+  int _handledEpoch = 0;
+  int? _handledMessageId;
+
+  /// The mark-handled request in flight, joined by repeated taps.
+  Future<MarkHandledResult>? _markHandled;
+
+  /// Both epochs, captured when a detail request starts.
+  ({int read, int handled}) get _epochs =>
+      (read: _readEpoch, handled: _handledEpoch);
 
   @override
   Future<ConversationState> build() async {
@@ -127,7 +204,7 @@ class ConversationController extends AsyncNotifier<ConversationState> {
     );
 
     final repository = ref.read(conversationRepositoryProvider);
-    final epoch = _readEpoch;
+    final epoch = _epochs;
 
     final List<Object> results;
     try {
@@ -140,7 +217,10 @@ class ConversationController extends AsyncNotifier<ConversationState> {
       rethrow;
     }
 
-    final conversation = _sinceExplicitRead(results[0] as Conversation, epoch);
+    final conversation = _sinceLocalActions(
+      results[0] as Conversation,
+      epoch,
+    );
     final page = results[1] as Paginated<Message>;
 
     RealtimeLogger.log(
@@ -602,14 +682,14 @@ class ConversationController extends AsyncNotifier<ConversationState> {
     final running = _aiAction;
     if (running != null) return running;
     final action = () async {
-      final epoch = _readEpoch;
+      final epoch = _epochs;
       try {
         final updated = await call(ref.read(conversationRepositoryProvider));
         if (!ref.mounted) return;
         final current = state.value;
         if (current != null) {
           state = AsyncData(
-            current.copyWith(conversation: _sinceExplicitRead(updated, epoch)),
+            current.copyWith(conversation: _sinceLocalActions(updated, epoch)),
           );
         }
         if (refreshMessages) await refreshFromServer();
@@ -658,14 +738,14 @@ class ConversationController extends AsyncNotifier<ConversationState> {
 
   Future<void> _refreshConversationDetail() async {
     try {
-      final epoch = _readEpoch;
+      final epoch = _epochs;
       final updated = await ref
           .read(conversationRepositoryProvider)
           .detail(conversationId);
       final current = state.value;
       if (current != null) {
         state = AsyncData(
-          current.copyWith(conversation: _sinceExplicitRead(updated, epoch)),
+          current.copyWith(conversation: _sinceLocalActions(updated, epoch)),
         );
       }
     } catch (_) {}
@@ -1046,10 +1126,10 @@ class ConversationController extends AsyncNotifier<ConversationState> {
     _isRefreshing = true;
     try {
       final repository = ref.read(conversationRepositoryProvider);
-      final epoch = _readEpoch;
+      final epoch = _epochs;
       Conversation? freshConvo;
       try {
-        freshConvo = _sinceExplicitRead(
+        freshConvo = _sinceLocalActions(
           await repository.detail(current.conversation.id),
           epoch,
         );
@@ -1275,12 +1355,124 @@ class ConversationController extends AsyncNotifier<ConversationState> {
     _showInInbox(remaining);
   }
 
-  /// [fresh], unless an explicit mark-read succeeded after it was requested
-  /// at [epoch]: then the badge stays as that action left it.
-  Conversation _sinceExplicitRead(Conversation fresh, int epoch) {
-    if (epoch == _readEpoch) return fresh;
-    final known = state.value?.conversation.unreadCount;
-    return known == null ? fresh : fresh.copyWith(unreadCount: known);
+  /// [fresh], less what it cannot know: it was requested at [epoch], and an
+  /// action that succeeded since then is kept as that action left it.
+  ///
+  /// * An explicit mark-read: the badge stays as it left it.
+  /// * A mark-handled: the conversation stays out of Needs reply — unless a
+  ///   customer message newer than the one handled has arrived here since,
+  ///   which makes the acknowledgement stale on the server too.
+  Conversation _sinceLocalActions(
+    Conversation fresh,
+    ({int read, int handled}) epoch,
+  ) {
+    final current = state.value;
+    if (current == null) return fresh;
+    var result = fresh;
+    if (epoch.read != _readEpoch) {
+      result = result.copyWith(unreadCount: current.conversation.unreadCount);
+    }
+    if (epoch.handled != _handledEpoch && result.needsReply) {
+      final newest = latestCustomerMessageId(current.messages);
+      if (newest == null || newest == _handledMessageId) {
+        result = result.copyWith(
+          needsReply: false,
+          acknowledgedCustomerMessageId: _handledMessageId,
+        );
+      }
+    }
+    return result;
+  }
+
+  /// The newest customer (inbound) message among [messages] — latest
+  /// `sent_at`, then highest id — or null when none is loaded. What "Mark as
+  /// handled" acknowledges, chosen as the web chooses it.
+  static int? latestCustomerMessageId(List<Message> messages) {
+    Message? newest;
+    for (final m in messages) {
+      if (m.direction != 'INBOUND' || m.id <= 0) continue;
+      if (newest == null ||
+          m.sentAt.isAfter(newest.sentAt) ||
+          (m.sentAt.isAtSameMomentAs(newest.sentAt) && m.id > newest.id)) {
+        newest = m;
+      }
+    }
+    return newest?.id;
+  }
+
+  /// "Mark as handled" (the web's "تم الرد"): the newest customer message
+  /// needs no reply, so the conversation leaves Needs reply without a message
+  /// being sent — `POST …/mark-handled/` with that message's id.
+  ///
+  /// A call while one is in flight joins it rather than sending again.
+  ///
+  /// * [MarkHandledResult.handled]: the server's answer is shown at once —
+  ///   here, and on the inbox row, which leaves the Needs reply view — and
+  ///   the inbox and its counts are re-read behind it.
+  /// * [MarkHandledResult.stale]: the customer has written since (409
+  ///   `LATEST_CUSTOMER_MESSAGE_CHANGED`). Nothing was recorded; the thread
+  ///   and the inbox are re-read so the new message shows.
+  ///
+  /// Any other refusal is rethrown with nothing changed (a 404 is lost
+  /// access, as everywhere else).
+  ///
+  /// [resyncInbox] false leaves the inbox list and counts un-reread after
+  /// success — for the inbox's swipe, which has already shown it. A call
+  /// joining one in flight gets that one's choice.
+  Future<MarkHandledResult> markHandled({bool resyncInbox = true}) =>
+      _markHandled ??= _sendMarkHandled(
+        resyncInbox,
+      ).whenComplete(() => _markHandled = null);
+
+  Future<MarkHandledResult> _sendMarkHandled(bool resyncInbox) async {
+    final current = state.value;
+    final messageId = current == null
+        ? null
+        : latestCustomerMessageId(current.messages);
+    if (messageId == null) {
+      throw StateError('No customer message is loaded to mark as handled.');
+    }
+    RealtimeLogger.log(
+      'CONTROLLER',
+      'MARK_HANDLED',
+      conversationId: conversationId.toString(),
+      messageId: messageId.toString(),
+    );
+    final epoch = _epochs;
+    final Conversation? updated;
+    try {
+      updated = await MarkHandledOperation.send(
+        ref,
+        conversationId,
+        customerMessageId: messageId,
+      );
+    } on ApiException catch (error) {
+      if (ref.mounted && error.statusCode == 404) _lostAccess();
+      rethrow;
+    }
+    if (updated == null) {
+      if (ref.mounted) unawaited(refreshFromServer());
+      return MarkHandledResult.stale;
+    }
+    _handledEpoch++;
+    _handledMessageId = messageId;
+    if (!ref.mounted) return MarkHandledResult.handled;
+    final latest = state.value;
+    if (latest != null) {
+      // This answer is the server's word on the handled state; only a
+      // mark-read since it was asked for is kept over it.
+      final since = (read: epoch.read, handled: _handledEpoch);
+      state = AsyncData(
+        latest.copyWith(conversation: _sinceLocalActions(updated, since)),
+      );
+    }
+    MarkHandledOperation.showInInbox(
+      ref,
+      conversationId,
+      updated,
+      resync: resyncInbox,
+    );
+    return MarkHandledResult.handled;
   }
 
   /// Shows [unreadCount] as this thread's badge on its inbox row and in the

@@ -9,6 +9,7 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api/api_exception.dart';
 import '../../core/models/conversation.dart';
 import '../../core/models/customer_detail.dart';
 import '../../core/models/customer_fields.dart';
@@ -17,6 +18,7 @@ import '../../core/models/employee.dart';
 import '../../core/models/performance.dart';
 import '../../core/models/routing_policy.dart';
 import '../../core/models/routing_workload.dart';
+import '../../core/models/team_workflow.dart';
 import '../../core/providers.dart';
 import '../authentication/auth_controller.dart';
 import '../dashboard/dashboard_cache.dart';
@@ -115,6 +117,44 @@ final teamFormEmployeesProvider =
       }
       return employees;
     });
+
+/// Whether [employee] gets the Team workflow report — the web's rule:
+/// `analytics.view`, in an organization on team-first routing (the endpoint
+/// 404s for any other).
+bool teamWorkflowAvailable(Employee? employee) =>
+    employee != null &&
+    employee.teamFirstAssignmentEnabled &&
+    employee.can(Perm.analyticsView);
+
+/// `GET /dashboard/team-workflow/` for the shared Dashboard/Analytics date
+/// filter, through [DashboardCache] like the summary: one request per range,
+/// however many widgets read it. Read only where [teamWorkflowAvailable].
+final teamWorkflowProvider = FutureProvider<TeamWorkflowReport>(
+  retry: _retryTeamWorkflow,
+  (ref) {
+    final filter = ref.watch(dashboardDateFilterProvider);
+    final repository = ref.watch(directoryRepositoryProvider);
+    final cache = ref.watch(dashboardCacheProvider);
+
+    return cache.teamWorkflow.run(
+      dashboardTeamWorkflowKey(filter),
+      () => repository.teamWorkflow(
+        preset: filter.preset?.apiValue,
+        from: filter.fromApiString,
+        to: filter.toApiString,
+      ),
+    );
+  },
+);
+
+/// Riverpod retries a failed provider on its own, which is worth it for a
+/// network failure or a 5xx. A 4xx will not change on asking again — 400 is
+/// a range the backend does not accept, 403 a missing permission, 404 an
+/// organization outside the team-first rollout — so it is not asked again.
+Duration? _retryTeamWorkflow(int retryCount, Object error) =>
+    error is ApiException && error.statusCode >= 400 && error.statusCode < 500
+    ? null
+    : ProviderContainer.defaultRetry(retryCount, error);
 
 /// Volume per connected channel, served from [AnalyticsCache].
 ///

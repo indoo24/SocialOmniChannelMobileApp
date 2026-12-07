@@ -1063,6 +1063,114 @@ class AppLocalizationsAr extends AppLocalizations {
   String get markAsReadFailed => 'تعذّر تعليم المحادثة كمقروءة. حاول مرة أخرى.';
 
   @override
+  String get markAsHandledAction => 'تم الرد';
+
+  @override
+  String get markedAsHandled => 'تم تعليم الرسالة كمعالجة';
+
+  @override
+  String get markAsHandledStale =>
+      'وصلت رسالة جديدة من العميل. تم تحديث المحادثة.';
+
+  @override
+  String get markAsHandledFailed =>
+      'تعذّر تعليم المحادثة كمعالجة. حاول مرة أخرى.';
+
+  @override
+  String get swipeMarkAsReplied => 'تم الرد';
+
+  @override
+  String get mobileDevicesTitle => 'الأجهزة المحمولة';
+
+  @override
+  String mobileDevicesUsage(int used, int limit) {
+    return '$used من $limit مُصرّح';
+  }
+
+  @override
+  String get mobileDevicesNotEnforced => 'الحد غير مُطبَّق هنا بعد';
+
+  @override
+  String get mobileDevicesEmptyTitle => 'لا توجد أجهزة محمولة';
+
+  @override
+  String get mobileDevicesEmptyBody =>
+      'يظهر الجهاز هنا عند أول تسجيل دخول من تطبيق Scenario.';
+
+  @override
+  String get mobileDevicesLoading => 'جارٍ تحميل الأجهزة المحمولة';
+
+  @override
+  String get mobileDevicesLoadFailed => 'تعذّر تحميل الأجهزة المحمولة.';
+
+  @override
+  String get mobileDevicesOwnHint =>
+      'تسجيل خروج الجهاز يُنهي جلسة التطبيق فورًا، ولا يؤثّر على جلسات المتصفح.';
+
+  @override
+  String get mobileDeviceUnnamed => 'جهاز بدون اسم';
+
+  @override
+  String get mobileDeviceAuthorized => 'مُصرّح';
+
+  @override
+  String get mobileDeviceNotAuthorized => 'غير مُصرّح';
+
+  @override
+  String get mobileDeviceRevokedBadge => 'مُلغى';
+
+  @override
+  String get mobileDeviceThisDevice => 'هذا الجهاز';
+
+  @override
+  String mobileDeviceLastActive(String when) {
+    return 'آخر نشاط $when';
+  }
+
+  @override
+  String get mobileDeviceNeverActive => 'لا نشاط';
+
+  @override
+  String get mobileDeviceRevokeAction => 'تسجيل الخروج';
+
+  @override
+  String mobileDeviceRevokeTooltip(String name) {
+    return 'تسجيل خروج $name';
+  }
+
+  @override
+  String get mobileDeviceRevokeConfirmTitle => 'تسجيل خروج هذا الجهاز؟';
+
+  @override
+  String mobileDeviceRevokeConfirmBody(String name) {
+    return 'سيتم تسجيل خروج $name من تطبيق Scenario وإيقاف إشعاراته. جلسات المتصفح غير متأثرة.';
+  }
+
+  @override
+  String get mobileDeviceRevokeCurrentConfirmBody =>
+      'هذا هو الجهاز الذي تستخدمه الآن. سيتم تسجيل خروجك من التطبيق فورًا.';
+
+  @override
+  String get mobileDeviceRevoked => 'تم تسجيل خروج الجهاز';
+
+  @override
+  String mobileDeviceSessionsEnded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم إنهاء $count جلسة على الهاتف.',
+      few: 'تم إنهاء $count جلسات على الهاتف.',
+      two: 'تم إنهاء جلستين على الهاتف.',
+      one: 'تم إنهاء جلسة واحدة على الهاتف.',
+      zero: 'لم تكن هناك جلسة نشطة على الهاتف.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mobileDeviceRevokeFailed => 'تعذّر تسجيل خروج الجهاز.';
+
+  @override
   String get photoMessageLabel => 'صورة';
 
   @override
@@ -3444,6 +3552,24 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تنزيل المرفق. يرجى المحاولة مرة أخرى.';
 
   @override
+  String get imageSavedToGallery => 'تم حفظ الصورة في المعرض';
+
+  @override
+  String get imageSaveFailed =>
+      'تعذّر حفظ الصورة في المعرض. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get imageSaveUnsupported => 'هذا الملف ليس صورة يمكن حفظها في المعرض.';
+
+  @override
+  String get imageSavePermissionDenied =>
+      'اسمح بالوصول إلى التخزين لحفظ الصور في المعرض.';
+
+  @override
+  String get imageDownloadFailed =>
+      'تعذّر تنزيل الصورة. يرجى المحاولة مرة أخرى.';
+
+  @override
   String get noAppToOpenFileError => 'لم يتم العثور على تطبيق لفتح هذا الملف.';
 
   @override
@@ -5647,6 +5773,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get galleryImageFailed => 'تعذّر تحميل هذه الصورة.';
 
   @override
+  String get galleryRotateImage => 'تدوير الصورة';
+
+  @override
+  String get galleryImageTitle => 'صورة مرفقة';
+
+  @override
+  String get galleryFromCustomer => 'من العميل';
+
+  @override
+  String get galleryFromTeam => 'من الفريق';
+
+  @override
+  String galleryFromSender(String name) {
+    return 'من $name';
+  }
+
+  @override
   String get attachContactAction => 'جهة اتصال';
 
   @override
@@ -6791,4 +6934,110 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get markersNoTeamsForScope => 'لا توجد فرق نشطة بعد.';
+
+  @override
+  String get teamWorkflowTitle => 'سير عمل الفريق';
+
+  @override
+  String get teamWorkflowSubtitle =>
+      'مبني على ملكية الفريق المسجلة، لا على من يملك المحادثة اليوم. كل رقم يعد المحادثات التي أُسندت للفريق في هذه المدة.';
+
+  @override
+  String get teamWorkflowCoverageComplete =>
+      'كل محادثة في هذه المدة لها فريق مسجل.';
+
+  @override
+  String teamWorkflowCoveragePartial(int count, int total, String label) {
+    return '$count من $total محادثة في هذه المدة بلا فريق مسجل، وتُعرض باسم $label بدلاً من إسنادها لأحد.';
+  }
+
+  @override
+  String teamWorkflowHistoryFrom(String date) {
+    return 'تاريخ الفرق يبدأ $date.';
+  }
+
+  @override
+  String get teamWorkflowNoHistory =>
+      'لم تُسجل أي ملكية فريق بعد، فلا شيء لعرضه.';
+
+  @override
+  String get teamWorkflowEmpty => 'لا نشاط للفرق في هذه المدة.';
+
+  @override
+  String get teamWorkflowTeamsTitle => 'أداء الفرق';
+
+  @override
+  String get teamWorkflowReceived => 'استلم';
+
+  @override
+  String get teamWorkflowReplied => 'رد';
+
+  @override
+  String get teamWorkflowResolved => 'أنهى';
+
+  @override
+  String get teamWorkflowMarked => 'وُسم';
+
+  @override
+  String get teamWorkflowTransferredAway => 'حُوّل';
+
+  @override
+  String get teamWorkflowCustomers => 'عملاء';
+
+  @override
+  String get teamWorkflowChannels => 'القناة إلى الفريق';
+
+  @override
+  String get teamWorkflowChannelsHint =>
+      'من أين دخلت محادثات كل قناة إلى سير العمل.';
+
+  @override
+  String get teamWorkflowMarkers => 'الوسوم المستخدمة';
+
+  @override
+  String get teamWorkflowMarkersHint =>
+      'مجمعة حسب الاسم المسجل وقت الاستخدام، فلا تغير إعادة التسمية الماضي.';
+
+  @override
+  String teamWorkflowMarkerApplied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'طُبّق $count مرة',
+      many: 'طُبّق $count مرة',
+      few: 'طُبّق $count مرات',
+      two: 'طُبّق مرتين',
+      one: 'طُبّق مرة واحدة',
+      zero: 'لم يُطبّق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamWorkflowTransitions => 'التحويل بين الفرق';
+
+  @override
+  String teamWorkflowTransitionSemantics(String from, String to, int count) {
+    return 'من $from إلى $to: $count';
+  }
+
+  @override
+  String get teamWorkflowResolution => 'الإنهاء';
+
+  @override
+  String get teamWorkflowUndone => 'أُلغي';
+
+  @override
+  String get teamWorkflowReopened => 'أُعيد فتحه';
+
+  @override
+  String get teamWorkflowResolutionHint =>
+      'يُعدّ الإلغاء وإعادة الفتح كل على حدة: الأول يعني أن الإنهاء كان خطأ، والثاني أن العميل عاد.';
+
+  @override
+  String get teamWorkflowNothingRecorded => 'لا شيء مسجل في هذه المدة.';
+
+  @override
+  String get loginDeviceLimitReachedError =>
+      'لا يمكن تسجيل الدخول لأن الحساب وصل للحد الأقصى للأجهزة المسموح بها. يرجى التواصل مع مسؤول الحساب لإضافة جهاز جديد أو إلغاء صلاحية أحد الأجهزة الحالية.';
 }

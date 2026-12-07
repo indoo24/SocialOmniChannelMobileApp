@@ -2000,6 +2000,174 @@ abstract class AppLocalizations {
   /// **'Couldn\'t mark this conversation as read. Try again.'**
   String get markAsReadFailed;
 
+  /// No description provided for @markAsHandledAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as handled'**
+  String get markAsHandledAction;
+
+  /// No description provided for @markedAsHandled.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as handled'**
+  String get markedAsHandled;
+
+  /// No description provided for @markAsHandledStale.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer has sent a new message. The conversation has been updated.'**
+  String get markAsHandledStale;
+
+  /// No description provided for @markAsHandledFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t mark this conversation as handled. Try again.'**
+  String get markAsHandledFailed;
+
+  /// No description provided for @swipeMarkAsReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as replied'**
+  String get swipeMarkAsReplied;
+
+  /// No description provided for @mobileDevicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile devices'**
+  String get mobileDevicesTitle;
+
+  /// No description provided for @mobileDevicesUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} authorized'**
+  String mobileDevicesUsage(int used, int limit);
+
+  /// No description provided for @mobileDevicesNotEnforced.
+  ///
+  /// In en, this message translates to:
+  /// **'limit not yet enforced here'**
+  String get mobileDevicesNotEnforced;
+
+  /// No description provided for @mobileDevicesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No mobile devices'**
+  String get mobileDevicesEmptyTitle;
+
+  /// No description provided for @mobileDevicesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A device appears here the first time it signs in to the Scenario app.'**
+  String get mobileDevicesEmptyBody;
+
+  /// No description provided for @mobileDevicesLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading mobile devices'**
+  String get mobileDevicesLoading;
+
+  /// No description provided for @mobileDevicesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load mobile devices.'**
+  String get mobileDevicesLoadFailed;
+
+  /// No description provided for @mobileDevicesOwnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing a device out ends its app session immediately. Browser sessions are unaffected.'**
+  String get mobileDevicesOwnHint;
+
+  /// No description provided for @mobileDeviceUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed device'**
+  String get mobileDeviceUnnamed;
+
+  /// No description provided for @mobileDeviceAuthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorized'**
+  String get mobileDeviceAuthorized;
+
+  /// No description provided for @mobileDeviceNotAuthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Not authorized'**
+  String get mobileDeviceNotAuthorized;
+
+  /// No description provided for @mobileDeviceRevokedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get mobileDeviceRevokedBadge;
+
+  /// No description provided for @mobileDeviceThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get mobileDeviceThisDevice;
+
+  /// No description provided for @mobileDeviceLastActive.
+  ///
+  /// In en, this message translates to:
+  /// **'last active {when}'**
+  String mobileDeviceLastActive(String when);
+
+  /// No description provided for @mobileDeviceNeverActive.
+  ///
+  /// In en, this message translates to:
+  /// **'never active'**
+  String get mobileDeviceNeverActive;
+
+  /// No description provided for @mobileDeviceRevokeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get mobileDeviceRevokeAction;
+
+  /// No description provided for @mobileDeviceRevokeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out {name}'**
+  String mobileDeviceRevokeTooltip(String name);
+
+  /// No description provided for @mobileDeviceRevokeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out this device?'**
+  String get mobileDeviceRevokeConfirmTitle;
+
+  /// No description provided for @mobileDeviceRevokeConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be signed out of the Scenario app and stop receiving notifications. Browser sessions are unaffected.'**
+  String mobileDeviceRevokeConfirmBody(String name);
+
+  /// No description provided for @mobileDeviceRevokeCurrentConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the device you\'re using now. You\'ll be signed out of the app right away.'**
+  String get mobileDeviceRevokeCurrentConfirmBody;
+
+  /// No description provided for @mobileDeviceRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Device signed out'**
+  String get mobileDeviceRevoked;
+
+  /// No description provided for @mobileDeviceSessionsEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No mobile session was active.} =1{1 mobile session ended.} other{{count} mobile sessions ended.}}'**
+  String mobileDeviceSessionsEnded(int count);
+
+  /// No description provided for @mobileDeviceRevokeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign this device out.'**
+  String get mobileDeviceRevokeFailed;
+
   /// No description provided for @photoMessageLabel.
   ///
   /// In en, this message translates to:
@@ -6073,6 +6241,36 @@ abstract class AppLocalizations {
   /// **'Couldn\'t download attachment. Please try again.'**
   String get attachmentDownloadError;
 
+  /// No description provided for @imageSavedToGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Image saved to gallery'**
+  String get imageSavedToGallery;
+
+  /// No description provided for @imageSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the image to the gallery. Please try again.'**
+  String get imageSaveFailed;
+
+  /// No description provided for @imageSaveUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t an image that can be saved to the gallery.'**
+  String get imageSaveUnsupported;
+
+  /// No description provided for @imageSavePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow storage access to save images to the gallery.'**
+  String get imageSavePermissionDenied;
+
+  /// No description provided for @imageDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download the image. Please try again.'**
+  String get imageDownloadFailed;
+
   /// No description provided for @noAppToOpenFileError.
   ///
   /// In en, this message translates to:
@@ -9660,6 +9858,36 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load this image.'**
   String get galleryImageFailed;
 
+  /// No description provided for @galleryRotateImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate image'**
+  String get galleryRotateImage;
+
+  /// No description provided for @galleryImageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Image attachment'**
+  String get galleryImageTitle;
+
+  /// No description provided for @galleryFromCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'From the customer'**
+  String get galleryFromCustomer;
+
+  /// No description provided for @galleryFromTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'From the team'**
+  String get galleryFromTeam;
+
+  /// No description provided for @galleryFromSender.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String galleryFromSender(String name);
+
   /// No description provided for @attachContactAction.
   ///
   /// In en, this message translates to:
@@ -11435,6 +11663,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No active teams yet.'**
   String get markersNoTeamsForScope;
+
+  /// No description provided for @teamWorkflowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Team workflow'**
+  String get teamWorkflowTitle;
+
+  /// No description provided for @teamWorkflowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Built from recorded team ownership, never from who owns a conversation today. Each figure counts the conversations a team was given in this window.'**
+  String get teamWorkflowSubtitle;
+
+  /// No description provided for @teamWorkflowCoverageComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Every conversation in this window has a recorded team.'**
+  String get teamWorkflowCoverageComplete;
+
+  /// No description provided for @teamWorkflowCoveragePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} conversations in this window have no recorded team. They are reported as {label} rather than assigned to anybody.'**
+  String teamWorkflowCoveragePartial(int count, int total, String label);
+
+  /// No description provided for @teamWorkflowHistoryFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Team history starts {date}.'**
+  String teamWorkflowHistoryFrom(String date);
+
+  /// No description provided for @teamWorkflowNoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No team ownership has been recorded yet, so there is nothing to report.'**
+  String get teamWorkflowNoHistory;
+
+  /// No description provided for @teamWorkflowEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No team activity in this window.'**
+  String get teamWorkflowEmpty;
+
+  /// No description provided for @teamWorkflowTeamsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Team performance'**
+  String get teamWorkflowTeamsTitle;
+
+  /// No description provided for @teamWorkflowReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get teamWorkflowReceived;
+
+  /// No description provided for @teamWorkflowReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied'**
+  String get teamWorkflowReplied;
+
+  /// No description provided for @teamWorkflowResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get teamWorkflowResolved;
+
+  /// No description provided for @teamWorkflowMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked'**
+  String get teamWorkflowMarked;
+
+  /// No description provided for @teamWorkflowTransferredAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed on'**
+  String get teamWorkflowTransferredAway;
+
+  /// No description provided for @teamWorkflowCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get teamWorkflowCustomers;
+
+  /// No description provided for @teamWorkflowChannels.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel to team'**
+  String get teamWorkflowChannels;
+
+  /// No description provided for @teamWorkflowChannelsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where each channel\'s conversations entered the workflow.'**
+  String get teamWorkflowChannelsHint;
+
+  /// No description provided for @teamWorkflowMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers used'**
+  String get teamWorkflowMarkers;
+
+  /// No description provided for @teamWorkflowMarkersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Grouped by the label recorded at the time, so renaming a marker does not rewrite the past.'**
+  String get teamWorkflowMarkersHint;
+
+  /// No description provided for @teamWorkflowMarkerApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Applied once} other{Applied {count} times}}'**
+  String teamWorkflowMarkerApplied(int count);
+
+  /// No description provided for @teamWorkflowTransitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Handoffs between teams'**
+  String get teamWorkflowTransitions;
+
+  /// No description provided for @teamWorkflowTransitionSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}: {count}'**
+  String teamWorkflowTransitionSemantics(String from, String to, int count);
+
+  /// No description provided for @teamWorkflowResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution'**
+  String get teamWorkflowResolution;
+
+  /// No description provided for @teamWorkflowUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone'**
+  String get teamWorkflowUndone;
+
+  /// No description provided for @teamWorkflowReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopened'**
+  String get teamWorkflowReopened;
+
+  /// No description provided for @teamWorkflowResolutionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone and reopened are counted separately: one says the resolve was a mistake, the other that the customer came back.'**
+  String get teamWorkflowResolutionHint;
+
+  /// No description provided for @teamWorkflowNothingRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded in this window.'**
+  String get teamWorkflowNothingRecorded;
+
+  /// No description provided for @loginDeviceLimitReachedError.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has reached its authorized device limit. Please contact your administrator to authorize another device or revoke an existing device.'**
+  String get loginDeviceLimitReachedError;
 }
 
 class _AppLocalizationsDelegate

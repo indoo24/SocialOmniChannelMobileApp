@@ -19,6 +19,7 @@ import '../../core/models/directory.dart';
 import '../../core/models/performance.dart';
 import '../../core/models/routing_policy.dart';
 import '../../core/models/routing_workload.dart';
+import '../../core/models/team_workflow.dart';
 import '../../core/utils/json_safe.dart';
 
 class DirectoryRepository {
@@ -664,6 +665,29 @@ class DirectoryRepository {
       query: query.isEmpty ? null : query,
     );
     return DashboardSummary.fromJson(data);
+  }
+
+  /// The team-first workflow report for a period — the same `preset`, or
+  /// `from`/`to` pair, as [dashboard]. Requires `analytics.view`; answers 404
+  /// for an organization outside the team-first rollout, and 400 for a period
+  /// it does not know.
+  Future<TeamWorkflowReport> teamWorkflow({
+    String? preset,
+    String? from,
+    String? to,
+  }) async {
+    final query = <String, dynamic>{};
+    if (from != null && to != null) {
+      query['from'] = from;
+      query['to'] = to;
+    } else if (preset != null && preset.isNotEmpty) {
+      query['preset'] = preset;
+    }
+    final data = await _api.get<dynamic>(
+      '/dashboard/team-workflow/',
+      query: query.isEmpty ? null : query,
+    );
+    return TeamWorkflowReport.fromJson(data);
   }
 
   /// Volume per connected channel. Requires `analytics.view` server-side.

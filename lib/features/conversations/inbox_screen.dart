@@ -46,6 +46,7 @@ import 'inbox_filters_sheet.dart';
 import 'inbox_list_merge.dart' show pinnedFirst;
 import 'inbox_quick_filter_bar.dart';
 import 'platform_account_filter_bar.dart';
+import 'swipe_to_mark_handled.dart';
 
 class InboxScreen extends ConsumerStatefulWidget {
   const InboxScreen({super.key});
@@ -448,7 +449,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                       }
 
                       final conversation = group.primaryConversation;
-                      return ConversationRow(
+                      final row = ConversationRow(
                         key: ValueKey('inbox-conversation-${conversation.id}'),
                         conversation: conversation,
                         currentEmployeeId: employee?.id,
@@ -464,6 +465,19 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                             conversation: conversation,
                           );
                         },
+                      );
+                      // Swipe to mark as replied: in the Needs reply view
+                      // only, on a thread still waiting for an answer. A
+                      // customer's group of threads opens its own sheet, so
+                      // it is not swiped as one.
+                      if (!filters.isNeedsReplyView ||
+                          !conversation.needsReply) {
+                        return row;
+                      }
+                      return SwipeToMarkHandled(
+                        key: ValueKey('inbox-swipe-${conversation.id}'),
+                        conversation: conversation,
+                        child: row,
                       );
                     },
                   );

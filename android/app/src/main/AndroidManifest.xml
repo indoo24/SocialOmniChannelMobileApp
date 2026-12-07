@@ -21,6 +21,14 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32"/>
+    <!-- Saving a conversation image to Pictures/Scenario on Android 9 and
+         earlier, where the public folder is written directly (see
+         GallerySaver.kt). Requested only when the agent taps Download on an
+         image. Android 10+ adds the image through MediaStore, which needs no
+         permission — hence the cap. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28"/>
     <!-- open_filex (android/src/main/AndroidManifest.xml in the plugin)
          declares these three unconditionally, with the leftover comment
          "Required by older versions of Google Play services to create IID

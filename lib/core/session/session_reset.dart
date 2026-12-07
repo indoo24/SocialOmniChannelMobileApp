@@ -34,6 +34,7 @@ import '../../features/conversations/inbox_controller.dart';
 import '../../features/conversations/review_count.dart';
 import '../../features/dashboard/dashboard_cache.dart';
 import '../../features/dashboard/dashboard_date_filter_state.dart';
+import '../../features/devices/mobile_devices_controller.dart';
 import '../../features/directory/directory_providers.dart';
 import '../../features/directory/employee_filter_state.dart';
 import '../../features/messages/conversation_controller.dart';
@@ -86,6 +87,7 @@ void clearSessionScopedState(Ref ref) {
   ref.invalidate(dashboardProvider);
   ref.invalidate(dashboardDateFilterProvider);
   ref.invalidate(dashboardPerformanceProvider);
+  ref.invalidate(teamWorkflowProvider);
   ref.invalidate(channelVolumeProvider);
   ref.invalidate(teamsProvider);
   ref.invalidate(channelsProvider);
@@ -98,6 +100,9 @@ void clearSessionScopedState(Ref ref) {
   ref.invalidate(customerFieldsProvider);
   ref.invalidate(performanceProvider);
   ref.invalidate(performanceWindowProvider);
+
+  // Registered devices, the signed-in employee's and anyone else's opened.
+  ref.invalidate(mobileDevicesProvider);
 
   // Typed search terms are themselves customer identifiers.
   ref.invalidate(employeeSearchProvider);

@@ -436,12 +436,15 @@ void _apply(Ref ref, RealtimeEvent event, {String? traceId}) {
     );
 
     switch (event.event) {
-      // Anything that changes a list row: refetch the list.
+      // Anything that changes a list row: refetch the top of the list — once
+      // for the burst of events one change brings (see refreshForEvent).
       case RealtimeEvents.conversationCreated:
       case RealtimeEvents.conversationUpdated:
       case RealtimeEvents.conversationAssigned:
       case RealtimeEvents.conversationStatusChanged:
-        ref.read(inboxControllerProvider.notifier).refreshQuietly();
+        ref
+            .read(inboxControllerProvider.notifier)
+            .refreshForEvent(event.event, conversationId: conversationId);
         ref.refreshInboxCounts();
         // The server sends no event of its own for a review, so these are
         // the closest signal; the count is re-read, never adjusted.
@@ -485,7 +488,9 @@ void _apply(Ref ref, RealtimeEvent event, {String? traceId}) {
             );
           }
         }
-        ref.read(inboxControllerProvider.notifier).refreshQuietly();
+        ref
+            .read(inboxControllerProvider.notifier)
+            .refreshForEvent(event.event, conversationId: conversationId);
         ref.refreshInboxCounts();
         if (conversationId != null) {
           _refreshConversation(
@@ -497,7 +502,9 @@ void _apply(Ref ref, RealtimeEvent event, {String? traceId}) {
         }
 
       case RealtimeEvents.messageDeleted:
-        ref.read(inboxControllerProvider.notifier).refreshQuietly();
+        ref
+            .read(inboxControllerProvider.notifier)
+            .refreshForEvent(event.event, conversationId: conversationId);
         ref.refreshInboxCounts();
         if (conversationId != null) {
           _refreshConversation(

@@ -32,6 +32,7 @@ import '../dashboard/dashboard_date_filter_sheet.dart';
 import '../dashboard/dashboard_date_filter_state.dart';
 import '../directory/directory_providers.dart';
 import '../performance/performance_card.dart';
+import 'team_workflow_section.dart';
 
 class AnalyticsScreen extends ConsumerWidget {
   const AnalyticsScreen({super.key});
@@ -54,9 +55,12 @@ class AnalyticsScreen extends ConsumerWidget {
             .read(dashboardCacheProvider)
             .invalidateFilter(ref.read(dashboardDateFilterProvider));
         ref.read(analyticsCacheProvider).invalidateChannelVolume();
+        // invalidateFilter has dropped the team-workflow entry for this range
+        // too; the provider refetches only where the section is shown.
         ref
           ..invalidate(dashboardProvider)
-          ..invalidate(channelVolumeProvider);
+          ..invalidate(channelVolumeProvider)
+          ..invalidate(teamWorkflowProvider);
         await ref.read(dashboardProvider.future);
       },
       body: ListView(
@@ -113,6 +117,10 @@ class AnalyticsScreen extends ConsumerWidget {
                   )
                 : _ChannelVolumeCard(rows: rows),
           ),
+
+          // Where the web places it: after volume, before the lead pipeline.
+          // Brings its own leading space, and none at all when not shown.
+          const TeamWorkflowSection(),
 
           const SizedBox(height: Space.xl),
           SectionHeading(context.l10n.leadPipelineTitle),
