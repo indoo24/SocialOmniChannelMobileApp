@@ -446,13 +446,38 @@ class InboxController extends AsyncNotifier<InboxState> {
   int _requestSeq = 0;
   final _seqOf = Expando<int>('inboxRequestSeq');
 
-  /// Pin states the server has confirmed, each numbered by [_pinSeq] when it
-  /// arrived. A list request started *before* a confirmation can still
+  /// Pin states the server has confirmed, each numbered by [_confirmSeq] when
+  /// it arrived. A list request started *before* a confirmation can still
   /// answer with the old `is_pinned`; its rows get the confirmed state put
   /// back ([_withConfirmedPins]). A request started after it is the server's
   /// own, current answer and is taken as sent.
   final _confirmedPins = <int, ({bool pinned, int seq})>{};
-  int _pinSeq = 0;
+
+  /// Mark-handleds the server has confirmed ([markedHandled]), numbered the
+  /// same way: an answer to a list request started before one still has that
+  /// thread needing a reply, and is corrected ([_withConfirmedHandled]). One
+  /// started after it is taken as sent — a customer message since then needs
+  /// a reply again, and that answer says so.
+  final _confirmedHandled = <int, int>{};
+
+  /// Numbers every confirmation above, in the order they arrived.
+  int _confirmSeq = 0;
+
+  /// Mark-handleds shown ahead of the server ([beginHandled]): sent, not yet
+  /// answered. Every list answer leaves them out of Needs reply — whenever
+  /// it was asked for, since until the server records it any answer still
+  /// lists them — and the row comes back only if the server refuses
+  /// ([restoreHandled]).
+  final _pendingHandled = <int>{};
+
+  /// Rows marked ahead of the server whose exit animation is still playing:
+  /// they leave the list when it ends ([dropHandledRow]), not before — even
+  /// if the server confirms first.
+  final _exitingHandled = <int>{};
+
+  /// Where each pending row stood when it was taken off, to put it back
+  /// there if the server refuses.
+  final _hiddenRows = <int, _HiddenRow>{};
 
   /// Development-only `[INBOX_PAGINATION]` diagnostics. Observes; never steers.
   final _pagelog = InboxPaginationLog();
@@ -643,15 +668,16 @@ class InboxController extends AsyncNotifier<InboxState> {
     required int navigation,
   }) async {
     _barrenBatches = 0;
-    final pinSeq = _pinSeq;
+    final confirmSeq = _confirmSeq;
     final scoped = scopeToEligibleAccounts(filters, await _eligibleAccounts());
     final result = await _request(scoped, 1);
     final page = _pageOf(result, 1);
     return (
       state: InboxState(
-        groups: _withConfirmedPins(
+        groups: _withConfirmed(
           appendDeduped(const [], result.results).groups,
-          pinSeq,
+          confirmSeq,
+          scoped,
         ),
         page: page,
         totalPages: _totalPages(result, page),
@@ -734,7 +760,7 @@ class InboxController extends AsyncNotifier<InboxState> {
       knownTotalPages: current.totalPages,
     );
     state = AsyncData(current.copyWith(isLoadingMore: true));
-    final pinSeq = _pinSeq;
+    final confirmSeq = _confirmSeq;
 
     try {
       final result = await _request(filters, page);
@@ -752,7 +778,7 @@ class InboxController extends AsyncNotifier<InboxState> {
       final latest = state.value ?? current;
       final merged = appendDeduped(
         latest.groups,
-        _withConfirmedPins(result.results, pinSeq),
+        _withConfirmed(result.results, confirmSeq, filters),
       );
       // Never behind the page asked for: a response that reports an earlier
       // page would otherwise have the same page asked for again, forever.
@@ -1036,7 +1062,7 @@ class InboxController extends AsyncNotifier<InboxState> {
     );
 
     final epoch = _epoch;
-    final pinSeq = _pinSeq;
+    final confirmSeq = _confirmSeq;
     try {
       final result = await _request(_listFilters, 1);
       if (!ref.mounted) return;
@@ -1051,9 +1077,10 @@ class InboxController extends AsyncNotifier<InboxState> {
       final latest = state.value;
       if (latest == null) return;
 
-      final head = _withConfirmedPins(
+      final head = _withConfirmed(
         appendDeduped(const [], result.results).groups,
-        pinSeq,
+        confirmSeq,
+        _listFilters,
       );
       final apply = _atHead;
       // With only the first batch loaded, the fresh head *is* the whole list:
@@ -1124,7 +1151,7 @@ class InboxController extends AsyncNotifier<InboxState> {
     final epoch = ++_epoch;
     _reloads++;
     try {
-      final pinSeq = _pinSeq;
+      final confirmSeq = _confirmSeq;
       final scoped = scopeToEligibleAccounts(
         ref.read(inboxFiltersProvider),
         await _eligibleAccounts(),
@@ -1146,7 +1173,7 @@ class InboxController extends AsyncNotifier<InboxState> {
       final latest = state.value ?? current;
       state = AsyncData(
         latest.copyWith(
-          groups: _withConfirmedPins(groups, pinSeq),
+          groups: _withConfirmed(groups, confirmSeq, scoped),
           page: page,
           totalPages: _totalPages(last, page),
           total: last.count,
@@ -1208,6 +1235,16 @@ class InboxController extends AsyncNotifier<InboxState> {
   /// it, or `conversation.access_revoked`): drop it wherever it is loaded
   /// and re-read the counts it was part of.
   void lostAccess(int conversationId) {
+    // A mark-handled under way for it is moot: nothing to put back.
+    _exitingHandled.remove(conversationId);
+    if (_pendingHandled.remove(conversationId)) {
+      _hiddenRows.remove(conversationId);
+      if (ref.exists(conversationCountsProvider)) {
+        ref
+            .read(conversationCountsProvider.notifier)
+            .releaseHold(_countHoldKey(conversationId));
+      }
+    }
     removeConversation(conversationId);
     ref.refreshInboxCounts();
   }
@@ -1280,10 +1317,10 @@ class InboxController extends AsyncNotifier<InboxState> {
   /// within the current filter — so the caller follows with a quiet head
   /// refresh rather than this reordering anything itself.
   void applyPinned(int conversationId, {required bool isPinned}) {
-    _confirmedPins[conversationId] = (pinned: isPinned, seq: ++_pinSeq);
+    _confirmedPins[conversationId] = (pinned: isPinned, seq: ++_confirmSeq);
     final current = state.value;
     if (current == null) return;
-    final updated = _withConfirmedPins(current.groups, _pinSeq - 1);
+    final updated = _withConfirmedPins(current.groups, _confirmSeq - 1);
     if (identical(updated, current.groups)) return;
     state = AsyncData(current.copyWith(groups: updated));
   }
@@ -1317,6 +1354,18 @@ class InboxController extends AsyncNotifier<InboxState> {
     if (_listFilters.needsMyReview) _resetQuietly();
   }
 
+  /// [groups], fetched with [filters] by a request started when
+  /// [_confirmSeq] was [sinceSeq], with every confirmation since applied.
+  List<CustomerConversationGroup> _withConfirmed(
+    List<CustomerConversationGroup> groups,
+    int sinceSeq,
+    ConversationFilters filters,
+  ) => _withConfirmedHandled(
+    _withConfirmedPins(groups, sinceSeq),
+    sinceSeq,
+    filters,
+  );
+
   /// [groups] with every pin confirmed after [sinceSeq] applied to its
   /// thread. The same list when none applies.
   List<CustomerConversationGroup> _withConfirmedPins(
@@ -1347,16 +1396,79 @@ class InboxController extends AsyncNotifier<InboxState> {
     return changed ? out : groups;
   }
 
+  /// [groups] with every mark-handled confirmed after [sinceSeq] applied:
+  /// in the Needs reply view ([filters]) the thread is not listed (a group
+  /// left with no threads goes with it); in any other it stays, no longer
+  /// needing a reply. The same list when none applies.
+  List<CustomerConversationGroup> _withConfirmedHandled(
+    List<CustomerConversationGroup> groups,
+    int sinceSeq,
+    ConversationFilters filters,
+  ) {
+    final handled = {
+      ..._pendingHandled,
+      for (final entry in _confirmedHandled.entries)
+        if (entry.value > sinceSeq) entry.key,
+    };
+    if (handled.isEmpty) return groups;
+    final leaves = filters.isNeedsReplyView;
+    var changed = false;
+    final out = <CustomerConversationGroup>[];
+    for (final group in groups) {
+      if (!group.conversations.any(
+        (c) => handled.contains(c.id) && (leaves || c.needsReply),
+      )) {
+        out.add(group);
+        continue;
+      }
+      changed = true;
+      if (!leaves) {
+        out.add(
+          group.mapConversations(
+            (c) => handled.contains(c.id) ? c.copyWith(needsReply: false) : c,
+          ),
+        );
+        continue;
+      }
+      final remaining = [
+        for (final c in group.conversations)
+          if (!handled.contains(c.id)) c,
+      ];
+      if (remaining.isNotEmpty) out.add(group.withConversations(remaining));
+    }
+    return changed ? out : groups;
+  }
+
   /// A conversation was marked as needing no reply (`POST …/mark-handled/`)
   /// and the server confirmed it. Shown at once, without a reload: in the
   /// Needs reply view the row leaves — the server no longer lists it there —
-  /// and in any other view it stays, its needs-reply state cleared.
+  /// and in any other view it stays, its needs-reply state cleared. A list
+  /// answer that was already on its way keeps it so
+  /// ([_withConfirmedHandled]).
+  ///
+  /// The Needs reply count drops by one at once too, when the loaded row
+  /// still needed a reply — so a second report of the same confirmation
+  /// changes nothing. The server's count replaces it at its next read.
   void markedHandled(int conversationId) {
+    // Already shown ahead of the server, count and all: only confirm it.
+    if (_pendingHandled.contains(conversationId)) {
+      confirmHandled(conversationId);
+      return;
+    }
+    _confirmedHandled[conversationId] = ++_confirmSeq;
     final current = state.value;
     if (current == null) return;
-    // The Needs reply view: `view=needs_reply` is sent exactly when
-    // [ConversationFilters.toQuery] sends it.
-    if (_listFilters.needsReply && !_listFilters.unassigned) {
+    final leaves = _listFilters.isNeedsReplyView;
+    final waiting = current.groups.any(
+      (g) => g.conversations.any(
+        (c) => c.id == conversationId && (leaves || c.needsReply),
+      ),
+    );
+    if (!waiting) return;
+    if (ref.exists(conversationCountsProvider)) {
+      ref.read(conversationCountsProvider.notifier).adjust('needs_reply', -1);
+    }
+    if (leaves) {
       removeConversation(conversationId);
       return;
     }
@@ -1378,6 +1490,195 @@ class InboxController extends AsyncNotifier<InboxState> {
     }
     if (changed) state = AsyncData(current.copyWith(groups: updated));
   }
+
+  // -- mark as replied, ahead of the server ---------------------------------
+
+  /// The agent marked [conversationId] as replied from its row: show it now,
+  /// before the server answers. The Needs reply count drops at once (held
+  /// against counts read meanwhile, see [ConversationCountsController.hold])
+  /// and no list answer lists the row in Needs reply while the request runs.
+  /// The row itself leaves with [dropHandledRow], once its exit animation
+  /// has played. Nothing is requested here.
+  ///
+  /// False when it is already pending — nothing is done twice.
+  bool beginHandled(int conversationId) {
+    if (!_pendingHandled.add(conversationId)) return false;
+    _exitingHandled.add(conversationId);
+    final current = state.value;
+    if (current == null) return true;
+    final leaves = _listFilters.isNeedsReplyView;
+    for (var i = 0; i < current.groups.length; i++) {
+      final group = current.groups[i];
+      final row = group.conversations
+          .where((c) => c.id == conversationId)
+          .firstOrNull;
+      if (row == null) continue;
+      _hiddenRows[conversationId] = _HiddenRow(
+        group: group,
+        index: i,
+        epoch: _epoch,
+        neededReply: row.needsReply,
+      );
+      if ((leaves || row.needsReply) &&
+          ref.exists(conversationCountsProvider)) {
+        ref
+            .read(conversationCountsProvider.notifier)
+            .hold(_countHoldKey(conversationId), 'needs_reply', -1);
+      }
+      break;
+    }
+    return true;
+  }
+
+  /// Whether [conversationId]'s row was marked ahead of the server and is
+  /// on its way out — its exit animation still playing. False once it has
+  /// left, or was put back.
+  bool isLeaving(int conversationId) =>
+      _exitingHandled.contains(conversationId);
+
+  /// Its exit animation has played: the row leaves the list (in Needs
+  /// reply) or no longer needs a reply (elsewhere) — whether the server has
+  /// confirmed it yet or not. Nothing if it was restored meanwhile.
+  void dropHandledRow(int conversationId) {
+    if (!_exitingHandled.remove(conversationId)) return;
+    _showHandled(conversationId);
+  }
+
+  /// The server recorded it. The row stays off Needs reply — answers asked
+  /// for before this are corrected ([_withConfirmedHandled]), answers asked
+  /// for after are the server's own — and nothing is reloaded for it.
+  void confirmHandled(int conversationId) {
+    _pendingHandled.remove(conversationId);
+    _hiddenRows.remove(conversationId);
+    _confirmedHandled[conversationId] = ++_confirmSeq;
+    if (ref.exists(conversationCountsProvider)) {
+      ref
+          .read(conversationCountsProvider.notifier)
+          .confirmHold(_countHoldKey(conversationId));
+    }
+    // Still sliding away: it leaves when that ends ([dropHandledRow]).
+    if (!_exitingHandled.contains(conversationId)) _showHandled(conversationId);
+  }
+
+  /// The server did not record it: the row goes back where it was, needing
+  /// a reply, and so does the count. Never twice: a row already listed again
+  /// (a list answer since) is left where it is. If the list was replaced
+  /// meanwhile, its top is read again instead, quietly.
+  void restoreHandled(int conversationId) {
+    if (!_pendingHandled.remove(conversationId)) return;
+    _exitingHandled.remove(conversationId);
+    if (ref.exists(conversationCountsProvider)) {
+      ref
+          .read(conversationCountsProvider.notifier)
+          .releaseHold(_countHoldKey(conversationId));
+    }
+    final hidden = _hiddenRows.remove(conversationId);
+    final current = state.value;
+    if (hidden == null || current == null) return;
+    final listed = current.groups.any(
+      (g) => g.conversations.any((c) => c.id == conversationId),
+    );
+    if (listed) {
+      if (!hidden.neededReply) return;
+      state = AsyncData(
+        current.copyWith(
+          groups: [
+            for (final g in current.groups)
+              g.conversations.any(
+                    (c) => c.id == conversationId && !c.needsReply,
+                  )
+                  ? g.mapConversations(
+                      (c) => c.id == conversationId
+                          ? c.copyWith(needsReply: true)
+                          : c,
+                    )
+                  : g,
+          ],
+        ),
+      );
+      return;
+    }
+    if (hidden.epoch != _epoch) {
+      unawaited(refreshQuietly());
+      return;
+    }
+    final sameGroup = current.groups.indexWhere(
+      (g) => g.groupKey == hidden.group.groupKey,
+    );
+    if (sameGroup >= 0) {
+      // The customer's other threads are still listed: the thread goes back
+      // among them, where it stood.
+      final group = current.groups[sameGroup];
+      final thread = hidden.group.conversations.firstWhere(
+        (c) => c.id == conversationId,
+      );
+      final at = hidden.group.conversations.indexOf(thread);
+      final threads = [...group.conversations]
+        ..insert(at.clamp(0, group.conversations.length), thread);
+      state = AsyncData(
+        current.copyWith(
+          groups: [...current.groups]
+            ..[sameGroup] = group.withConversations(threads),
+        ),
+      );
+      return;
+    }
+    final groups = [...current.groups];
+    groups.insert(
+      hidden.index < groups.length ? hidden.index : groups.length,
+      hidden.group,
+    );
+    state = AsyncData(
+      current.copyWith(
+        groups: groups,
+        total: hidden.removed ? current.total + 1 : current.total,
+      ),
+    );
+  }
+
+  /// The row as a handled conversation shows: gone from Needs reply, no
+  /// longer needing a reply anywhere else. Counts are not touched.
+  void _showHandled(int conversationId) {
+    final current = state.value;
+    if (current == null) return;
+    if (_listFilters.isNeedsReplyView) {
+      final listed = current.groups.any(
+        (g) => g.conversations.any((c) => c.id == conversationId),
+      );
+      if (!listed) return;
+      final hidden = _hiddenRows[conversationId];
+      final whole = current.groups.any(
+        (g) =>
+            g.conversations.length == 1 &&
+            g.conversations.first.id == conversationId,
+      );
+      if (hidden != null && whole) hidden.removed = true;
+      removeConversation(conversationId);
+      return;
+    }
+    if (!current.groups.any(
+      (g) => g.conversations.any((c) => c.id == conversationId && c.needsReply),
+    )) {
+      return;
+    }
+    state = AsyncData(
+      current.copyWith(
+        groups: [
+          for (final g in current.groups)
+            g.conversations.any((c) => c.id == conversationId)
+                ? g.mapConversations(
+                    (c) => c.id == conversationId
+                        ? c.copyWith(needsReply: false)
+                        : c,
+                  )
+                : g,
+        ],
+      ),
+    );
+  }
+
+  static String _countHoldKey(int conversationId) =>
+      'mark-handled:$conversationId';
 
   /// Drops a conversation from the loaded list — it is no longer the agent's
   /// to see (`conversation.access_revoked`). A group left with no threads
@@ -1416,6 +1717,29 @@ class InboxController extends AsyncNotifier<InboxState> {
       ),
     );
   }
+}
+
+/// A row taken off the list ahead of the server
+/// ([InboxController.beginHandled]): its group and where it stood, to put it
+/// back if the server refuses.
+class _HiddenRow {
+  _HiddenRow({
+    required this.group,
+    required this.index,
+    required this.epoch,
+    required this.neededReply,
+  });
+
+  final CustomerConversationGroup group;
+  final int index;
+
+  /// The list it stood in ([InboxController._epoch]).
+  final int epoch;
+  final bool neededReply;
+
+  /// Its group was removed from the list by [InboxController._showHandled],
+  /// which also lowered the list's total.
+  bool removed = false;
 }
 
 /// What asked for a head refresh, for the `[INBOX_PAGINATION]` log only:

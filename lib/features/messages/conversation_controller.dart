@@ -67,6 +67,60 @@ enum MarkHandledResult {
   stale,
 }
 
+/// "Mark as handled" (the web's "تم الرد") itself — the one operation behind
+/// the conversation header's button ([ConversationController.markHandled])
+/// and the inbox's swipe on a Needs reply row
+/// (`InboxMarkHandledController`). Each finds the customer message to
+/// acknowledge its own way; what is sent, and what the inbox does with the
+/// answer, is this.
+abstract final class MarkHandledOperation {
+  /// `POST …/mark-handled/` for [customerMessageId], which must be the newest
+  /// customer message ([ConversationRepository.markHandled]).
+  ///
+  /// The conversation as the server now holds it — or null when the
+  /// acknowledgement was stale (409 `LATEST_CUSTOMER_MESSAGE_CHANGED`: the
+  /// customer has written since). Then nothing was recorded, and the inbox
+  /// is re-read so the new message shows. Any other refusal is rethrown with
+  /// nothing changed.
+  static Future<Conversation?> send(
+    Ref ref,
+    int conversationId, {
+    required int customerMessageId,
+  }) async {
+    try {
+      return await ref
+          .read(conversationRepositoryProvider)
+          .markHandled(conversationId, customerMessageId: customerMessageId);
+    } on ApiException catch (error) {
+      if (error.code != 'LATEST_CUSTOMER_MESSAGE_CHANGED') rethrow;
+      if (ref.mounted) {
+        unawaited(ref.read(inboxControllerProvider.notifier).refreshQuietly());
+      }
+      return null;
+    }
+  }
+
+  /// Shows [updated], as confirmed for [conversationId], in the inbox at once — in Needs reply its
+  /// row leaves, elsewhere it no longer needs a reply, and the Needs reply
+  /// count drops with it ([InboxController.markedHandled]) — then re-reads
+  /// the server's own list and counts behind it, queued after any refresh
+  /// already running so an older answer cannot be the last word.
+  ///
+  /// Without [resync] nothing is re-read: for the inbox's swipe, which has
+  /// already shown the change and keeps older answers from undoing it.
+  static void showInInbox(
+    Ref ref,
+    int conversationId,
+    Conversation updated, {
+    bool resync = true,
+  }) {
+    if (!ref.mounted) return;
+    final inbox = ref.read(inboxControllerProvider.notifier);
+    if (!updated.needsReply) inbox.markedHandled(conversationId);
+    if (resync) unawaited(inbox.refreshQuietly());
+  }
+}
+
 class ConversationController extends AsyncNotifier<ConversationState> {
   ConversationController(this.conversationId);
 
@@ -1361,10 +1415,16 @@ class ConversationController extends AsyncNotifier<ConversationState> {
   ///
   /// Any other refusal is rethrown with nothing changed (a 404 is lost
   /// access, as everywhere else).
-  Future<MarkHandledResult> markHandled() => _markHandled ??=
-      _sendMarkHandled().whenComplete(() => _markHandled = null);
+  ///
+  /// [resyncInbox] false leaves the inbox list and counts un-reread after
+  /// success — for the inbox's swipe, which has already shown it. A call
+  /// joining one in flight gets that one's choice.
+  Future<MarkHandledResult> markHandled({bool resyncInbox = true}) =>
+      _markHandled ??= _sendMarkHandled(
+        resyncInbox,
+      ).whenComplete(() => _markHandled = null);
 
-  Future<MarkHandledResult> _sendMarkHandled() async {
+  Future<MarkHandledResult> _sendMarkHandled(bool resyncInbox) async {
     final current = state.value;
     final messageId = current == null
         ? null
@@ -1379,20 +1439,20 @@ class ConversationController extends AsyncNotifier<ConversationState> {
       messageId: messageId.toString(),
     );
     final epoch = _epochs;
-    final Conversation updated;
+    final Conversation? updated;
     try {
-      updated = await ref
-          .read(conversationRepositoryProvider)
-          .markHandled(conversationId, customerMessageId: messageId);
+      updated = await MarkHandledOperation.send(
+        ref,
+        conversationId,
+        customerMessageId: messageId,
+      );
     } on ApiException catch (error) {
-      if (!ref.mounted) rethrow;
-      if (error.code == 'LATEST_CUSTOMER_MESSAGE_CHANGED') {
-        unawaited(refreshFromServer());
-        unawaited(ref.read(inboxControllerProvider.notifier).refreshQuietly());
-        return MarkHandledResult.stale;
-      }
-      if (error.statusCode == 404) _lostAccess();
+      if (ref.mounted && error.statusCode == 404) _lostAccess();
       rethrow;
+    }
+    if (updated == null) {
+      if (ref.mounted) unawaited(refreshFromServer());
+      return MarkHandledResult.stale;
     }
     _handledEpoch++;
     _handledMessageId = messageId;
@@ -1406,11 +1466,12 @@ class ConversationController extends AsyncNotifier<ConversationState> {
         latest.copyWith(conversation: _sinceLocalActions(updated, since)),
       );
     }
-    final inbox = ref.read(inboxControllerProvider.notifier);
-    if (!updated.needsReply) inbox.markedHandled(conversationId);
-    // The server's own list and counts behind it; queued after any refresh
-    // already running, so an older answer cannot be the last word.
-    unawaited(inbox.refreshQuietly());
+    MarkHandledOperation.showInInbox(
+      ref,
+      conversationId,
+      updated,
+      resync: resyncInbox,
+    );
     return MarkHandledResult.handled;
   }
 

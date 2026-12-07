@@ -594,7 +594,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         expect(find.byType(InteractiveViewer), findsOneWidget);
-        expect(find.byIcon(Icons.download_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.file_download_outlined), findsOneWidget);
       },
     );
 

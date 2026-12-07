@@ -176,6 +176,89 @@ class ConversationCountsController extends AsyncNotifier<Map<String, int>> {
     });
   }
 
+  /// Moves [bucket] by [delta] (never below 0) on the numbers shown, for a
+  /// change the server has already confirmed — so the tab follows the row at
+  /// once instead of after the next read. That read, already asked for by
+  /// whoever confirmed the change, replaces the whole map, so an adjustment
+  /// never adds up with the server's own. Nothing happens while no numbers
+  /// are shown, or when the answer has no such bucket.
+  void adjust(String bucket, int delta) {
+    if (!ref.mounted) return;
+    final shown = state;
+    if (shown is! AsyncData<Map<String, int>>) return;
+    final value = shown.value[bucket];
+    if (value == null) return;
+    final next = value + delta;
+    state = AsyncData({...shown.value, bucket: next < 0 ? 0 : next});
+  }
+
+  /// Numbers each counts request as it is sent, so an answer can be told
+  /// apart by when it was asked for ([_withHolds]).
+  int _requests = 0;
+
+  /// Changes shown ahead of the server — an inbox row marked as replied
+  /// before the server has answered — by what they are about.
+  final _holds = <Object, _CountHold>{};
+
+  /// Shows [delta] on [bucket] at once for a change still on its way to the
+  /// server, and keeps it on every answer that cannot include it yet — so a
+  /// count read meanwhile does not bring the old number back. Once per
+  /// [key]; settled by [confirmHold] or undone by [releaseHold].
+  void hold(Object key, String bucket, int delta) {
+    if (!ref.mounted || _holds.containsKey(key)) return;
+    _holds[key] = _CountHold(bucket, delta, createdAt: _requests);
+    adjust(bucket, delta);
+  }
+
+  /// The server has recorded the change held for [key]: answers to requests
+  /// sent from now on include it and are taken as they come; an answer to one
+  /// sent before still gets it. No request is made for this — unless an
+  /// answer arrived that may already have included it, which would show the
+  /// change twice; then the counts are read once more.
+  void confirmHold(Object key) {
+    final hold = _holds[key];
+    if (hold == null || hold.confirmedAt != null) return;
+    hold.confirmedAt = _requests;
+    if (hold.doubtful) refresh();
+  }
+
+  /// The change held for [key] did not happen: the numbers go back.
+  void releaseHold(Object key) {
+    final hold = _holds.remove(key);
+    if (hold == null || !ref.mounted) return;
+    adjust(hold.bucket, -hold.delta);
+  }
+
+  /// [counts], answered to request number [started], with every held change
+  /// it cannot already include.
+  Map<String, int> _withHolds(Map<String, int> counts, int started) {
+    if (_holds.isEmpty) return counts;
+    var out = counts;
+    final settled = <Object>[];
+    var resync = false;
+    _holds.forEach((key, hold) {
+      final confirmedAt = hold.confirmedAt;
+      if (confirmedAt != null && started > confirmedAt) {
+        // Asked for after the server recorded it: the server's own number.
+        settled.add(key);
+        return;
+      }
+      final value = out[hold.bucket];
+      if (value == null) return;
+      final next = value + hold.delta;
+      out = {...out, hold.bucket: next < 0 ? 0 : next};
+      // Asked for while the change was on its way: the server may already
+      // have recorded it, and the number may count it twice.
+      if (started > hold.createdAt) {
+        hold.doubtful = true;
+        if (confirmedAt != null) resync = true;
+      }
+    });
+    settled.forEach(_holds.remove);
+    if (resync) refresh();
+    return out;
+  }
+
   Future<void> _reread() async {
     if (!ref.mounted) return;
     if (_paused) {
@@ -200,13 +283,13 @@ class ConversationCountsController extends AsyncNotifier<Map<String, int>> {
 
   /// [scope]'s counts, joining a request already running for it.
   Future<Map<String, int>> _fetch(QueryKey key, List<int>? scope) {
-    final future = _cache.run(
-      key,
-      () => ref
+    final future = _cache.run(key, () {
+      final started = ++_requests;
+      return ref
           .read(conversationRepositoryProvider)
-          .counts(channelConnections: scope),
-      refresh: true,
-    );
+          .counts(channelConnections: scope)
+          .then((counts) => _withHolds(counts, started));
+    }, refresh: true);
     unawaited(
       future.then<void>((_) {}, onError: (_) {}).whenComplete(() {
         if (!ref.mounted || !_again || key != _key) return;
@@ -243,6 +326,25 @@ class ConversationCountsController extends AsyncNotifier<Map<String, int>> {
         ? null
         : ([...scope]..sort()).join(','),
   });
+}
+
+/// A change to one count shown ahead of the server
+/// ([ConversationCountsController.hold]).
+class _CountHold {
+  _CountHold(this.bucket, this.delta, {required this.createdAt});
+
+  final String bucket;
+  final int delta;
+
+  /// The counts request number when it was made: requests up to it were
+  /// sent before the change existed anywhere.
+  final int createdAt;
+
+  /// The request number when the server confirmed it; null until then.
+  int? confirmedAt;
+
+  /// An answer was adjusted that may already have counted the change.
+  bool doubtful = false;
 }
 
 final conversationCountsProvider =

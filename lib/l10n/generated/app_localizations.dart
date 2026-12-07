@@ -2024,6 +2024,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t mark this conversation as handled. Try again.'**
   String get markAsHandledFailed;
 
+  /// No description provided for @swipeMarkAsReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as replied'**
+  String get swipeMarkAsReplied;
+
   /// No description provided for @mobileDevicesTitle.
   ///
   /// In en, this message translates to:
@@ -6235,6 +6241,36 @@ abstract class AppLocalizations {
   /// **'Couldn\'t download attachment. Please try again.'**
   String get attachmentDownloadError;
 
+  /// No description provided for @imageSavedToGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Image saved to gallery'**
+  String get imageSavedToGallery;
+
+  /// No description provided for @imageSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the image to the gallery. Please try again.'**
+  String get imageSaveFailed;
+
+  /// No description provided for @imageSaveUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t an image that can be saved to the gallery.'**
+  String get imageSaveUnsupported;
+
+  /// No description provided for @imageSavePermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow storage access to save images to the gallery.'**
+  String get imageSavePermissionDenied;
+
+  /// No description provided for @imageDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download the image. Please try again.'**
+  String get imageDownloadFailed;
+
   /// No description provided for @noAppToOpenFileError.
   ///
   /// In en, this message translates to:
@@ -9821,6 +9857,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load this image.'**
   String get galleryImageFailed;
+
+  /// No description provided for @galleryRotateImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate image'**
+  String get galleryRotateImage;
+
+  /// No description provided for @galleryImageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Image attachment'**
+  String get galleryImageTitle;
+
+  /// No description provided for @galleryFromCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'From the customer'**
+  String get galleryFromCustomer;
+
+  /// No description provided for @galleryFromTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'From the team'**
+  String get galleryFromTeam;
+
+  /// No description provided for @galleryFromSender.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String galleryFromSender(String name);
 
   /// No description provided for @attachContactAction.
   ///

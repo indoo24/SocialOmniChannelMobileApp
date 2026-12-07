@@ -14,6 +14,7 @@ import '../api/api_exception.dart';
 import '../logging/app_log.dart';
 import '../models/message.dart';
 import '../../l10n/l10n_extensions.dart';
+import 'gallery_saver.dart';
 import 'safe_url.dart';
 
 class AttachmentHelper {
@@ -321,16 +322,17 @@ class AttachmentHelper {
     if (local != null) return local;
 
     final target = await getCachedAttachmentFile(attachment);
-    return _inFlight[target.path] ??= _download(
-      attachment: attachment,
-      api: api,
-      target: target,
-      messageId: messageId,
-    ).whenComplete(() {
-      // A block, not `=>`: remove() returns this very future, and
-      // whenComplete would wait on it — waiting on itself forever.
-      _inFlight.remove(target.path);
-    });
+    return _inFlight[target.path] ??=
+        _download(
+          attachment: attachment,
+          api: api,
+          target: target,
+          messageId: messageId,
+        ).whenComplete(() {
+          // A block, not `=>`: remove() returns this very future, and
+          // whenComplete would wait on it — waiting on itself forever.
+          _inFlight.remove(target.path);
+        });
   }
 
   static Future<File?> _download({
@@ -347,7 +349,7 @@ class AttachmentHelper {
       AppLog.debug(
         'AttachmentHelper',
         'Download aborted: no usable URL for attachmentId=${attachment.attachmentId}, '
-        'messageId=$messageId',
+            'messageId=$messageId',
       );
       return null;
     }
@@ -359,7 +361,7 @@ class AttachmentHelper {
         AppLog.debug(
           'AttachmentHelper',
           'Download returned empty payload: attachmentId=${attachment.attachmentId}, '
-          'messageId=$messageId',
+              'messageId=$messageId',
         );
         return null;
       }
@@ -368,8 +370,8 @@ class AttachmentHelper {
       AppLog.debug(
         'AttachmentHelper',
         'Download failed: status=${e.statusCode}, code=${e.code}, '
-        'attachmentId=${attachment.attachmentId}, messageId=$messageId, '
-        'mimeType=${attachment.mimeType}',
+            'attachmentId=${attachment.attachmentId}, messageId=$messageId, '
+            'mimeType=${attachment.mimeType}',
       );
       AppLog.warn(
         'AttachmentHelper',
@@ -380,7 +382,7 @@ class AttachmentHelper {
       AppLog.debug(
         'AttachmentHelper',
         'Download unexpected exception: ${e.runtimeType}, '
-        'attachmentId=${attachment.attachmentId}, messageId=$messageId',
+            'attachmentId=${attachment.attachmentId}, messageId=$messageId',
       );
       return null;
     } finally {
@@ -456,7 +458,7 @@ class AttachmentHelper {
         AppLog.debug(
           'AttachmentHelper',
           'Open file error: resultType=${openResult.type}, message=${openResult.message}, '
-          'filePath=${file.path}, mime=$mime, attachmentId=${attachment.attachmentId}, messageId=$messageId',
+              'filePath=${file.path}, mime=$mime, attachmentId=${attachment.attachmentId}, messageId=$messageId',
         );
         if (!context.mounted) return;
         messenger.hideCurrentSnackBar();
@@ -555,6 +557,190 @@ class AttachmentHelper {
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
+    }
+  }
+
+  /// Whether images are saved to the shared gallery (Android) rather than
+  /// through [saveAttachmentToDownloads]. Overridable in tests.
+  @visibleForTesting
+  static bool Function() savesImagesToGallery = () => Platform.isAndroid;
+
+  /// The image formats the gallery takes, by MIME type, with the extension
+  /// each is saved under — what the app itself displays.
+  static const galleryImageTypes = {
+    'image/jpeg': '.jpg',
+    'image/png': '.png',
+    'image/gif': '.gif',
+    'image/webp': '.webp',
+    'image/bmp': '.bmp',
+    'image/heic': '.heic',
+    'image/heif': '.heif',
+  };
+
+  /// The image type of a file from its leading [headerBytes], or null when
+  /// they are not one of [galleryImageTypes] — an error page, a truncated
+  /// download, or a format the gallery cannot show. The bytes decide, never
+  /// the name or the declared type.
+  static String? galleryImageType(List<int>? headerBytes) {
+    if (headerBytes == null || headerBytes.length < 2) return null;
+    // BMP has no entry in package:mime's signatures.
+    if (headerBytes[0] == 0x42 && headerBytes[1] == 0x4D) return 'image/bmp';
+    final sniffed = lookupMimeType('', headerBytes: headerBytes);
+    return galleryImageTypes.containsKey(sniffed) ? sniffed : null;
+  }
+
+  /// The name to save [attachment] under as a [mimeType] image: its own name
+  /// (or a generated one when it has none), made safe, with the extension
+  /// that matches the bytes — a PNG sent as "photo.jpg" is saved as
+  /// "photo.png", so the gallery opens it as what it is.
+  static String galleryFileName(MessageAttachment attachment, String mimeType) {
+    final name = safeFileName(suggestFileName(attachment));
+    final ext = galleryImageTypes[mimeType] ?? '';
+    final dot = name.lastIndexOf('.');
+    final current = dot > 0 ? name.substring(dot).toLowerCase() : '';
+    final matches =
+        current == ext ||
+        (mimeType == 'image/jpeg' && current == '.jpeg') ||
+        (mimeType == 'image/heif' && current == '.heic');
+    if (matches) return name;
+    // Replace an image extension that lies; keep anything else as part of
+    // the name.
+    final stem =
+        galleryImageTypes.values.contains(current) || current == '.jpeg'
+        ? name.substring(0, dot)
+        : name;
+    return safeFileName('$stem$ext');
+  }
+
+  /// Images being saved, by attachment — a second tap while one is saving
+  /// joins it rather than saving the picture twice.
+  static final Map<String, Future<void>> _savingImages = {};
+
+  /// Whether [attachment] is being saved to the gallery right now.
+  static bool isSavingImage(MessageAttachment attachment) =>
+      _savingImages.containsKey(_imageKey(attachment));
+
+  static String _imageKey(MessageAttachment attachment) =>
+      attachment.attachmentId.isNotEmpty
+      ? 'id:${attachment.attachmentId}'
+      : 'url:${attachment.localFilePath ?? attachment.resolvedUrl}';
+
+  /// Saves the image [attachment] to the device's gallery — on Android, the
+  /// shared `Pictures/Scenario` collection, where gallery apps show it and
+  /// where it stays when the app's own storage is cleared — and says how it
+  /// went. Elsewhere (iOS) it is saved as any attachment is, through
+  /// [saveAttachmentToDownloads], unchanged.
+  ///
+  /// The picture saved is the complete original: the attachment itself,
+  /// downloaded whole (never a thumbnail, never a partial file — see
+  /// [downloadAttachmentFile]) and copied byte for byte. A file whose bytes
+  /// are not an image the gallery takes is refused rather than saved.
+  static Future<void> saveImageToGallery({
+    required BuildContext context,
+    required MessageAttachment attachment,
+    required ApiClient api,
+    int? messageId,
+  }) {
+    if (!savesImagesToGallery()) {
+      return saveAttachmentToDownloads(
+        context: context,
+        attachment: attachment,
+        api: api,
+        messageId: messageId,
+      );
+    }
+    final key = _imageKey(attachment);
+    return _savingImages[key] ??=
+        _saveImageToGallery(
+          context: context,
+          attachment: attachment,
+          api: api,
+          messageId: messageId,
+        ).whenComplete(() {
+          // A block: remove() returns this very future (see _inFlight).
+          _savingImages.remove(key);
+        });
+  }
+
+  static Future<void> _saveImageToGallery({
+    required BuildContext context,
+    required MessageAttachment attachment,
+    required ApiClient api,
+    int? messageId,
+  }) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final errorColor = Theme.of(context).colorScheme.error;
+    void fail(String message) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(message), backgroundColor: errorColor),
+        );
+    }
+
+    try {
+      var source = await findLocalAttachment(attachment);
+      if (source == null) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.downloadingAttachmentMessage),
+            duration: const Duration(seconds: 1),
+          ),
+        );
+        source = await downloadAttachmentFile(
+          attachment: attachment,
+          api: api,
+          messageId: messageId,
+        );
+      }
+      if (source == null || !source.existsSync() || source.lengthSync() == 0) {
+        fail(l10n.imageDownloadFailed);
+        return;
+      }
+
+      final mimeType = galleryImageType(await readHeaderBytes(source.path));
+      if (mimeType == null) {
+        AppLog.debug(
+          'AttachmentHelper',
+          'saveImageToGallery: not a gallery image, '
+              'attachmentId=${attachment.attachmentId}, messageId=$messageId',
+        );
+        fail(l10n.imageSaveUnsupported);
+        return;
+      }
+
+      final saved = await GallerySaver.saveImage(
+        path: source.path,
+        name: galleryFileName(attachment, mimeType),
+        mimeType: mimeType,
+      );
+      AppLog.debug(
+        'AttachmentHelper',
+        'saveImageToGallery: saved to ${saved.relativePath}, '
+            'attachmentId=${attachment.attachmentId}, messageId=$messageId',
+      );
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.imageSavedToGallery)));
+    } on GallerySaveException catch (error) {
+      AppLog.debug(
+        'AttachmentHelper',
+        'saveImageToGallery failed: ${error.code}, '
+            'attachmentId=${attachment.attachmentId}, messageId=$messageId',
+      );
+      fail(
+        error.permissionDenied
+            ? l10n.imageSavePermissionDenied
+            : l10n.imageSaveFailed,
+      );
+    } catch (error) {
+      AppLog.debug(
+        'AttachmentHelper',
+        'saveImageToGallery exception: ${error.runtimeType}, '
+            'attachmentId=${attachment.attachmentId}, messageId=$messageId',
+      );
+      fail(l10n.imageSaveFailed);
     }
   }
 

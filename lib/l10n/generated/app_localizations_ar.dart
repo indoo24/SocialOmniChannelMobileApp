@@ -1077,6 +1077,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تعليم المحادثة كمعالجة. حاول مرة أخرى.';
 
   @override
+  String get swipeMarkAsReplied => 'تم الرد';
+
+  @override
   String get mobileDevicesTitle => 'الأجهزة المحمولة';
 
   @override
@@ -3549,6 +3552,24 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تنزيل المرفق. يرجى المحاولة مرة أخرى.';
 
   @override
+  String get imageSavedToGallery => 'تم حفظ الصورة في المعرض';
+
+  @override
+  String get imageSaveFailed =>
+      'تعذّر حفظ الصورة في المعرض. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get imageSaveUnsupported => 'هذا الملف ليس صورة يمكن حفظها في المعرض.';
+
+  @override
+  String get imageSavePermissionDenied =>
+      'اسمح بالوصول إلى التخزين لحفظ الصور في المعرض.';
+
+  @override
+  String get imageDownloadFailed =>
+      'تعذّر تنزيل الصورة. يرجى المحاولة مرة أخرى.';
+
+  @override
   String get noAppToOpenFileError => 'لم يتم العثور على تطبيق لفتح هذا الملف.';
 
   @override
@@ -5750,6 +5771,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get galleryImageFailed => 'تعذّر تحميل هذه الصورة.';
+
+  @override
+  String get galleryRotateImage => 'تدوير الصورة';
+
+  @override
+  String get galleryImageTitle => 'صورة مرفقة';
+
+  @override
+  String get galleryFromCustomer => 'من العميل';
+
+  @override
+  String get galleryFromTeam => 'من الفريق';
+
+  @override
+  String galleryFromSender(String name) {
+    return 'من $name';
+  }
 
   @override
   String get attachContactAction => 'جهة اتصال';

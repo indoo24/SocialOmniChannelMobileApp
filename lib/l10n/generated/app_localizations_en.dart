@@ -1076,6 +1076,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t mark this conversation as handled. Try again.';
 
   @override
+  String get swipeMarkAsReplied => 'Mark as replied';
+
+  @override
   String get mobileDevicesTitle => 'Mobile devices';
 
   @override
@@ -3526,6 +3529,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t download attachment. Please try again.';
 
   @override
+  String get imageSavedToGallery => 'Image saved to gallery';
+
+  @override
+  String get imageSaveFailed =>
+      'Couldn\'t save the image to the gallery. Please try again.';
+
+  @override
+  String get imageSaveUnsupported =>
+      'This file isn\'t an image that can be saved to the gallery.';
+
+  @override
+  String get imageSavePermissionDenied =>
+      'Allow storage access to save images to the gallery.';
+
+  @override
+  String get imageDownloadFailed =>
+      'Couldn\'t download the image. Please try again.';
+
+  @override
   String get noAppToOpenFileError => 'No application found to open this file.';
 
   @override
@@ -5703,6 +5725,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryImageFailed => 'Couldn\'t load this image.';
+
+  @override
+  String get galleryRotateImage => 'Rotate image';
+
+  @override
+  String get galleryImageTitle => 'Image attachment';
+
+  @override
+  String get galleryFromCustomer => 'From the customer';
+
+  @override
+  String get galleryFromTeam => 'From the team';
+
+  @override
+  String galleryFromSender(String name) {
+    return 'From $name';
+  }
 
   @override
   String get attachContactAction => 'Contact';

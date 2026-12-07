@@ -105,6 +105,11 @@ class ConversationFilters {
   /// a conversation can be read and still need a reply, or unread and not.
   final bool needsReply;
 
+  /// Whether these filters ask the server for the Needs reply view — sent
+  /// exactly when [toQuery] sends `view=needs_reply` (never with
+  /// [unassigned], which is a view of its own).
+  bool get isNeedsReplyView => needsReply && !unassigned;
+
   /// The order of the Needs reply view; sent only with [needsReply].
   final NeedsReplyOrder needsReplyOrder;
   final String search;
@@ -145,7 +150,7 @@ class ConversationFilters {
     // only accepts a specific employee id.
     if (unassigned) query['view'] = 'unassigned';
     // A quick filter of its own, so never sent with `view=unassigned`.
-    if (needsReply && !unassigned) {
+    if (isNeedsReplyView) {
       query['view'] = 'needs_reply';
       query['ordering'] = needsReplyOrder.ordering;
     }
