@@ -32,8 +32,12 @@ class AppDrawer extends ConsumerWidget {
     final currentPath = GoRouterState.of(context).matchedLocation;
     // Read out here rather than inline: `cond ? map?['k'] : null` trips Dart's
     // parser, which reads the `?[` as a null-aware index on the condition.
+    // Everything unread, whatever dates the inbox is narrowed to.
+    final dated = ref.watch(
+      inboxFiltersProvider.select((f) => f.dateRange != null),
+    );
     final unread = shownInboxCounts(
-      ref.watch(conversationCountsProvider),
+      ref.watch(dated ? allTimeCountsProvider : conversationCountsProvider),
     )?['unread'];
 
     return Drawer(

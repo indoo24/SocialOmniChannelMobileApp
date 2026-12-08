@@ -5,7 +5,8 @@
 /// Scoped to the same accounts as the list: those the employee picked, or
 /// else every eligible one ([eligibleInboxAccounts]) — so conversations on a
 /// disconnected or archived account, which the list never shows, are not
-/// counted. A tab, search or sort change leaves the numbers as they are.
+/// counted. And over the list's date range, so a tab's number is of the rows
+/// it would show. A tab, search or sort change leaves the numbers as they are.
 ///
 /// Why a controller and not a plain `FutureProvider` re-read by
 /// `ref.invalidate`: every message and conversation event used to invalidate
@@ -14,7 +15,7 @@
 /// no answer was ever kept, and the tabs stayed empty until the traffic
 /// stopped. Now:
 ///
-///  * **Shown at once.** Each answer is kept per account scope in a
+///  * **Shown at once.** Each answer is kept per scope (accounts and dates) in a
 ///    [QueryCache] for the session (in memory; cleared when another
 ///    employee signs in). Opening the inbox again shows the last numbers
 ///    straight away, re-read behind them if an event arrived while it was
@@ -53,18 +54,26 @@ import '../authentication/auth_controller.dart';
 import '../directory/directory_providers.dart';
 import 'conversation_repository.dart';
 import 'inbox_controller.dart';
+import 'inbox_date_range.dart';
 
 class ConversationCountsController extends AsyncNotifier<Map<String, int>> {
+  ConversationCountsController({this.allTime = false});
+
+  /// Counts every conversation, whatever date range the inbox is on
+  /// ([allTimeCountsProvider]).
+  final bool allTime;
+
   /// How long a re-read waits for the rest of a burst of events.
   static const settleDelay = Duration(milliseconds: 300);
 
-  /// The answers of this session, one per account scope.
+  /// The answers of this session, one per scope.
   final _cache = QueryCache<Map<String, int>>();
   int? _employeeId;
 
   /// The scope the counts on screen are for; null until known.
   QueryKey? _key;
   List<int>? _scope;
+  InboxDateRange? _dateRange;
 
   Timer? _timer;
 
@@ -111,10 +120,13 @@ class ConversationCountsController extends AsyncNotifier<Map<String, int>> {
     });
 
     final build = ++_builds;
+    final dateRange = allTime
+        ? null
+        : ref.watch(inboxFiltersProvider.select((f) => f.dateRange));
     final picked = ref.watch(
       inboxFiltersProvider.select((f) => f.channelConnections),
     );
-    if (picked != null) return _countsFor(picked, build);
+    if (picked != null) return _countsFor(picked, dateRange, build);
 
     // The eligible accounts as a key, so that re-reading the account list
     // (every event does) rebuilds nothing unless they changed — and its
@@ -128,29 +140,35 @@ class ConversationCountsController extends AsyncNotifier<Map<String, int>> {
     final loaded = _eligibleKeyOf(ref.read(channelsProvider));
     if (loaded != null) {
       accounts.ignore();
-      return _countsFor(_accountsOf(loaded), build);
+      return _countsFor(_accountsOf(loaded), dateRange, build);
     }
     _key = null;
     return accounts
         .then<List<int>?>(_accountsOf, onError: (_) => null)
-        .then((scope) => _countsFor(scope, build));
+        .then((scope) => _countsFor(scope, dateRange, build));
   }
 
-  /// Counts the build numbered [build] shows for [scope]: the session's last
-  /// answer at once (and a re-read behind it), else the server's.
-  FutureOr<Map<String, int>> _countsFor(List<int>? scope, int build) {
+  /// Counts the build numbered [build] shows for [scope] over [dateRange]:
+  /// the session's last answer at once (and a re-read behind it), else the
+  /// server's.
+  FutureOr<Map<String, int>> _countsFor(
+    List<int>? scope,
+    InboxDateRange? dateRange,
+    int build,
+  ) {
     // A build overtaken while it waited asks nothing and moves nothing: the
     // newer one has set the scope, and Riverpod drops what this one returns.
     if (build != _builds) return const {};
-    final key = _keyOf(scope);
+    final key = _keyOf(scope, dateRange);
     _key = key;
     _scope = scope;
+    _dateRange = dateRange;
     final cached = _cache.get(key);
     if (cached != null) {
       refresh(now: true);
       return cached;
     }
-    return _fetch(key, scope);
+    return _fetch(key, scope, dateRange);
   }
 
   /// Re-reads the counts, coalescing with any re-read already asked for or
@@ -274,20 +292,25 @@ class ConversationCountsController extends AsyncNotifier<Map<String, int>> {
       return;
     }
     try {
-      final counts = await _fetch(key, _scope);
+      final counts = await _fetch(key, _scope, _dateRange);
       if (ref.mounted && key == _key) state = AsyncData(counts);
     } catch (_) {
       // What is shown stays shown: a failed read is not a zero.
     }
   }
 
-  /// [scope]'s counts, joining a request already running for it.
-  Future<Map<String, int>> _fetch(QueryKey key, List<int>? scope) {
+  /// The counts of [scope] over [dateRange], joining a request already
+  /// running for them.
+  Future<Map<String, int>> _fetch(
+    QueryKey key,
+    List<int>? scope,
+    InboxDateRange? dateRange,
+  ) {
     final future = _cache.run(key, () {
       final started = ++_requests;
       return ref
           .read(conversationRepositoryProvider)
-          .counts(channelConnections: scope)
+          .counts(channelConnections: scope, dateRange: dateRange)
           .then((counts) => _withHolds(counts, started));
     }, refresh: true);
     unawaited(
@@ -321,11 +344,13 @@ class ConversationCountsController extends AsyncNotifier<Map<String, int>> {
             if (id.isNotEmpty) int.parse(id),
         ];
 
-  static QueryKey _keyOf(List<int>? scope) => QueryKey.of('inbox.counts', {
-    'channel_connections': scope == null
-        ? null
-        : ([...scope]..sort()).join(','),
-  });
+  static QueryKey _keyOf(List<int>? scope, InboxDateRange? dateRange) =>
+      QueryKey.of('inbox.counts', {
+        'channel_connections': scope == null
+            ? null
+            : ([...scope]..sort()).join(','),
+        ...?dateRange?.toQuery(),
+      });
 }
 
 /// A change to one count shown ahead of the server
@@ -352,6 +377,13 @@ final conversationCountsProvider =
       ConversationCountsController.new,
     );
 
+/// The same counts over all time — for what is not part of the dated list:
+/// the drawer's unread badge, which the web's sidebar never dates either.
+final allTimeCountsProvider =
+    AsyncNotifierProvider<ConversationCountsController, Map<String, int>>(
+      () => ConversationCountsController(allTime: true),
+    );
+
 /// The counts as they may be shown: the answer for the scope on screen, or
 /// null — while it is first read, after a failure, and while a new scope is
 /// read (never the previous scope's numbers in its place).
@@ -364,8 +396,8 @@ Map<String, int>? shownInboxCounts(AsyncValue<Map<String, int>> counts) =>
 /// them for nobody.
 extension InboxCountsRefresh on Ref {
   void refreshInboxCounts({bool now = false}) {
-    if (exists(conversationCountsProvider)) {
-      read(conversationCountsProvider.notifier).refresh(now: now);
+    for (final counts in [conversationCountsProvider, allTimeCountsProvider]) {
+      if (exists(counts)) read(counts.notifier).refresh(now: now);
     }
   }
 }
@@ -373,8 +405,8 @@ extension InboxCountsRefresh on Ref {
 /// [InboxCountsRefresh], from a widget.
 extension InboxCountsWidgetRefresh on WidgetRef {
   void refreshInboxCounts({bool now = false}) {
-    if (exists(conversationCountsProvider)) {
-      read(conversationCountsProvider.notifier).refresh(now: now);
+    for (final counts in [conversationCountsProvider, allTimeCountsProvider]) {
+      if (exists(counts)) read(counts.notifier).refresh(now: now);
     }
   }
 }
@@ -382,8 +414,8 @@ extension InboxCountsWidgetRefresh on WidgetRef {
 /// [InboxCountsRefresh], from a container held past its widget.
 extension InboxCountsContainerRefresh on ProviderContainer {
   void refreshInboxCounts({bool now = false}) {
-    if (exists(conversationCountsProvider)) {
-      read(conversationCountsProvider.notifier).refresh(now: now);
+    for (final counts in [conversationCountsProvider, allTimeCountsProvider]) {
+      if (exists(counts)) read(counts.notifier).refresh(now: now);
     }
   }
 }

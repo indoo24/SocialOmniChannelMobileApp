@@ -20,6 +20,7 @@ import '../../core/models/intelligence.dart';
 import '../../core/models/message.dart';
 import '../../core/realtime/realtime_logger.dart';
 import '../../core/utils/json_safe.dart';
+import 'inbox_date_range.dart';
 
 /// How the Needs reply view is ordered — by when the customer last wrote
 /// (`last_customer_message_at`), the only orderings the backend documents and
@@ -78,6 +79,7 @@ class ConversationFilters {
     this.search = '',
     this.selectedAccounts = const {},
     this.channelConnections,
+    this.dateRange,
   });
 
   final String? status;
@@ -121,6 +123,11 @@ class ConversationFilters {
   /// Explicit channel connection IDs to filter by on the server (`channel_connections` query parameter).
   final List<int>? channelConnections;
 
+  /// Only conversations whose newest message falls in this range; null is All
+  /// time. Applies to every view, with whatever else is chosen, and the
+  /// counts ([ConversationRepository.counts]) are taken over the same range.
+  final InboxDateRange? dateRange;
+
   Map<String, dynamic> toQuery(int page, int? currentEmployeeId) => {
     'page': page,
     ..._filterQuery(currentEmployeeId),
@@ -161,6 +168,7 @@ class ConversationFilters {
           ? '0'
           : channelConnections!.join(',');
     }
+    if (dateRange case final range?) query.addAll(range.toQuery());
     return query;
   }
 
@@ -178,11 +186,13 @@ class ConversationFilters {
     String? search,
     Map<String, int?>? selectedAccounts,
     List<int>? channelConnections,
+    InboxDateRange? dateRange,
     bool clearStatus = false,
     bool clearPriority = false,
     bool clearProvider = false,
     bool clearAssignedEmployee = false,
     bool clearChannelConnections = false,
+    bool clearDateRange = false,
   }) => ConversationFilters(
     status: clearStatus ? null : (status ?? this.status),
     priority: clearPriority ? null : (priority ?? this.priority),
@@ -201,6 +211,7 @@ class ConversationFilters {
     channelConnections: clearChannelConnections
         ? null
         : (channelConnections ?? this.channelConnections),
+    dateRange: clearDateRange ? null : (dateRange ?? this.dateRange),
   );
 
   bool get hasActiveAccountFilter =>
@@ -235,7 +246,8 @@ class ConversationFilters {
       !needsMyReview &&
       !needsReply &&
       search.trim().isEmpty &&
-      !hasActiveAccountFilter;
+      !hasActiveAccountFilter &&
+      dateRange == null;
 
   @override
   bool operator ==(Object other) =>
@@ -254,7 +266,8 @@ class ConversationFilters {
           needsReplyOrder == other.needsReplyOrder &&
           search == other.search &&
           _mapEquals(selectedAccounts, other.selectedAccounts) &&
-          _listEquals(channelConnections, other.channelConnections);
+          _listEquals(channelConnections, other.channelConnections) &&
+          dateRange == other.dateRange;
 
   @override
   int get hashCode => Object.hash(
@@ -273,6 +286,7 @@ class ConversationFilters {
       selectedAccounts.entries.map((e) => Object.hash(e.key, e.value)),
     ),
     channelConnections == null ? null : Object.hashAll(channelConnections!),
+    dateRange,
   );
 
   static bool _mapEquals(Map<String, int?> a, Map<String, int?> b) {
@@ -383,12 +397,18 @@ class ConversationRepository {
   /// Null sends nothing (the server's own scope); an empty list — no account
   /// eligible — sends `0`, as the list does, which matches nothing.
   ///
+  /// [dateRange] goes as it does for the list, and the server applies it to
+  /// every bucket.
+  ///
   /// These count conversations, as the web's do; the inbox lists customers
   /// (one row may hold several of their conversations), so a tab's number
   /// can be above the rows it shows. Earlier the badges asked the grouped
   /// list for its row count instead, after this endpoint once read 32 where
   /// the list read 15; they now show the web's own numbers.
-  Future<Map<String, int>> counts({List<int>? channelConnections}) async {
+  Future<Map<String, int>> counts({
+    List<int>? channelConnections,
+    InboxDateRange? dateRange,
+  }) async {
     final picked = switch (channelConnections) {
       null => null,
       [] => '0',
@@ -396,7 +416,7 @@ class ConversationRepository {
     };
     final data = await _api.get<Map<String, dynamic>>(
       '/conversations/counts/',
-      query: {'channel_connections': ?picked},
+      query: {'channel_connections': ?picked, ...?dateRange?.toQuery()},
     );
     return {
       for (final entry in data.entries)

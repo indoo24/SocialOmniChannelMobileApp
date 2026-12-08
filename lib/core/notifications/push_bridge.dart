@@ -467,9 +467,11 @@ class _PushBridgeState extends ConsumerState<PushBridge>
     final route = routeForTapTarget(target);
     if (route == null) return;
     if (target is OpenUnreadInbox) {
-      // The agent's own unread, not whichever employee's inbox was open.
+      // The agent's own unread, not whichever employee's inbox was open —
+      // and not a date range ("Yesterday") that would hide what just arrived.
       ref.read(inboxFiltersProvider.notifier)
         ..clearEmployee()
+        ..setDateRange(null)
         ..selectQuickFilter(InboxQuickFilter.unread);
     }
     ref.read(routerProvider).go(route);

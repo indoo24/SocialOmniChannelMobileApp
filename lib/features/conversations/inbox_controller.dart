@@ -48,6 +48,7 @@ import '../authentication/auth_controller.dart';
 import '../directory/directory_providers.dart';
 import 'conversation_repository.dart';
 import 'inbox_counts.dart';
+import 'inbox_date_range.dart';
 import 'inbox_list_merge.dart';
 import 'inbox_pagination_log.dart';
 
@@ -215,6 +216,15 @@ class InboxFiltersController extends Notifier<ConversationFilters> {
   void setNeedsReplyOrder(NeedsReplyOrder order) {
     if (!state.needsReply || state.needsReplyOrder == order) return;
     state = state.copyWith(needsReplyOrder: order);
+  }
+
+  /// Only conversations active in [range]; null for All time. Everything else
+  /// chosen is kept — and choosing another view or order keeps this, as on
+  /// the web. A new range is a new list, from page 1; the one already in
+  /// force changes nothing, so nothing is asked for again.
+  void setDateRange(InboxDateRange? range) {
+    if (state.dateRange == range) return;
+    state = state.copyWith(dateRange: range, clearDateRange: range == null);
   }
 
   /// Exactly one quick filter at a time: choosing one turns the others off,

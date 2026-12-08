@@ -320,7 +320,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                   ref.read(inboxFiltersProvider.notifier).clearEmployee(),
             ),
           // Where conversations came from, then which of them (the views),
-          // then what they say (search), then their order.
+          // then what they say (search), then their order and dates.
           const InboxChannelAccountFilters(),
           const SizedBox(height: Space.sm),
           const InboxQuickFilterBar(),
@@ -336,7 +336,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             },
             onClear: _clearSearch,
           ),
-          const NeedsReplySortBar(),
+          const InboxSortBar(),
           // Separates the controls from the list they act on.
           const Divider(height: 1),
           Expanded(
@@ -1391,7 +1391,10 @@ class InboxEmptyState extends StatelessWidget {
         ),
       );
     }
-    if (filters.needsMyReview) return const _NoReviewsWaiting();
+    // Over some dates only, "none" is not the whole answer: the filters'
+    // own empty state below offers the way back to all of them.
+    final dated = filters.dateRange != null;
+    if (filters.needsMyReview && !dated) return const _NoReviewsWaiting();
     // An employee's inbox: say whose, and — if something else narrows it —
     // offer to widen it back to all of theirs. Leaving their inbox is the
     // banner's job, not this one's.
@@ -1415,6 +1418,7 @@ class InboxEmptyState extends StatelessWidget {
     }
     // The default view with nothing else narrowing it: nobody is waiting.
     if (filters.needsReply &&
+        !dated &&
         !filters.hasSheetFilters &&
         !filters.hasActiveAccountFilter) {
       return EmptyState(

@@ -5618,6 +5618,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inboxSortNewest => 'الأحدث';
 
   @override
+  String get inboxDateAllTime => 'كل الفترات';
+
+  @override
+  String get inboxDateLast30Days => 'آخر 30 يوم';
+
+  @override
+  String get inboxDateCustom => 'فترة مخصصة';
+
+  @override
+  String get inboxDateInvalidRange =>
+      'تاريخ البداية يجب ألا يكون بعد تاريخ النهاية.';
+
+  @override
   String waitingFor(String duration) {
     return 'في الانتظار $duration';
   }

@@ -1,5 +1,6 @@
 /// Scenario mobile — entry point.
-///
+
+/// flutter build appbundle --release
 /// Another client for the same backend the web app uses. No business logic
 /// lives here: visibility, permissions, routing, capacity and schedules are
 /// all decided server-side, and this app renders whatever the API returns.

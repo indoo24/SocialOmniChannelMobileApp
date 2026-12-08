@@ -8,6 +8,7 @@ import '../../l10n/l10n_extensions.dart';
 import '../authentication/auth_controller.dart';
 import 'conversation_repository.dart';
 import 'inbox_controller.dart';
+import 'inbox_date_filter.dart';
 import 'review_count.dart';
 
 /// Horizontally scrollable row of primary Inbox quick filters.
@@ -195,13 +196,18 @@ class _InboxQuickFilterBarState extends ConsumerState<InboxQuickFilterBar> {
         reviewState.isLoading &&
         !reviewState.hasError;
 
+    // Over a date range Need review counts what it lists too: the dated
+    // counts carry it, where the caller's whole review queue would not match.
+    final dated = filters.dateRange != null;
+
     int? countOf(InboxQuickFilter filter) {
       final key = InboxQuickFilterBar.countKeyOf(filter);
-      return key == null ? reviewCount : counts?[key];
+      if (key == null && !dated) return reviewCount;
+      return counts?[key ?? 'review_mine'];
     }
 
     bool loadingOf(InboxQuickFilter filter) =>
-        InboxQuickFilterBar.countKeyOf(filter) == null
+        InboxQuickFilterBar.countKeyOf(filter) == null && !dated
         ? reviewLoading
         : countsLoading;
 
@@ -434,15 +440,42 @@ class _CountPlaceholder extends StatelessWidget {
   }
 }
 
-/// "Sort conversations" with the order in a compact dropdown at the row's
-/// end (the left in Arabic), under the search bar while Needs reply is the
-/// view: Newest / Longest waiting, sent as
+/// How the list below is ordered and which dates it covers, as two compact
+/// dropdowns side by side under the search bar.
+///
+/// The order is the Needs reply view's alone — no other view has one to pick —
+/// so it is shown only there. The date range ([InboxDateFilterButton]) applies
+/// to every view and is always shown, as on the web.
+class InboxSortBar extends StatelessWidget {
+  const InboxSortBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const Key('inbox_sort_bar'),
+      padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.sm),
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
+          children: [
+            // Each as wide as its label. When they do not both fit, the order
+            // keeps a little over half and the date's label is cut short.
+            NeedsReplySortButton(maxWidth: box.maxWidth * 0.55),
+            const Flexible(child: InboxDateFilterButton()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The order of the Needs reply view: Newest / Longest waiting, sent as
 /// `ordering=-last_customer_message_at` or `last_customer_message_at` and
 /// applied by the server (pages stay consistent; nothing is re-sorted on the
-/// phone).
-/// Nothing is shown for any other view — none of them has an order to pick.
-class NeedsReplySortBar extends ConsumerWidget {
-  const NeedsReplySortBar({super.key});
+/// phone). Nothing is shown for any other view.
+class NeedsReplySortButton extends ConsumerWidget {
+  const NeedsReplySortButton({required this.maxWidth, super.key});
+
+  final double maxWidth;
 
   static String _labelOf(BuildContext context, NeedsReplyOrder order) =>
       switch (order) {
@@ -461,100 +494,53 @@ class NeedsReplySortBar extends ConsumerWidget {
 
     return Padding(
       key: const Key('needs_reply_sort_bar'),
-      padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.sm),
-      child: Row(
-        children: [
-          Icon(
-            Icons.swap_vert_rounded,
-            size: Sizes.iconMd,
-            color: theme.textTheme.bodySmall?.color,
+      padding: const EdgeInsetsDirectional.only(end: Space.sm),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: PopupMenuButton<NeedsReplyOrder>(
+          key: const Key('needs_reply_order_menu'),
+          tooltip: l10n.needsReplySortLabel,
+          initialValue: current,
+          position: PopupMenuPosition.under,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Radii.lg),
           ),
-          const SizedBox(width: Space.xs),
-          Expanded(
-            child: Text(
-              l10n.needsReplySortLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w500,
-                color: theme.textTheme.bodySmall?.color,
-              ),
-            ),
-          ),
-          const SizedBox(width: Space.sm),
-          PopupMenuButton<NeedsReplyOrder>(
-            key: const Key('needs_reply_order_menu'),
-            tooltip: l10n.needsReplySortLabel,
-            initialValue: current,
-            position: PopupMenuPosition.under,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Radii.lg),
-            ),
-            onSelected: (order) => ref
-                .read(inboxFiltersProvider.notifier)
-                .setNeedsReplyOrder(order),
-            itemBuilder: (context) => [
-              for (final order in NeedsReplyOrder.values)
-                PopupMenuItem(
-                  key: Key('needs_reply_order_${order.name}'),
-                  value: order,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _labelOf(context, order),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: order == current
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: order == current ? scheme.primary : null,
-                          ),
+          onSelected: (order) =>
+              ref.read(inboxFiltersProvider.notifier).setNeedsReplyOrder(order),
+          itemBuilder: (context) => [
+            for (final order in NeedsReplyOrder.values)
+              PopupMenuItem(
+                key: Key('needs_reply_order_${order.name}'),
+                value: order,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _labelOf(context, order),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: order == current
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: order == current ? scheme.primary : null,
                         ),
-                      ),
-                      if (order == current)
-                        Icon(
-                          Icons.check_rounded,
-                          size: 18,
-                          color: scheme.primary,
-                        ),
-                    ],
-                  ),
-                ),
-            ],
-            child: Container(
-              constraints: const BoxConstraints(minHeight: Sizes.pill),
-              padding: const EdgeInsets.symmetric(horizontal: Space.md),
-              decoration: BoxDecoration(
-                color: AppColors.of(context).muted,
-                borderRadius: BorderRadius.circular(Radii.pill),
-                border: Border.all(color: scheme.outlineVariant),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 160),
-                    child: Text(
-                      _labelOf(context, current),
-                      key: const Key('needs_reply_order_current'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: Space.xs),
-                  Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: Sizes.iconMd,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ],
+                    if (order == current)
+                      Icon(
+                        Icons.check_rounded,
+                        size: 18,
+                        color: scheme.primary,
+                      ),
+                  ],
+                ),
               ),
-            ),
+          ],
+          child: InboxControlPill(
+            icon: Icons.swap_vert_rounded,
+            label: _labelOf(context, current),
+            labelKey: const Key('needs_reply_order_current'),
           ),
-        ],
+        ),
       ),
     );
   }

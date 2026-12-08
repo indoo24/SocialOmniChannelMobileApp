@@ -63,6 +63,7 @@ void clearSessionScopedState(Ref ref) {
   // screen meanwhile. (The counts read the signed-in employee rather than
   // watch it, so this invalidation is what moves them to the next one.)
   ref.invalidate(conversationCountsProvider, asReload: true);
+  ref.invalidate(allTimeCountsProvider, asReload: true);
   ref.invalidate(reviewCountProvider);
   ref.invalidate(conversationControllerProvider);
 

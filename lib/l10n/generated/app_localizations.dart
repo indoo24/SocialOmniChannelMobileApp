@@ -9643,6 +9643,30 @@ abstract class AppLocalizations {
   /// **'Newest'**
   String get inboxSortNewest;
 
+  /// No description provided for @inboxDateAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get inboxDateAllTime;
+
+  /// No description provided for @inboxDateLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get inboxDateLast30Days;
+
+  /// No description provided for @inboxDateCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range'**
+  String get inboxDateCustom;
+
+  /// No description provided for @inboxDateInvalidRange.
+  ///
+  /// In en, this message translates to:
+  /// **'The start date must not be after the end date.'**
+  String get inboxDateInvalidRange;
+
   /// No description provided for @waitingFor.
   ///
   /// In en, this message translates to:

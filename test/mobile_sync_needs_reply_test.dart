@@ -717,7 +717,7 @@ void main() {
       );
       expect(find.byKey(const Key('needs_reply_sort_bar')), findsOneWidget);
       // The order in force shows in the dropdown; the other is in its menu.
-      expect(find.text('Sort conversations'), findsOneWidget);
+      expect(find.byTooltip('Sort conversations'), findsOneWidget);
       expect(find.text('Longest waiting'), findsOneWidget);
       expect(find.text('Newest'), findsNothing);
 
@@ -808,15 +808,15 @@ void main() {
       await _pumpInbox(tester, server, locale: const Locale('ar'));
       expect(tester.takeException(), isNull);
       expect(find.text('يحتاج رد'), findsOneWidget);
-      expect(find.text('ترتيب المحادثات'), findsOneWidget);
+      expect(find.byTooltip('ترتيب المحادثات'), findsOneWidget);
       expect(find.text('الأطول انتظارًا'), findsOneWidget);
       expect(find.text('ابحث في المحادثات...'), findsOneWidget);
-      // The dropdown sits at the row's end: the left, in Arabic.
-      final label = tester.getRect(find.text('ترتيب المحادثات'));
-      final menu = tester.getRect(
+      // The order leads the row, the dates after it: to its left, in Arabic.
+      final order = tester.getRect(
         find.byKey(const Key('needs_reply_order_menu')),
       );
-      expect(menu.right, lessThan(label.left));
+      final dates = tester.getRect(find.byKey(const Key('inbox_date_menu')));
+      expect(dates.right, lessThan(order.left));
       expect(find.text('الكل'), findsOneWidget);
       expect(find.text('في الانتظار 8m'), findsOneWidget);
       expect(

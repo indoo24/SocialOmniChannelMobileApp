@@ -5578,6 +5578,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxSortNewest => 'Newest';
 
   @override
+  String get inboxDateAllTime => 'All time';
+
+  @override
+  String get inboxDateLast30Days => 'Last 30 days';
+
+  @override
+  String get inboxDateCustom => 'Custom range';
+
+  @override
+  String get inboxDateInvalidRange =>
+      'The start date must not be after the end date.';
+
+  @override
   String waitingFor(String duration) {
     return 'Waiting $duration';
   }

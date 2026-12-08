@@ -22,6 +22,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/logging/app_log.dart';
 import '../../core/models/conversation.dart' show PageLinkShape, Paginated;
 import '../../core/models/conversation_group.dart';
+import 'inbox_date_range.dart';
 import 'conversation_repository.dart' show ConversationFilters;
 
 class InboxPaginationLog {
@@ -391,7 +392,8 @@ class InboxPaginationLog {
       'assignedToMe=${f.assignedToMe} unassigned=${f.unassigned} '
       'unread=${f.unread} searchLength=${f.search.trim().length} '
       'accounts=${f.selectedAccounts} '
-      'channelConnections=${f.channelConnections}';
+      'channelConnections=${f.channelConnections} '
+      'dateRange=${f.dateRange?.toQuery() ?? 'all_time'}';
 
   /// What a response's `next` / `previous` held: a URL as [describeUrl]
   /// writes it, `null`, `absent` (the key was missing), `bool:true` /
