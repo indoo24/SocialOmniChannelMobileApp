@@ -118,7 +118,10 @@ class Team {
       members: people('members'),
       leaders: people('leaders'),
       isSystemDefault: JsonSafe.asBool(json['is_system_default']),
-      incoming: JsonSafe.parseList(json['incoming'], ConnectionRouting.fromJson),
+      incoming: JsonSafe.parseList(
+        json['incoming'],
+        ConnectionRouting.fromJson,
+      ),
     );
   }
 }
@@ -542,6 +545,18 @@ class WorkloadEntry {
     this.received,
     this.replied,
     this.saleCompleted,
+    this.stillAssigned,
+    this.reassignedElsewhere,
+    this.currentlyUnassigned,
+    this.unrepliedStillNeedsReply,
+    this.unrepliedReassignedElsewhere,
+    this.unrepliedCurrentlyUnassigned,
+    this.unrepliedExpired,
+    this.unrepliedHandled,
+    this.unrepliedHandledAcknowledged,
+    this.unrepliedHandledReplied,
+    this.unrepliedHandledClosed,
+    this.cohortNeedsReplyNow,
   });
 
   final int id;
@@ -575,6 +590,54 @@ class WorkloadEntry {
   /// whoever held the conversation when the sale was recorded.
   final int? saleCompleted;
 
+  // The web's hover breakdowns of Received and Replied, sent on the same
+  // row. Shown exactly as sent — nothing here is derived from the others.
+  // Null from a server that does not send them.
+
+  /// Where [received] is now: these three partition it.
+  final int? stillAssigned;
+  final int? reassignedElsewhere;
+  final int? currentlyUnassigned;
+
+  /// The received conversations this employee did not reply to themselves,
+  /// by where they ended up; with [replied] these sum to [received].
+  final int? unrepliedStillNeedsReply;
+  final int? unrepliedReassignedElsewhere;
+  final int? unrepliedCurrentlyUnassigned;
+  final int? unrepliedExpired;
+  final int? unrepliedHandled;
+
+  /// How the [unrepliedHandled] ones were handled; these sum to it.
+  final int? unrepliedHandledAcknowledged;
+  final int? unrepliedHandledReplied;
+  final int? unrepliedHandledClosed;
+
+  /// A live signal: the cohort's conversations needing a reply right now.
+  /// It can overlap [replied] (the customer wrote again), so it is not part
+  /// of any sum.
+  final int? cohortNeedsReplyNow;
+
+  /// Whether the server sent everything the web's Received breakdown shows.
+  bool get hasReceivedBreakdown =>
+      received != null &&
+      stillAssigned != null &&
+      reassignedElsewhere != null &&
+      currentlyUnassigned != null;
+
+  /// Whether the server sent everything the web's Replied breakdown shows.
+  bool get hasRepliedBreakdown =>
+      received != null &&
+      replied != null &&
+      unrepliedStillNeedsReply != null &&
+      unrepliedReassignedElsewhere != null &&
+      unrepliedCurrentlyUnassigned != null &&
+      unrepliedExpired != null &&
+      unrepliedHandled != null &&
+      unrepliedHandledAcknowledged != null &&
+      unrepliedHandledReplied != null &&
+      unrepliedHandledClosed != null &&
+      cohortNeedsReplyNow != null;
+
   factory WorkloadEntry.fromJson(Map<String, dynamic> json) => WorkloadEntry(
     id: JsonSafe.asInt(json['id'], fallback: -1),
     fullName: JsonSafe.asString(json['full_name']),
@@ -586,6 +649,30 @@ class WorkloadEntry {
     received: JsonSafe.asIntOrNull(json['received']),
     replied: JsonSafe.asIntOrNull(json['replied']),
     saleCompleted: JsonSafe.asIntOrNull(json['sale_completed']),
+    stillAssigned: JsonSafe.asIntOrNull(json['still_assigned']),
+    reassignedElsewhere: JsonSafe.asIntOrNull(json['reassigned_elsewhere']),
+    currentlyUnassigned: JsonSafe.asIntOrNull(json['currently_unassigned']),
+    unrepliedStillNeedsReply: JsonSafe.asIntOrNull(
+      json['unreplied_still_needs_reply'],
+    ),
+    unrepliedReassignedElsewhere: JsonSafe.asIntOrNull(
+      json['unreplied_reassigned_elsewhere'],
+    ),
+    unrepliedCurrentlyUnassigned: JsonSafe.asIntOrNull(
+      json['unreplied_currently_unassigned'],
+    ),
+    unrepliedExpired: JsonSafe.asIntOrNull(json['unreplied_expired']),
+    unrepliedHandled: JsonSafe.asIntOrNull(json['unreplied_handled']),
+    unrepliedHandledAcknowledged: JsonSafe.asIntOrNull(
+      json['unreplied_handled_acknowledged'],
+    ),
+    unrepliedHandledReplied: JsonSafe.asIntOrNull(
+      json['unreplied_handled_replied'],
+    ),
+    unrepliedHandledClosed: JsonSafe.asIntOrNull(
+      json['unreplied_handled_closed'],
+    ),
+    cohortNeedsReplyNow: JsonSafe.asIntOrNull(json['cohort_needs_reply_now']),
   );
 }
 
@@ -1103,9 +1190,7 @@ class ConnectionRouting {
         fallback: JsonSafe.asBool(json['fallback']),
         configured: JsonSafe.asBool(json['configured']),
         reason: JsonSafe.asString(json['reason']),
-        routableEmployeeCount: JsonSafe.asInt(
-          json['routable_employee_count'],
-        ),
+        routableEmployeeCount: JsonSafe.asInt(json['routable_employee_count']),
         ruleIds: [
           for (final id in JsonSafe.asObjectList(json['rule_ids']))
             ?JsonSafe.asIntOrNull(id),
@@ -1125,4 +1210,3 @@ class ConnectionRouting {
         },
       );
 }
-

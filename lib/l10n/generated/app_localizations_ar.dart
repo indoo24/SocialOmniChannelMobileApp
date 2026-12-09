@@ -7053,4 +7053,79 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get loginDeviceLimitReachedError =>
       'لا يمكن تسجيل الدخول لأن الحساب وصل للحد الأقصى للأجهزة المسموح بها. يرجى التواصل مع مسؤول الحساب لإضافة جهاز جديد أو إلغاء صلاحية أحد الأجهزة الحالية.';
+
+  @override
+  String get receivedBreakdownTitle => 'تفاصيل المستلمة';
+
+  @override
+  String receivedBreakdownFor(String name, String n) {
+    return 'تفاصيل المستلمة لـ $name: $n';
+  }
+
+  @override
+  String get receivedBreakdownStill => 'لا تزال مع الموظف';
+
+  @override
+  String get receivedBreakdownElsewhere => 'تم إسنادها لموظف آخر';
+
+  @override
+  String get receivedBreakdownUnassigned => 'غير مسندة حاليًا';
+
+  @override
+  String get receivedBreakdownTotal => 'المستلمة في هذه الفترة';
+
+  @override
+  String get receivedBreakdownHint =>
+      '«المستلمة» تعدّ عمليات الإسناد خلال الفترة المحددة، لذا قد لا تكون بعضها في صندوق وارد هذا الموظف الآن.';
+
+  @override
+  String get repliedBreakdownTitle => 'تفاصيل المستلمة والرد';
+
+  @override
+  String repliedBreakdownFor(String name, String n) {
+    return 'تفاصيل المستلمة والرد لـ $name: $n تم الرد عليها';
+  }
+
+  @override
+  String repliedBreakdownOutOf(String n) {
+    return 'من أصل $n محادثة مستلمة:';
+  }
+
+  @override
+  String get repliedBreakdownPersonally => 'رد عليها الموظف فعليًا';
+
+  @override
+  String get repliedBreakdownOfUnreplied =>
+      'من المحادثات التي لم يرد عليها الموظف:';
+
+  @override
+  String get repliedBreakdownNeedsTheirReply => 'تحتاج رده الآن';
+
+  @override
+  String get repliedBreakdownElsewhere => 'أعيد إسنادها لموظف آخر';
+
+  @override
+  String get repliedBreakdownUnassigned => 'أصبحت غير مسندة';
+
+  @override
+  String get repliedBreakdownExpired => 'انتهت نافذة الرد';
+
+  @override
+  String get repliedBreakdownHandled => 'تم التعامل معها بدون رده';
+
+  @override
+  String get repliedBreakdownHandledAcknowledged => 'لا تحتاج إلى رد';
+
+  @override
+  String get repliedBreakdownHandledReplied => 'تم إرسال رد بالفعل';
+
+  @override
+  String get repliedBreakdownHandledClosed => 'مغلقة، أو لا ينتظر فيها أحد';
+
+  @override
+  String get repliedBreakdownLiveNow => 'تحتاج ردًا الآن ضمن المجموعة كلها';
+
+  @override
+  String get repliedBreakdownLiveHint =>
+      'رقم لحظي، لذا قد يتضمن محادثات رد عليها الموظف من قبل ثم عاد العميل وأرسل رسالة جديدة.';
 }

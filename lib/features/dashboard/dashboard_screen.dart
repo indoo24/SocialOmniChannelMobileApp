@@ -190,7 +190,8 @@ class DashboardScreen extends ConsumerWidget {
 
                 // The web's Team workload table, from this same response.
                 // Omitted by the server for roles without analytics.view.
-                if (data.team case final team?) TeamWorkloadSection(team: team),
+                if (data.team case final team?)
+                  TeamWorkloadSection(team: team, interactive: !stale),
 
                 const SizedBox(height: Space.xl),
                 SectionHeading(

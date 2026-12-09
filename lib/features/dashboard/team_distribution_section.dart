@@ -24,6 +24,14 @@
 ///
 /// Every employee the server returns is listed. The rows scroll inside a
 /// bounded box under a header that stays put, as the web's table does.
+///
+/// ## Breakdowns
+///
+/// Received and Replied are the web's hover buttons (dotted underline): a tap
+/// opens that figure's breakdown for the employee in a bottom sheet
+/// ([showTeamBreakdownSheet]), read from the same row. Sold has no breakdown,
+/// on the web or here. The figures are not tappable while they are another
+/// period's (`interactive` false), nor when the server sent no breakdown.
 library;
 
 import 'dart:math' as math;
@@ -37,16 +45,26 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/avatar.dart';
 import '../../l10n/l10n_extensions.dart';
 import 'dashboard_date_filter_state.dart';
+import 'team_breakdown_sheet.dart';
 
 /// The web's `max-h-[min(26rem,60vh)]`.
 double teamTableMaxHeight(double screenHeight) =>
     math.min(416, screenHeight * 0.6);
 
 class TeamWorkloadSection extends StatelessWidget {
-  const TeamWorkloadSection({required this.team, super.key});
+  const TeamWorkloadSection({
+    required this.team,
+    this.interactive = true,
+    super.key,
+  });
 
   /// The `team` block of the response on screen.
   final TeamMetrics team;
+
+  /// Whether the figures are the selected period's, so their breakdowns may
+  /// be opened. False while the Dashboard shows a previous selection's
+  /// figures; an open breakdown closes then.
+  final bool interactive;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +79,7 @@ class TeamWorkloadSection extends StatelessWidget {
             if (team.workload.isEmpty)
               const _Empty()
             else
-              _Table(rows: team.workload),
+              _Table(rows: team.workload, interactive: interactive),
           ],
         ),
       ),
@@ -193,9 +211,10 @@ class _Empty extends StatelessWidget {
 /// The header stays put; the rows scroll beneath it inside a box no taller
 /// than the web's. A short list takes only the room it needs.
 class _Table extends StatefulWidget {
-  const _Table({required this.rows});
+  const _Table({required this.rows, required this.interactive});
 
   final List<WorkloadEntry> rows;
+  final bool interactive;
 
   @override
   State<_Table> createState() => _TableState();
@@ -204,8 +223,69 @@ class _Table extends StatefulWidget {
 class _TableState extends State<_Table> {
   final _scroll = ScrollController();
 
+  /// The open breakdown, if any — one at a time, however fast the taps.
+  ModalBottomSheetRoute<void>? _sheet;
+  ValueNotifier<WorkloadEntry>? _sheetRow;
+
+  /// Opens [metric]'s breakdown for [row]. Opening touches nothing in the
+  /// table: no rebuild, and the rows keep their scroll position.
+  void _open(WorkloadEntry row, TeamBreakdownMetric metric) {
+    if (_sheet != null) return;
+    final current = ValueNotifier(row);
+    final route = showTeamBreakdownSheet(context, row: current, metric: metric);
+    _sheet = route;
+    _sheetRow = current;
+    route.popped.whenComplete(() {
+      if (!identical(_sheet, route)) return;
+      _sheet = null;
+      _sheetRow = null;
+      // After the closing animation, which still listens to it.
+      route.completed.whenComplete(current.dispose);
+    });
+  }
+
+  /// Takes the open breakdown down, wherever it is in the stack.
+  ///
+  /// Asked for while the tree builds or tears down — the navigator is an
+  /// ancestor, so the route goes right after that frame.
+  void _close() {
+    final route = _sheet;
+    if (route == null) return;
+    final current = _sheetRow!;
+    _sheet = null;
+    _sheetRow = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (route.isActive) route.navigator?.removeRoute(route);
+    });
+    route.completed.whenComplete(current.dispose);
+  }
+
+  @override
+  void didUpdateWidget(_Table oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final current = _sheetRow;
+    if (current == null || identical(oldWidget.rows, widget.rows)) {
+      if (!widget.interactive) _close();
+      return;
+    }
+    // New figures for the open breakdown's employee: shown in place. Gone,
+    // or no longer the selected period's: the breakdown closes rather than
+    // show figures that are not.
+    final id = current.value.id;
+    final fresh = widget.rows.where((r) => r.id == id).firstOrNull;
+    if (fresh == null || !widget.interactive) {
+      _close();
+    } else {
+      // The sheet is not under this table: it rebuilds after this build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (identical(_sheetRow, current)) current.value = fresh;
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _close();
     _scroll.dispose();
     super.dispose();
   }
@@ -239,8 +319,11 @@ class _TableState extends State<_Table> {
                     itemCount: widget.rows.length,
                     separatorBuilder: (_, _) =>
                         Divider(height: 1, color: colors.border),
-                    itemBuilder: (_, i) =>
-                        _EmployeeRow(row: widget.rows[i], columns: columns),
+                    itemBuilder: (_, i) => _EmployeeRow(
+                      row: widget.rows[i],
+                      columns: columns,
+                      onOpen: widget.interactive ? _open : null,
+                    ),
                   ),
                 ),
               ),
@@ -251,6 +334,9 @@ class _TableState extends State<_Table> {
     );
   }
 }
+
+/// The horizontal padding of a tappable figure, the web's `px-1.5`.
+const double _figureInset = 6;
 
 /// The widths of the three figure columns.
 typedef _Columns = ({double received, double replied, double sales});
@@ -291,14 +377,18 @@ _Columns _figureColumns(BuildContext context, double cardWidth) {
       fontFeatures: const [FontFeature.tabularFigures()],
     ),
   );
-  double fit(String label) {
+  double fit(String label, {double inset = 0}) {
     final width = measure(label, style);
-    return (width > figure ? width : figure) + 8;
+    final content = figure + inset;
+    return (width > content ? width : content) + 8;
   }
 
+  // Received and Replied are buttons, their figure inset by the button's
+  // padding on both sides.
+  const inset = _figureInset * 2;
   final fitted = (
-    received: fit(l10n.teamWorkloadReceived),
-    replied: fit(l10n.teamWorkloadReplied),
+    received: fit(l10n.teamWorkloadReceived, inset: inset),
+    replied: fit(l10n.teamWorkloadReplied, inset: inset),
     sales: fit(l10n.teamWorkloadSaleCompleted),
   );
   // Row padding, avatar and its gap, and room for a readable name.
@@ -371,10 +461,13 @@ class _HeaderRow extends StatelessWidget {
 }
 
 class _EmployeeRow extends StatelessWidget {
-  const _EmployeeRow({required this.row, required this.columns});
+  const _EmployeeRow({required this.row, required this.columns, this.onOpen});
 
   final WorkloadEntry row;
   final _Columns columns;
+
+  /// Opens a figure's breakdown; null while the figures are not tappable.
+  final void Function(WorkloadEntry row, TeamBreakdownMetric metric)? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -390,22 +483,79 @@ class _EmployeeRow extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
-    Widget cell(int? value, String key, double width, {TextStyle? emphasis}) =>
-        SizedBox(
+    Widget cell(
+      int? value,
+      String key,
+      double width, {
+      TextStyle? emphasis,
+      TeamBreakdownMetric? metric,
+      String? tapLabel,
+    }) {
+      // Zero (or unknown) in the muted tone, as on the web.
+      final style = (value ?? 0) == 0
+          ? number?.copyWith(color: colors.mutedForeground)
+          : (emphasis ?? number);
+      final open = onOpen;
+      if (metric == null || open == null) {
+        return SizedBox(
           width: width,
           child: Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: Text(
-              text(value),
-              key: ValueKey(key),
-              textAlign: TextAlign.end,
-              // Zero (or unknown) in the muted tone, as on the web.
-              style: (value ?? 0) == 0
-                  ? number?.copyWith(color: colors.mutedForeground)
-                  : (emphasis ?? number),
+            child: ExcludeSemantics(
+              child: Text(
+                text(value),
+                key: ValueKey(key),
+                textAlign: TextAlign.end,
+                style: style,
+              ),
             ),
           ),
         );
+      }
+      // The web's breakdown button: a dotted underline says there is more
+      // behind the figure, and the ink answers the tap.
+      return SizedBox(
+        width: width,
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Semantics(
+            button: true,
+            label: tapLabel,
+            excludeSemantics: true,
+            onTap: () => open(row, metric),
+            child: InkWell(
+              key: ValueKey('${key}Button'),
+              onTap: () => open(row, metric),
+              borderRadius: BorderRadius.circular(Radii.md),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: _figureInset,
+                  vertical: Space.xs + 2,
+                ),
+                child: Text(
+                  text(value),
+                  key: ValueKey(key),
+                  textAlign: TextAlign.end,
+                  style: style?.copyWith(
+                    decoration: TextDecoration.underline,
+                    decorationStyle: TextDecorationStyle.dotted,
+                    decorationColor: colors.mutedForeground,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // A breakdown is offered only when the server sent one.
+    final receivedMetric = row.hasReceivedBreakdown
+        ? TeamBreakdownMetric.received
+        : null;
+    final repliedMetric = row.hasRepliedBreakdown
+        ? TeamBreakdownMetric.replied
+        : null;
 
     return Semantics(
       container: true,
@@ -415,18 +565,22 @@ class _EmployeeRow extends StatelessWidget {
         text(replied),
         text(sales),
       ),
-      child: ExcludeSemantics(
-        child: Padding(
-          key: ValueKey('teamRow_${row.id}'),
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.md,
-            vertical: Space.sm + 2,
-          ),
-          child: Row(
-            children: [
-              TeamAvatar(name: row.fullName, imageUrl: row.avatarUrl),
-              const SizedBox(width: Space.sm),
-              Expanded(
+      // The row reads as one sentence (its texts are excluded); the
+      // breakdown buttons inside it stay reachable on their own.
+      child: Padding(
+        key: ValueKey('teamRow_${row.id}'),
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.md,
+          vertical: Space.sm + 2,
+        ),
+        child: Row(
+          children: [
+            ExcludeSemantics(
+              child: TeamAvatar(name: row.fullName, imageUrl: row.avatarUrl),
+            ),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: ExcludeSemantics(
                 child: Text(
                   row.fullName,
                   maxLines: 1,
@@ -436,19 +590,31 @@ class _EmployeeRow extends StatelessWidget {
                   ),
                 ),
               ),
-              cell(received, 'teamReceived', columns.received),
-              cell(replied, 'teamReplied', columns.replied),
-              cell(
-                sales,
-                'teamSales',
-                columns.sales,
-                emphasis: number?.copyWith(
-                  color: colors.success,
-                  fontWeight: FontWeight.w600,
-                ),
+            ),
+            cell(
+              received,
+              'teamReceived',
+              columns.received,
+              metric: receivedMetric,
+              tapLabel: l10n.receivedBreakdownFor(row.fullName, text(received)),
+            ),
+            cell(
+              replied,
+              'teamReplied',
+              columns.replied,
+              metric: repliedMetric,
+              tapLabel: l10n.repliedBreakdownFor(row.fullName, text(replied)),
+            ),
+            cell(
+              sales,
+              'teamSales',
+              columns.sales,
+              emphasis: number?.copyWith(
+                color: colors.success,
+                fontWeight: FontWeight.w600,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

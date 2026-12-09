@@ -6986,4 +6986,81 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get loginDeviceLimitReachedError =>
       'This account has reached its authorized device limit. Please contact your administrator to authorize another device or revoke an existing device.';
+
+  @override
+  String get receivedBreakdownTitle => 'Received breakdown';
+
+  @override
+  String receivedBreakdownFor(String name, String n) {
+    return 'Received breakdown for $name: $n';
+  }
+
+  @override
+  String get receivedBreakdownStill => 'Still assigned to employee';
+
+  @override
+  String get receivedBreakdownElsewhere => 'Reassigned to another employee';
+
+  @override
+  String get receivedBreakdownUnassigned => 'Currently unassigned';
+
+  @override
+  String get receivedBreakdownTotal => 'Received in this period';
+
+  @override
+  String get receivedBreakdownHint =>
+      'Received is a count of hand-overs during the selected period, so some of them may no longer be in this employee\'s inbox.';
+
+  @override
+  String get repliedBreakdownTitle => 'Received & reply breakdown';
+
+  @override
+  String repliedBreakdownFor(String name, String n) {
+    return 'Received and reply breakdown for $name: $n replied';
+  }
+
+  @override
+  String repliedBreakdownOutOf(String n) {
+    return 'Out of $n received conversations:';
+  }
+
+  @override
+  String get repliedBreakdownPersonally => 'Personally replied by employee';
+
+  @override
+  String get repliedBreakdownOfUnreplied =>
+      'Of those not personally replied to:';
+
+  @override
+  String get repliedBreakdownNeedsTheirReply => 'Still needs their reply';
+
+  @override
+  String get repliedBreakdownElsewhere => 'Reassigned to another employee';
+
+  @override
+  String get repliedBreakdownUnassigned => 'Currently unassigned';
+
+  @override
+  String get repliedBreakdownExpired => 'Reply window expired';
+
+  @override
+  String get repliedBreakdownHandled => 'Handled without their reply';
+
+  @override
+  String get repliedBreakdownHandledAcknowledged =>
+      'marked as needing no reply';
+
+  @override
+  String get repliedBreakdownHandledReplied => 'a reply was already sent';
+
+  @override
+  String get repliedBreakdownHandledClosed => 'closed, or nothing was waiting';
+
+  @override
+  String get repliedBreakdownLiveNow =>
+      'Currently needing a reply now within this cohort';
+
+  @override
+  String get repliedBreakdownLiveHint =>
+      'A live count, so it can include conversations the employee already replied to once — the customer has written again since.';
 }

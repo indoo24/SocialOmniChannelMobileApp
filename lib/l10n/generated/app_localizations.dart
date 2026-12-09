@@ -11849,6 +11849,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This account has reached its authorized device limit. Please contact your administrator to authorize another device or revoke an existing device.'**
   String get loginDeviceLimitReachedError;
+
+  /// No description provided for @receivedBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Received breakdown'**
+  String get receivedBreakdownTitle;
+
+  /// No description provided for @receivedBreakdownFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Received breakdown for {name}: {n}'**
+  String receivedBreakdownFor(String name, String n);
+
+  /// No description provided for @receivedBreakdownStill.
+  ///
+  /// In en, this message translates to:
+  /// **'Still assigned to employee'**
+  String get receivedBreakdownStill;
+
+  /// No description provided for @receivedBreakdownElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassigned to another employee'**
+  String get receivedBreakdownElsewhere;
+
+  /// No description provided for @receivedBreakdownUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently unassigned'**
+  String get receivedBreakdownUnassigned;
+
+  /// No description provided for @receivedBreakdownTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Received in this period'**
+  String get receivedBreakdownTotal;
+
+  /// No description provided for @receivedBreakdownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Received is a count of hand-overs during the selected period, so some of them may no longer be in this employee\'s inbox.'**
+  String get receivedBreakdownHint;
+
+  /// No description provided for @repliedBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Received & reply breakdown'**
+  String get repliedBreakdownTitle;
+
+  /// No description provided for @repliedBreakdownFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Received and reply breakdown for {name}: {n} replied'**
+  String repliedBreakdownFor(String name, String n);
+
+  /// No description provided for @repliedBreakdownOutOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of {n} received conversations:'**
+  String repliedBreakdownOutOf(String n);
+
+  /// No description provided for @repliedBreakdownPersonally.
+  ///
+  /// In en, this message translates to:
+  /// **'Personally replied by employee'**
+  String get repliedBreakdownPersonally;
+
+  /// No description provided for @repliedBreakdownOfUnreplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Of those not personally replied to:'**
+  String get repliedBreakdownOfUnreplied;
+
+  /// No description provided for @repliedBreakdownNeedsTheirReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needs their reply'**
+  String get repliedBreakdownNeedsTheirReply;
+
+  /// No description provided for @repliedBreakdownElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassigned to another employee'**
+  String get repliedBreakdownElsewhere;
+
+  /// No description provided for @repliedBreakdownUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently unassigned'**
+  String get repliedBreakdownUnassigned;
+
+  /// No description provided for @repliedBreakdownExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply window expired'**
+  String get repliedBreakdownExpired;
+
+  /// No description provided for @repliedBreakdownHandled.
+  ///
+  /// In en, this message translates to:
+  /// **'Handled without their reply'**
+  String get repliedBreakdownHandled;
+
+  /// No description provided for @repliedBreakdownHandledAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'marked as needing no reply'**
+  String get repliedBreakdownHandledAcknowledged;
+
+  /// No description provided for @repliedBreakdownHandledReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'a reply was already sent'**
+  String get repliedBreakdownHandledReplied;
+
+  /// No description provided for @repliedBreakdownHandledClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'closed, or nothing was waiting'**
+  String get repliedBreakdownHandledClosed;
+
+  /// No description provided for @repliedBreakdownLiveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently needing a reply now within this cohort'**
+  String get repliedBreakdownLiveNow;
+
+  /// No description provided for @repliedBreakdownLiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A live count, so it can include conversations the employee already replied to once — the customer has written again since.'**
+  String get repliedBreakdownLiveHint;
 }
 
 class _AppLocalizationsDelegate
